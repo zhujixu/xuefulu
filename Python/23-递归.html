@@ -1156,13 +1156,12 @@ total <span class="tok-op">=</span> <span class="tok-num">0</span>
 <div class="cb">
 <div class="cb-bar"><span class="cb-lang">Python</span><button class="cb-copy" type="button">复制</button></div>
 <div class="cb-body">
-<div class="cb-lines" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+<div class="cb-lines" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div>
 <pre><code><span class="tok-kw">def</span> <span class="tok-fn">fib</span>(n):
-    <span class="tok-kw">if</span> n <span class="tok-op">&lt;=</span> <span class="tok-num">1</span>:           <span class="tok-cmt"># 前两项都是出口</span>
-        <span class="tok-kw">return</span> n
+    <span class="tok-kw">if</span> n <span class="tok-op">==</span> <span class="tok-num">1</span> <span class="tok-kw">or</span> n <span class="tok-op">==</span> <span class="tok-num">2</span>:
+        <span class="tok-kw">return</span> <span class="tok-num">1</span>
     <span class="tok-kw">return</span> <span class="tok-fn">fib</span>(n <span class="tok-op">-</span> <span class="tok-num">1</span>) <span class="tok-op">+</span> <span class="tok-fn">fib</span>(n <span class="tok-op">-</span> <span class="tok-num">2</span>)
-
-<span class="tok-fn">print</span>(<span class="tok-fn">fib</span>(<span class="tok-num">10</span>))</code></pre>
+<span class="tok-fn">print</span>(<span class="tok-fn">fib</span>(<span class="tok-num">10</span>)) <span class="tok-cmt"># 55</span></code></pre>
 </div>
 </div>
 <p>输出 <code>55</code>（第 10 项是 55）。注意它<strong>同时调了自己两次</strong>，这正是它慢的原因（见第十一节）。</p>
