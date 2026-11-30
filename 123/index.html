@@ -284,7 +284,7 @@
       font-size: 0.9rem;
     }
 
-    /* 运算类型切换（加减法 / 九九乘法 / 乘除余） */
+    /* 运算类型切换 */
     .math-mode-switch {
       display: flex;
       justify-content: center;
@@ -899,24 +899,24 @@
 
         <!-- 运算类型选择（选项按钮内联显示在对应模式按钮右侧） -->
         <div class="math-mode-switch">
-          <button id="arithmetic-btn" class="math-mode-btn" type="button">加减法</button>
+          <button id="arithmetic-btn" class="math-mode-btn" type="button">加减</button>
           <!-- 加减法题型选择（仅加减法模式下显示） -->
           <span id="number-range-container" class="math-pill-btns hidden">
             <button id="within100-btn" class="math-pill-btn range-opt" type="button" data-value="100">100以内</button>
             <button id="arithmetic-mixed-btn" class="math-pill-btn range-opt" type="button">加减混合</button>
-          </span>
-          <button id="nine-nine-multiplication-btn" class="math-mode-btn" type="button">九九乘法</button>
-          <!-- 九九乘法模式选择 -->
-          <span id="nine-nine-mode-container" class="math-pill-btns hidden">
-            <button id="nine-nine-order-btn" class="math-pill-btn nine-mode-opt" type="button">顺序</button>
-            <button id="nine-nine-random-btn" class="math-pill-btn nine-mode-opt" type="button">随机</button>
           </span>
           <button id="multiplication-btn" class="math-mode-btn" type="button">乘除</button>
           <!-- 乘除余题型选择（仅乘除余模式下显示） -->
           <span id="mult-mixed-container" class="math-pill-btns hidden">
             <button id="mult-mixed-btn" class="math-pill-btn mult-mixed-opt" type="button">乘除混合</button>
             <button id="mult-div-mod-btn" class="math-pill-btn mult-mixed-opt" type="button">乘除余混合</button>
-            <button id="all-mixed-btn" class="math-pill-btn mult-mixed-opt" type="button">加减乘除</button>
+          </span>
+          <button id="all-mixed-btn" class="math-mode-btn" type="button">加减乘除</button>
+          <button id="nine-nine-multiplication-btn" class="math-mode-btn" type="button">九九乘法</button>
+          <!-- 九九乘法模式选择 -->
+          <span id="nine-nine-mode-container" class="math-pill-btns hidden">
+            <button id="nine-nine-order-btn" class="math-pill-btn nine-mode-opt" type="button">顺序</button>
+            <button id="nine-nine-random-btn" class="math-pill-btn nine-mode-opt" type="button">随机</button>
           </span>
         </div>
 
@@ -929,11 +929,11 @@
           <select id="print-topic" aria-label="打印题型">
             <option value="arithmetic">100以内加减法</option>
             <option value="arithmetic-mixed">加减混合</option>
-            <option value="nine-order">九九乘法 · 顺序</option>
-            <option value="nine-random">九九乘法 · 随机</option>
             <option value="mult-mixed">乘除混合</option>
             <option value="mult-div-mod">乘除余混合</option>
             <option value="all-mixed">加减乘除</option>
+            <option value="nine-order">九九乘法 · 顺序</option>
+            <option value="nine-random">九九乘法 · 随机</option>
           </select>
           <button id="print-practice" class="math-pill-btn" type="button"><i class="fas fa-print" aria-hidden="true"></i> 打印 100 题</button>
           <button id="timed-session-start" class="math-pill-btn" type="button"><span id="timed-session-action">开始计时</span> <span id="timed-session-clock">00:00.0</span></button>
@@ -1313,14 +1313,13 @@
           totalCountEl.textContent = totalCount;
           updateWrongQuestionsDisplay();
           setModeButtonActive(isArithmeticMode ? arithmeticBtn : isNineNineMultiplicationMode ? nineNineMultiplicationBtn :
-            (currentQuestion ? multiplicationBtn : null));
+            isAllMixed ? allMixedBtn : (currentQuestion ? multiplicationBtn : null));
           numberRangeContainer.classList.toggle('hidden', !isArithmeticMode);
           nineNineModeContainer.classList.toggle('hidden', !isNineNineMultiplicationMode);
-          multMixedContainer.classList.toggle('hidden', isArithmeticMode || isNineNineMultiplicationMode || !currentQuestion);
+          multMixedContainer.classList.toggle('hidden', isArithmeticMode || isNineNineMultiplicationMode || isAllMixed || !currentQuestion);
           within100Btn.classList.toggle('active', isArithmeticMode && selectedMaxNumber === 100 && !isArithmeticMixed);
           arithmeticMixedBtn.classList.toggle('active', isArithmeticMode && isArithmeticMixed);
           multMixedBtn.classList.toggle('active', !isArithmeticMode && !isNineNineMultiplicationMode && isMultDivMixed);
-          allMixedBtn.classList.toggle('active', isAllMixed);
           multDivModBtn.classList.toggle('active', !isArithmeticMode && !isNineNineMultiplicationMode && !isMultDivMixed && !isAllMixed && Boolean(currentQuestion) && saved.ui.questionVisible);
           nineNineOrderBtn.classList.toggle('active', isNineNineOrderMode);
           nineNineRandomBtn.classList.toggle('active', !isNineNineOrderMode);
@@ -1383,7 +1382,7 @@
 
       // 运算类型切换
       function setModeButtonActive(btn) {
-        [arithmeticBtn, multiplicationBtn, nineNineMultiplicationBtn].forEach(b => b.classList.toggle('active', b === btn));
+        [arithmeticBtn, multiplicationBtn, nineNineMultiplicationBtn, allMixedBtn].forEach(b => b.classList.toggle('active', b === btn));
       }
 
       // 清除"自动出下一题"的计时器：切换模式时必须调用，防止旧计时器在新模式下触发出题
@@ -1400,7 +1399,6 @@
         isArithmeticMixed = false;
         isMultDivMixed = false;
         isAllMixed = false;
-        allMixedBtn.classList.remove('active');
         multDivModBtn.classList.remove('active');
         clearAutoNext();
         setModeButtonActive(arithmeticBtn);
@@ -1423,7 +1421,7 @@
         numberRangeContainer.classList.add('hidden');
         nineNineModeContainer.classList.add('hidden');
         multMixedContainer.classList.remove('hidden');
-        [multMixedBtn, multDivModBtn, allMixedBtn].forEach(button => button.classList.remove('active'));
+        [multMixedBtn, multDivModBtn].forEach(button => button.classList.remove('active'));
         questionCard.classList.add('hidden');
       });
 
@@ -1432,7 +1430,6 @@
         isNineNineMultiplicationMode = false;
         isMultDivMixed = false;
         isAllMixed = false;
-        allMixedBtn.classList.remove('active');
         multDivModBtn.classList.remove('active');
         clearAutoNext();
         setModeButtonActive(multiplicationBtn);
@@ -1457,7 +1454,6 @@
         isNineNineMultiplicationMode = true;
         isMultDivMixed = false;
         isAllMixed = false;
-        allMixedBtn.classList.remove('active');
         multDivModBtn.classList.remove('active');
         clearAutoNext();
         setModeButtonActive(nineNineMultiplicationBtn);
@@ -1507,7 +1503,6 @@
         isNineNineMultiplicationMode = false;
         isMultDivMixed = true;
         isAllMixed = false;
-        allMixedBtn.classList.remove('active');
         multDivModBtn.classList.remove('active');
         clearAutoNext();
         setModeButtonActive(multiplicationBtn);
@@ -1525,12 +1520,11 @@
         isMultDivMixed = false;
         isAllMixed = true;
         clearAutoNext();
-        setModeButtonActive(multiplicationBtn);
+        setModeButtonActive(allMixedBtn);
         numberRangeContainer.classList.add('hidden');
         nineNineModeContainer.classList.add('hidden');
-        multMixedContainer.classList.remove('hidden');
+        multMixedContainer.classList.add('hidden');
         multMixedBtn.classList.remove('active');
-        allMixedBtn.classList.add('active');
         multDivModBtn.classList.remove('active');
         questionCard.classList.remove('hidden');
         generateQuestion();
@@ -2363,9 +2357,10 @@
         printTopic.value = isArithmeticMixed ? 'arithmetic-mixed' : 'arithmetic';
       } else if (isNineNineMultiplicationMode) {
         printTopic.value = questionCard.classList.contains('hidden') || isNineNineOrderMode ? 'nine-order' : 'nine-random';
+      } else if (isAllMixed) {
+        printTopic.value = 'all-mixed';
       } else if (multiplicationBtn.classList.contains('active')) {
-        printTopic.value = questionCard.classList.contains('hidden') ? 'mult-mixed'
-          : isAllMixed ? 'all-mixed' : isMultDivMixed ? 'mult-mixed' : 'mult-div-mod';
+        printTopic.value = questionCard.classList.contains('hidden') || isMultDivMixed ? 'mult-mixed' : 'mult-div-mod';
       }
 
     })();
