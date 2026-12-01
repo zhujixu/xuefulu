@@ -126,7 +126,6 @@
   --text:#0d1117; --text-dim:#414c58; --muted:#6a7684;
   --accent:#e56a0c; --accent-soft:rgba(229,106,12,.1); --accent-2:#d97706; --warn:#b7791f;
   --radius:14px; --radius-sm:10px;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Roboto,Helvetica,Arial,sans-serif;
   font-family:var(--sans); font-size:15px; line-height:1.68; color:var(--text);
   -webkit-font-smoothing:antialiased;
@@ -136,7 +135,6 @@
 #bskInstall p{margin:0}
 #bskInstall ul,#bskInstall ol{margin:0;padding:0;list-style:none}
 #bskInstall a{color:inherit;text-decoration:none}
-#bskInstall code{font-family:var(--mono);font-size:.86em}
 #bskInstall button{font-family:var(--sans)}
 
 #bskInstall .section-head{max-width:760px;margin-bottom:clamp(36px,4vw,52px)}
@@ -145,44 +143,11 @@
 #bskInstall .section-head .bsk-title{margin-bottom:0}
 #bskInstall .section-head:has(.bsk-title){margin-bottom:clamp(14px,1.8vw,20px)}
 #bskInstall .section-desc{color:var(--text-dim);font-size:15.5px}
-/* ---------- 代码块：浅色卡片式 ---------- */
-#bskInstall .code-block{background:#f6f8fb;border:1px solid #e4e9f0;border-radius:10px;overflow:hidden;position:relative;
-  box-shadow:0 1px 2px rgba(16,24,40,.035);transition:border-color .18s,box-shadow .18s;}
-#bskInstall .code-block:hover{border-color:#d7dde6;box-shadow:0 2px 10px rgba(16,24,40,.06)}
-#bskInstall .g-step-body-indent > .code-block + .code-block,
-#bskInstall .ext-step-body > .code-block + .code-block{margin-top:10px}
-#bskInstall .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 13px;
-  border-bottom:1px solid #e8ecf2;background:#eef2f7;}
-#bskInstall .code-label,
-#bskInstall .code-tag{font-family:var(--sans);font-size:11.5px;font-weight:600;color:#6f7b8a;letter-spacing:.015em}
-#bskInstall .code-tag{background:rgba(255,138,61,.14);color:#b45309;padding:2px 8px;border-radius:5px}
-#bskInstall .copy-btn{background:#fff;border:1px solid #e2e7ee;color:#5f6b7a;
-  font-size:11.5px;font-weight:600;letter-spacing:.01em;padding:3px 10px;border-radius:6px;cursor:pointer;
-  font-family:var(--sans);transition:all .18s;}
-#bskInstall .copy-btn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
-#bskInstall .copy-btn.done{background:var(--accent);border-color:var(--accent);color:#fff}
-#bskInstall .code-block pre{margin:0;padding:13px 15px 15px;overflow-x:auto;-webkit-font-smoothing:antialiased}
-#bskInstall .code-block code{font-family:var(--mono);
-  font-size:13px;line-height:1.78;letter-spacing:0;color:#2b3542;
-  font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;tab-size:2;
-  white-space:pre-wrap;overflow-wrap:anywhere}
-#bskInstall .code-block.per-line code{white-space:normal}
-#bskInstall .code-block.per-line .code-line{white-space:pre-wrap;overflow-wrap:anywhere}
-#bskInstall .code-block{cursor:pointer}
-#bskInstall .code-block:not(.per-line) pre{cursor:pointer;transition:background .15s}
-#bskInstall .code-block:not(.per-line) pre:hover{background:rgba(255,138,61,.05)}
 #bskInstall .cb-toast{position:absolute;left:50%;top:50%;z-index:50;transform:translate(-50%,-50%) scale(.96);
   background:var(--accent);color:#fff;font-size:13px;line-height:1.4;padding:8px 16px;border-radius:6px;
   box-shadow:0 6px 18px rgba(180,83,9,.28);opacity:0;pointer-events:none;
   transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
 #bskInstall .cb-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#bskInstall .c-com{color:#93a1a1;font-style:italic}
-#bskInstall .c-cmd{color:#c2410c;font-weight:600}
-#bskInstall .c-flag{color:#1d4ed8}
-#bskInstall .c-url{color:#c2410c;font-weight:600}
-#bskInstall .code-block.per-line .code-line{display:block;border-radius:5px;margin:0 -6px;padding:0 6px;cursor:pointer;transition:background .15s,color .15s;}
-#bskInstall .code-block.per-line .code-line:hover{background:rgba(255,138,61,.12);color:#9a3412}
-#bskInstall .code-block.per-line .code-line.line-done{background:rgba(255,138,61,.2);color:#7c2d12}
 #bskInstall .store-links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #bskInstall .store-card{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:var(--radius); background:var(--panel);border:1px solid var(--border);transition:all .2s;}
 #bskInstall .store-card{background:#fff}
@@ -193,10 +158,6 @@
 #bskInstall .fn:hover{background:var(--accent-soft)}
 @media (max-width:720px) {
 #bskInstall .store-links{grid-template-columns:1fr}
-#bskInstall .copy-btn{padding:5px 12px;font-size:12px;min-height:28px}
-}
-@media (max-width:420px) {
-#bskInstall .code-block pre{padding:14px 13px 16px}
 }
 #bskInstall .guide{display:flex;flex-direction:column;gap:13px}
 #bskInstall .guide-bar{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius); padding:1px 14px;display:flex;flex-direction:column;}
@@ -217,27 +178,19 @@
 #bskInstall .g-opt:hover{border-color:var(--accent);color:var(--text)}
 #bskInstall .g-opt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
 #bskInstall .g-opt.on{color:#fff}
-#bskInstall .src-switch,
 #bskInstall .browser-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:9px;
   background:var(--panel-2);border:1px solid var(--border)}
 #bskInstall .browser-switch{margin-bottom:12px}
 #bskInstall .browser-switch.in-head{margin-bottom:0}
-#bskInstall .src-opt,
 #bskInstall .b-opt{appearance:none;cursor:pointer}
-#bskInstall .src-opt,
-#bskInstall .b-opt,
-#bskInstall .copy-hint{font:inherit;font-size:13px;font-weight:640;
+#bskInstall .b-opt{font:inherit;font-size:13px;font-weight:640;
   padding:5px 15px;border-radius:7px;line-height:1.5;white-space:nowrap;min-width:92px;text-align:center;
   background:transparent;border:0;color:var(--text-dim);transition:background .15s,color .15s;}
-#bskInstall .src-opt:hover,
 #bskInstall .b-opt:hover{color:var(--text)}
-#bskInstall .src-opt.on,
-#bskInstall .b-opt.on,
-#bskInstall .copy-hint{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
-#bskInstall .src-opt.on,
+#bskInstall .b-opt.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
 #bskInstall .b-opt.on{color:#fff}
 #bskInstall .bsk-part-head .browser-switch{margin-bottom:0}
-#bskInstall .ext-ways{display:flex;flex-direction:column;gap:12px;--act-w:280px}
+#bskInstall .ext-ways{display:flex;flex-direction:column;gap:12px}
 #bskInstall .ext-way{display:flex;flex-direction:column;gap:14px;min-width:0;
   background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px 18px 17px}
 #bskInstall .ext-way-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
@@ -264,7 +217,6 @@
 #bskInstall .ext-step-text{margin:0;font-size:12.9px;color:var(--text-dim);line-height:1.65}
 #bskInstall .ext-step-text.lead{font-size:13.6px;font-weight:640;color:var(--text);line-height:1.55}
 #bskInstall .ext-step-note{margin:0;font-size:12.9px;color:var(--text-dim);line-height:1.65}
-#bskInstall .ext-step-body .code-block,
 #bskInstall .ext-step-body .g-hint{margin-top:0}
 #bskInstall .ext-store-body{display:flex;flex-direction:column;gap:11px;align-items:flex-start;min-width:0;
   padding-left:33px;box-sizing:border-box}
@@ -281,16 +233,16 @@
 #bskInstall .g-sub{display:flex;align-items:center;gap:10px;margin:0 0 10px calc(-1 * var(--step-indent))}
 #bskInstall .g-sub-text{font-size:15px;font-weight:640;color:var(--text)}
 #bskInstall .g-step-body-indent{margin-left:var(--step-indent)}
-#bskInstall .g-step-note{font-size:13.4px;color:var(--text-dim);margin:0 0 10px;line-height:1.65}
-#bskInstall .g-step-note code{background:var(--panel-2);padding:1px 5px;border-radius:4px;font-size:12.2px}
-#bskInstall .g-step .code-block{margin-top:0}
 #bskInstall .g-step .dl-btn{margin-bottom:12px}
+#bskInstall .agent-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:11px}
+#bskInstall .copy-card-wrap{position:relative;width:fit-content}
+#bskInstall button.action-card{appearance:none;cursor:pointer}
 #bskInstall .g-step .store-links{margin-top:0}
 #bskInstall .g-hint{margin:8px 0 0;font-size:12.2px;color:var(--muted)}
 #bskInstall .g-empty{margin:0;padding:26px 20px;text-align:center;font-size:13.4px;color:var(--muted); border:1px dashed var(--border);border-radius:var(--radius);background:var(--panel);}
-#bskInstall .dl-btn{display:inline-flex;align-items:center;gap:11px;margin-bottom:0; padding:11px 16px;border-radius:10px;text-decoration:none; background:var(--panel-2);border:1px solid var(--accent); transition:background .15s,transform .15s;max-width:100%; width:fit-content;align-self:flex-start;}
-#bskInstall .ext-step-body .dl-btn,
-#bskInstall .ext-store-body .dl-btn{width:auto;min-width:var(--act-w)}
+#bskInstall .dl-btn{display:inline-flex;align-items:center;gap:11px;margin-bottom:0;font:inherit;padding:11px 16px;border-radius:10px;text-decoration:none; background:var(--panel-2);border:1px solid var(--accent); transition:background .15s,transform .15s;max-width:100%; width:fit-content;align-self:flex-start;}
+#bskInstall .ext-step-body > .dl-btn{width:auto;min-width:280px}
+#bskInstall .dl-btn.action-card{box-sizing:border-box;display:flex;width:280px;height:63.4px;max-width:none;margin:0;text-align:left}
 #bskInstall .dl-btn:hover{background:var(--accent-soft);transform:translateY(-1px)}
 #bskInstall .dl-icon{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center; background:var(--accent);color:#fff;font-size:13px;font-weight:700;}
 #bskInstall .dl-body{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -302,15 +254,11 @@
 #bskInstall .g-opt{padding:7px 13px;font-size:13px}
 #bskInstall .g-tab{padding:8px 14px;font-size:13.4px}
 #bskInstall .g-step{padding:14px}
-#bskInstall .b-opt,
-#bskInstall .src-opt,
-#bskInstall .copy-hint{padding:5px 13px;font-size:12.4px}
+#bskInstall .b-opt{padding:5px 13px;font-size:12.4px}
 }
 @media (max-width:420px) {
 #bskInstall .guide-bar{padding:0 12px}
-#bskInstall .b-opt,
-#bskInstall .src-opt,
-#bskInstall .copy-hint{padding:4px 11px;font-size:11.8px}
+#bskInstall .b-opt{padding:4px 11px;font-size:11.8px}
 #bskInstall .g-opts{gap:7px}
 #bskInstall .g-tabs{gap:7px}
 #bskInstall .g-opt{padding:6px 11px;font-size:12.6px}
@@ -379,79 +327,12 @@ window.BSK_INSTALL_CLONE = function () {
     }
   };
 
-  var PLATFORMS = [
-    { id: 'mac-arm', label: 'macOS Apple Silicon', shell: 'sh' },
-    { id: 'mac-intel', label: 'macOS Intel', shell: 'sh' },
-    { id: 'win', label: 'Windows x64', shell: 'ps' },
-    { id: 'linux-x64', label: 'Linux x64', shell: 'sh' },
-    { id: 'linux-arm64', label: 'Linux ARM64', shell: 'sh' }
-  ];
-
-  function detectPlatform() {
-    var ua = navigator.userAgent || '';
-    if (/Windows/i.test(ua)) return 'win';
-    if (/Macintosh|Mac OS/i.test(ua)) return 'mac-arm';
-    if (/Linux/i.test(ua)) return 'linux-x64';
-    return 'mac-arm';
-  }
-
-  var state = { src: 'mirror', agent: 'install', browser: 'edge', manualOpen: false };
+  var state = { agent: 'install', browser: 'edge', manualOpen: false };
 
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
-  function rich(s) {
-    return String(s).split(/<br\s*\/?>/i).map(esc).join('<br>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>');
-  }
-  function curPlatform() {
-    var hit = PLATFORMS.filter(function (p) { return p.id === state.platform; })[0];
-    return hit || PLATFORMS[0];
-  }
   function curBrowser() { return STORES[state.browser] || STORES.chrome; }
-
-  function plainOf(html) { return html.replace(/<[^>]+>/g, ''); }
-  function isCmdLine(line) {
-    var s = plainOf(line).trim();
-    return !!s && !s.startsWith('#');
-  }
-
-  // 轻量 shell 高亮：命令头、参数、URL（只加 span，textContent 不变，复制不受影响）
-  function hlShell(c) {
-    c = c.replace(/(https?:\/\/[^\s<]+)/g, '<span class="c-url">$1</span>');
-    c = c.replace(/(^|[\s(])(--?[A-Za-z][\w-]*)/g, '$1<span class="c-flag">$2</span>');
-    c = c.replace(/^(\s*(?:\d+\.\s*)?)(bsk)\b/gm, '$1<span class="c-cmd">$2</span>');
-    return c;
-  }
-
-  /* ---------- 代码块 ---------- */
-  function codeHTML(srcCode, opt) {
-    if (!srcCode) return '';
-    var o = opt || {};
-    var ps = o.ps !== undefined ? o.ps : curPlatform().shell === 'ps';
-    var raw = state.src === 'mirror' ? srcCode.split(GH_HOST).join(MIRROR_HOST) : srcCode;
-    var trimmed = raw.replace(/^\n+|\n+$/g, '').replace(/\n{2,}/g, '\n');
-    var c = hlShell(esc(trimmed).replace(/(^|\s)(#[^\n]*)/g, '$1<span class="c-com">$2</span>'));
-    var head = o.srcSwitch
-      ? '<span class="src-switch">' +
-          '<button class="src-opt' + (state.src === 'mirror' ? ' on' : '') + '" type="button" data-src="mirror">腾讯镜像</button>' +
-          '<button class="src-opt' + (state.src === 'github' ? ' on' : '') + '" type="button" data-src="github">GitHub</button>' +
-        '</span>'
-      : '<span class="code-label">' + esc(o.label || (ps ? 'PowerShell' : 'bash / zsh')) + '</span>';
-    if (o.copyHint) {
-      head = '<span class="src-switch"><span class="copy-hint">' + esc(o.copyHint) + '</span></span>';
-    }
-    var body = o.perLine
-      ? c.split('\n').map(function (line) {
-          return isCmdLine(line)
-            ? '<span class="code-line" title="点击即可复制这一行命令">' + line + '</span>'
-            : line;
-        }).join('\n')
-      : c;
-    return '<div class="code-block' + (o.perLine ? ' per-line' : '') + '">' +
-      '<div class="code-head">' + head + '<button class="copy-btn" type="button" aria-label="复制代码">复制</button></div>' +
-      '<pre' + (o.perLine ? '' : ' title="点击复制全部内容"') + '><code>' + body + '</code></pre></div>';
-  }
 
   function dlHTML(name) {
     if (!name) return '';
@@ -462,27 +343,36 @@ window.BSK_INSTALL_CLONE = function () {
       '<span class="dl-mirror">腾讯镜像</span></span></a>';
   }
 
-  function storeCardHTML(withText) {
+  function actionCardBodyHTML(icon, title, subtitle) {
+    return '<span class="dl-icon" aria-hidden="true">' + icon + '</span>' +
+      '<span class="dl-body"><span class="dl-name">' + esc(title) + '</span>' +
+      '<span class="dl-mirror">' + esc(subtitle) + '</span></span>';
+  }
+
+  function storeCardHTML() {
     var b = curBrowser();
-    var sub = withText ? '前往应用商店添加' : '前往应用商店';
-    return '<a class="dl-btn store-btn" href="' + b.url + '" target="_blank" rel="noopener" aria-label="' + esc(b.name) + ' — 前往应用商店">' +
-      '<span class="dl-icon">↗</span>' +
-      '<span class="dl-body"><span class="dl-name">' + esc(b.name) + '</span>' +
-      '<span class="dl-mirror">' + esc(sub) + '</span></span></a>';
+    return '<a class="dl-btn action-card store-btn" href="' + b.url + '" target="_blank" rel="noopener" aria-label="' + esc(b.name) + ' — 前往应用商店">' +
+      actionCardBodyHTML('↗', b.name, '前往应用商店') + '</a>';
+  }
+
+  function copyCardHTML(text, title, subtitle) {
+    return '<div class="agent-copy-wrap">' +
+      '<button class="dl-btn action-card copy-card" type="button" data-copy-text="' + encodeURIComponent(text) + '">' +
+        actionCardBodyHTML('⧉', title, subtitle) +
+      '</button></div>';
   }
 
   /* ---------- 步骤卡片 ---------- */
-  function stepHTML(n, title, note, bodyHTML) {
+  function stepHTML(n, title, bodyHTML) {
     return '<div class="g-step">' +
       '<div class="g-step-head"><span class="g-step-n">' + n + '</span><h4>' + esc(title) + '</h4></div>' +
       '<div class="g-step-body-indent">' +
-        (note ? '<p class="g-step-note">' + rich(note) + '</p>' : '') +
         bodyHTML +
       '</div></div>';
   }
 
   /* ---------- 1. Agent 操作：安装 / 维护 切换 ---------- */
-  // 维护指令全文：整段放进同一个代码框，一次性复制交给 Agent
+  // 维护指令全文一次性复制交给 Agent
   var MAINT_UPDATE_TEXT = [
     '按顺序执行以下命令，等待每条命令结束后再执行下一条，即使其中一条失败也继续执行后续命令：',
     '1. bsk update -y',
@@ -494,7 +384,7 @@ window.BSK_INSTALL_CLONE = function () {
   function agentSwitchHTML() {
     var tabs = [
       { id: 'install', label: 'Agent 一键安装' },
-      { id: 'maint', label: 'Agent 一键维护' }
+      { id: 'maint', label: 'Agent 更新维护' }
     ];
     return '<div class="browser-switch in-head" role="group" aria-label="选择操作">' +
       tabs.map(function (t) {
@@ -508,11 +398,13 @@ window.BSK_INSTALL_CLONE = function () {
     if (sw) sw.innerHTML = agentSwitchHTML();
     var out = $('#agentOut');
     if (!out) return;
-    out.innerHTML = state.agent === 'maint'
-      ? stepHTML(1, '复制粘贴以下指令在 Agent 中执行', '',
-          codeHTML(MAINT_UPDATE_TEXT, { copyHint: '点击代码区 可快捷复制' }))
-      : stepHTML(1, '复制粘贴以下命令在 Agent 中执行', '',
-          codeHTML('Set up browser-skill on this machine by following\n' + AGENT_DOC, { srcSwitch: true }));
+    var installPrompt = 'Set up browser-skill on this machine by following\n';
+    var actions = state.agent === 'maint'
+      ? copyCardHTML(MAINT_UPDATE_TEXT, 'Agent 更新维护', '复制维护指令')
+      : copyCardHTML(installPrompt + AGENT_DOC.replace(GH_HOST, MIRROR_HOST), '腾讯镜像', '复制安装指令') +
+        copyCardHTML(installPrompt + AGENT_DOC, 'GitHub', '复制安装指令');
+    out.innerHTML = stepHTML(1, '点击按钮，复制指令后，粘贴到 Agent 中执行',
+      '<div class="agent-actions">' + actions + '</div>');
   }
 
   /* ---------- 3. 浏览器扩展 ---------- */
@@ -551,15 +443,15 @@ window.BSK_INSTALL_CLONE = function () {
     var manualWay = extWayHTML('二', '手动加载安装', '离线可用',
       extStepHTML(1, '<p class="ext-step-text lead">下载扩展程序安装包</p>' + dlHTML(EXT_PKG)) +
       extStepHTML(2, '<p class="ext-step-text lead">解压安装包到目录</p>') +
-      extStepHTML(3, '<p class="ext-step-text lead">' + esc(b.manage) + '</p>' +
-        codeHTML(b.exts, { label: '从浏览器打开', perLine: true })) +
+      extStepHTML(3, '<p class="ext-step-text lead">复制下方地址并粘贴到浏览器地址栏。' + esc(b.manage) + '</p>' +
+        copyCardHTML(b.exts, '管理扩展程序', '复制地址')) +
       extStepHTML(4, '<p class="ext-step-text lead">点击「加载已解压的扩展程序」，选择步骤 2 解压出的目录</p>'),
       { key: 'manualOpen' });
 
     var storeWay = extWayHTML('一', '应用商店安装', '推荐',
       '<div class="ext-store-body">' +
         '<p class="ext-step-text">在商店中一键添加，后续随浏览器自动更新，无需手动维护。</p>' +
-        storeCardHTML(false) +
+        storeCardHTML() +
       '</div>');
 
     var sw = $('#extSwitch');
@@ -569,14 +461,6 @@ window.BSK_INSTALL_CLONE = function () {
   }
 
   /* ---------- 复制 ---------- */
-  function flashCopied(el, cls) {
-    el.classList.add(cls);
-    if (cls === 'done') el.innerHTML = '已复制';
-    setTimeout(function () {
-      el.classList.remove(cls);
-      if (cls === 'done') el.innerHTML = '复制';
-    }, 1400);
-  }
   var cbToast = null, cbToastTimer = null;
   function showToast(msg, box) {
     if (!box) return;
@@ -598,55 +482,25 @@ window.BSK_INSTALL_CLONE = function () {
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
+    try { if (document.execCommand('copy')) done(); } catch (e) {}
     document.body.removeChild(ta);
   }
-  function copyText(text, done, btn) {
-    var ok = function () { if (btn) btn.innerHTML = '已复制'; done(); };
+  function copyText(text, done) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(ok, function () { fallbackCopy(text, ok); });
-    } else { fallbackCopy(text, ok); }
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+    } else { fallbackCopy(text, done); }
   }
 
   /* ---------- 事件 ---------- */
   root.addEventListener('click', function (e) {
-    // 正在拖选文字时不做整块复制
-    var sel = window.getSelection ? String(window.getSelection()) : '';
-    var block = e.target.closest('.code-block');
-    var line = e.target.closest('.code-block.per-line pre code > .code-line');
-    if (line) {
-      if (!isCmdLine(line.textContent)) return;
-      copyText(line.textContent.trim(), function () {
-        flashCopied(line, 'line-done');
-        showToast('已复制该行 可粘贴', block);
+    var copyCard = e.target.closest('.copy-card');
+    if (copyCard) {
+      var text = decodeURIComponent(copyCard.getAttribute('data-copy-text'));
+      copyText(text, function () {
+        if (copyCard.isConnected) showToast('已复制 可粘贴', copyCard.parentElement);
       });
       return;
     }
-    if (block && !sel && !e.target.closest('.copy-btn') && !e.target.closest('.src-opt')) {
-      var code = block.querySelector('pre code');
-      var btn = block.querySelector('.copy-btn');
-      if (!code) return;
-      var txt = block.getAttribute('data-copy') ||
-        (code.innerText || code.textContent).replace(/\u00a0/g, ' ').replace(/\n+$/, '');
-      copyText(txt, function () {
-        if (btn) flashCopied(btn, 'done');
-        showToast('已复制 可粘贴', block);
-      });
-      return;
-    }
-    var copyBtn = e.target.closest('.copy-btn');
-    if (copyBtn) {
-      var cBlock = copyBtn.closest('.code-block');
-      var cCode = cBlock && cBlock.querySelector('pre code');
-      var cTxt = (cBlock && cBlock.getAttribute('data-copy')) || (cCode && cCode.textContent) || '';
-      if (cCode) copyText(cTxt, function () {
-        flashCopied(copyBtn, 'done');
-        showToast('已复制 可粘贴', cBlock);
-      }, copyBtn);
-      return;
-    }
-    var srcBtn = e.target.closest('.src-opt');
-    if (srcBtn) { state.src = srcBtn.getAttribute('data-src'); renderAgent(); return; }
     var wayHead = e.target.closest('.ext-way-head[data-toggle]');
     if (wayHead) {
       var k = wayHead.getAttribute('data-toggle');
