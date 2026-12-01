@@ -240,6 +240,15 @@
   padding-bottom:11px;border-bottom:1px solid var(--border)}
 #bskInstall .ext-way-n{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);
   background:var(--accent-soft);border-radius:6px;padding:3px 9px;line-height:1.45;flex:0 0 auto}
+#bskInstall .ext-way.collapsible .ext-way-head{cursor:pointer;user-select:none}
+#bskInstall .ext-way.collapsible .ext-way-head:hover .ext-way-title{color:var(--accent)}
+#bskInstall .ext-way.collapsible .ext-way-head:hover .ext-chev{border-color:var(--accent)}
+#bskInstall .ext-chev{flex:0 0 auto;width:7px;height:7px;margin:-4px 4px 0 12px;
+  border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);
+  transform:rotate(45deg);transition:transform .18s,border-color .18s}
+#bskInstall .ext-way.is-closed .ext-way-head{padding-bottom:0;border-bottom:0}
+#bskInstall .ext-way.is-closed .ext-way-head .ext-chev{transform:rotate(-45deg);margin-top:0}
+#bskInstall .ext-way.is-closed .ext-steps{display:none}
 #bskInstall .ext-way-title{font-size:14.5px;font-weight:660;margin:0;line-height:1.5;color:var(--text)}
 #bskInstall .ext-way-tag{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--border);
   border-radius:999px;padding:2px 10px;line-height:1.5;margin-left:auto;flex:0 0 auto}
@@ -380,7 +389,7 @@ window.BSK_INSTALL_CLONE = function () {
     return 'mac-arm';
   }
 
-  var state = { src: 'mirror', agent: 'install', browser: 'edge' };
+  var state = { src: 'mirror', agent: 'install', browser: 'edge', manualOpen: false };
 
   function esc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -510,12 +519,17 @@ window.BSK_INSTALL_CLONE = function () {
       '<div class="ext-step-body">' + body + '</div></div>';
   }
 
-  function extWayHTML(n, title, tag, stepsHTML) {
-    return '<section class="ext-way">' +
-      '<div class="ext-way-head">' +
+  function extWayHTML(n, title, tag, stepsHTML, opt) {
+    opt = opt || {};
+    var open = opt.key ? !!state[opt.key] : true;
+    return '<section class="ext-way' + (opt.key ? ' collapsible' : '') + (open ? '' : ' is-closed') + '">' +
+      '<div class="ext-way-head"' + (opt.key
+        ? ' data-toggle="' + opt.key + '" role="button" tabindex="0" aria-expanded="' + open + '"'
+        : '') + '>' +
         '<span class="ext-way-n">方式' + n + '</span>' +
         '<h5 class="ext-way-title">' + esc(title) + '</h5>' +
         (tag ? '<span class="ext-way-tag">' + esc(tag) + '</span>' : '') +
+        (opt.key ? '<span class="ext-chev" aria-hidden="true"></span>' : '') +
       '</div>' +
       '<div class="ext-steps">' + stepsHTML + '</div></section>';
   }
@@ -530,7 +544,8 @@ window.BSK_INSTALL_CLONE = function () {
       extStepHTML(2, '<p class="ext-step-text lead">解压安装包到目录</p>') +
       extStepHTML(3, '<p class="ext-step-text lead">' + esc(b.manage) + '</p>' +
         codeHTML(b.exts, { label: '从浏览器打开', perLine: true })) +
-      extStepHTML(4, '<p class="ext-step-text lead">点击「加载已解压的扩展程序」，选择步骤 2 解压出的目录</p>'));
+      extStepHTML(4, '<p class="ext-step-text lead">点击「加载已解压的扩展程序」，选择步骤 2 解压出的目录</p>'),
+      { key: 'manualOpen' });
 
     var storeWay = extWayHTML('一', '应用商店安装', '推荐',
       '<div class="ext-store-body">' +
@@ -623,10 +638,27 @@ window.BSK_INSTALL_CLONE = function () {
     }
     var srcBtn = e.target.closest('.src-opt');
     if (srcBtn) { state.src = srcBtn.getAttribute('data-src'); renderAgent(); return; }
+    var wayHead = e.target.closest('.ext-way-head[data-toggle]');
+    if (wayHead) {
+      var k = wayHead.getAttribute('data-toggle');
+      state[k] = !state[k];
+      renderExt();
+      return;
+    }
     var aBtn = e.target.closest('.b-opt[data-agent]');
     if (aBtn) { state.agent = aBtn.getAttribute('data-agent'); renderAgent(); return; }
     var bBtn = e.target.closest('.b-opt');
     if (bBtn) { state.browser = bBtn.getAttribute('data-browser'); renderExt(); return; }
+  });
+
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var h = e.target.closest('.ext-way-head[data-toggle]');
+    if (!h) return;
+    e.preventDefault();
+    var k = h.getAttribute('data-toggle');
+    state[k] = !state[k];
+    renderExt();
   });
 
   renderAgent();
