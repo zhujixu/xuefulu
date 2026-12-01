@@ -408,9 +408,13 @@
 
     #timed-session-clock { font-variant-numeric: tabular-nums; }
 
-    .math-print-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .math-print-tools { display: flex; align-items: center; justify-content: safe center; gap: 10px; margin-bottom: 18px; overflow-x: auto; white-space: nowrap; }
+    .math-print-tools > * { flex-shrink: 0; }
     .math-print-tools label { font-size: 0.85rem; color: var(--text-secondary); }
-    .math-print-tools select { max-width: 100%; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: white; color: var(--text-primary); font: inherit; font-size: 0.85rem; }
+    .math-print-tools select, #print-count { max-width: 100%; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: white; color: var(--text-primary); font: inherit; font-size: 0.85rem; }
+    .print-count-controls { display: flex; align-items: center; gap: 8px; }
+    #print-count { width: 5rem; }
+    #print-count-slider { width: 8rem; max-width: 100%; }
     .print-sheet { display: none; }
     @page { size: A4 portrait; margin: 12mm; }
     @media print {
@@ -548,6 +552,7 @@
     }
 
     .math-answer-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .math-session-actions { display: flex; align-items: center; gap: 10px; max-width: 100%; overflow-x: auto; white-space: nowrap; }
     .math-fill-form { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
     .math-fill-form .math-fill-input,
     .math-fill-form .math-next-btn {
@@ -905,15 +910,12 @@
             <option value="nine-order">九九乘法 · 顺序</option>
             <option value="nine-random">九九乘法 · 随机</option>
           </select>
-          <select id="print-count" aria-label="打印题量">
-            <option value="20" selected>20 道题</option>
-            <option value="40">40 道题</option>
-            <option value="60">60 道题</option>
-            <option value="80">80 道题</option>
-            <option value="100">100 道题</option>
-          </select>
+          <div class="print-count-controls">
+            <label for="print-count">打印题量</label>
+            <input id="print-count" type="number" min="1" step="1" value="50" required>
+            <input id="print-count-slider" type="range" min="1" max="100" step="1" value="50" aria-label="滑动调整打印题量">
+          </div>
           <button id="print-practice" class="math-pill-btn" type="button"><i class="fas fa-print" aria-hidden="true"></i> 打印</button>
-          <button id="timed-session-start" class="math-pill-btn" type="button"><span id="timed-session-action">开始计时</span> <span id="timed-session-clock">00:00.0</span></button>
         </div>
 
         <!-- 运算类型选择（选项按钮内联显示在对应模式按钮右侧） -->
@@ -941,9 +943,12 @@
 
         <div class="math-answer-switch">
           <button id="answer-mode-btn" class="math-pill-btn" type="button" aria-pressed="false">切换为填空题</button>
-          <button id="reset-cache-btn" class="math-pill-btn" type="button" title="清除本页保存的成绩、错题和练习进度后刷新">
-            <i class="fas fa-refresh" aria-hidden="true"></i> 清除缓存并刷新
-          </button>
+          <div class="math-session-actions">
+            <button id="reset-cache-btn" class="math-pill-btn" type="button" title="清除本页保存的成绩、错题和练习进度后刷新">
+              <i class="fas fa-refresh" aria-hidden="true"></i> 清除缓存并刷新
+            </button>
+            <button id="timed-session-start" class="math-pill-btn" type="button"><span id="timed-session-action">开始计时</span> <span id="timed-session-clock">00:00.0</span></button>
+          </div>
         </div>
 
         <!-- 题目卡片 -->
@@ -1715,6 +1720,17 @@
         });
       }
       const printTopic = $('print-topic');
+      const printCount = $('print-count');
+      const printCountSlider = $('print-count-slider');
+      const defaultSliderMax = Number(printCountSlider.max);
+      printCountSlider.addEventListener('input', () => {
+        printCount.value = printCountSlider.value;
+      });
+      printCount.addEventListener('input', () => {
+        if (!printCount.validity.valid) return;
+        printCountSlider.max = Math.max(defaultSliderMax, printCount.valueAsNumber);
+        printCountSlider.value = printCount.value;
+      });
       // 切换题型后，打印默认跟随当前练习；也可直接在下拉框选择。
       const printTopicsByButton = {
         'arithmetic-btn': 'arithmetic', 'within100-btn': 'arithmetic',
@@ -1728,7 +1744,8 @@
         if (button && printTopicsByButton[button.id]) printTopic.value = printTopicsByButton[button.id];
       });
       $('print-practice').addEventListener('click', () => {
-        const count = Number($('print-count').value);
+        if (!printCount.reportValidity()) return;
+        const count = printCount.valueAsNumber;
         const questions = buildPrintQuestions(printTopic.value, count);
         const sheet = $('print-sheet');
         sheet.replaceChildren();
@@ -1741,12 +1758,14 @@
         });
         const columns = document.createElement('div');
         columns.className = 'print-columns';
-        const questionsPerColumn = count / 4;
+        const questionsPerColumn = Math.floor(count / 4);
+        const extraQuestions = count % 4;
+        let columnStart = 0;
         for (let col = 0; col < 4; col++) {
-          const columnStart = col * questionsPerColumn;
+          const columnEnd = columnStart + questionsPerColumn + (col < extraQuestions ? 1 : 0);
           const list = document.createElement('ol'); list.className = 'print-column';
           list.start = columnStart + 1;
-          questions.slice(columnStart, columnStart + questionsPerColumn).forEach((text, row) => {
+          questions.slice(columnStart, columnEnd).forEach((text, row) => {
             const item = document.createElement('li');
             if (text.length > 18) item.className = 'print-long';
             const number = document.createElement('span'); number.className = 'print-number';
@@ -1755,6 +1774,7 @@
             item.append(number, question); list.appendChild(item);
           });
           columns.appendChild(list);
+          columnStart = columnEnd;
         }
         sheet.append(title, meta, columns);
         window.print();
