@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BrowserSkill</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <style>
+    /* ==================== 基础重置 ==================== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 100%; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      font-family: 'Segoe UI', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      padding: clamp(10px, 3vw, 20px);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+      transition: background 0.5s ease, color 0.3s ease;
+    }
+
+    /* ==================== 主题：极简暖灰 Minimal Warm ==================== */
+    body {
+      --page-bg: #f5f3ef;
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(0, 0, 0, 0.06);
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --shadow-md: 0 2px 12px rgba(0,0,0,0.06);
+      --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    body { background: var(--page-bg); color: var(--text-primary); }
+    body .logo i { color: #0071e3; filter: drop-shadow(0 0 8px rgba(0,113,227,0.3)); }
+    body .header-logo-link .logo span { color: #1d1d1f; }
+    body .footer-link { color: #0071e3; }
+    body .footer-link:hover { color: #1d1d1f; }
+    body .time-display .time-main { color: #86868b; font-weight: 400; }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: 0;
+      pointer-events: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    .bg-orb-1 {
+      top: -10%; right: -5%;
+      width: min(500px, 50vw); height: min(500px, 50vw);
+      background: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+    }
+    .bg-orb-2 {
+      bottom: -10%; left: -5%;
+      width: min(400px, 40vw); height: min(400px, 40vw);
+      background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+      animation-delay: -2s; animation-direction: reverse;
+    }
+    @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(20px); } }
+
+    .container {
+      max-width: 1200px; width: 100%; margin: 0 auto;
+      position: relative; z-index: 1; padding: 0;
+    }
+
+    /* ==================== 头部 ==================== */
+    header { text-align: center; padding: clamp(20px, 5vw, 30px) 20px 4px; color: var(--text-primary); }
+    .logo {
+      font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+      text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .logo i { animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .gold-accent { color: var(--accent); }
+    body .header-logo-link .logo span.gold-accent { color: #0071e3; }
+    .header-logo-link { text-decoration: none; color: inherit; display: block; }
+
+    .time-display { text-align: center; padding: 6px 0 0; color: var(--text-primary); position: relative; z-index: 1; }
+    .time-display .time-main { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.5px; }
+    .time-display .time-sync-status { font-size: 0.7rem; opacity: 0.5; margin-left: 6px; vertical-align: middle; }
+
+    /* ==================== 中间：安装维护克隆区 ==================== */
+    .install-wrap {
+      margin: clamp(10px, 1.6vw, 16px) 0 clamp(10px, 1.6vw, 16px);
+      padding: clamp(18px, 3.4vw, 30px) clamp(14px, 2.2vw, 26px) clamp(22px, 4vw, 34px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ==================== 页脚 ==================== */
+    .footer { text-align: center; color: var(--text-secondary); padding: 14px 0 18px; font-size: 0.9rem; }
+    .footer-content { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .footer-link { color: var(--accent); text-decoration: none; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+    .footer-link:hover { color: var(--accent-hover); text-decoration: underline; transform: translateY(-2px); }
+    .separator { opacity: 0.4; }
+
+    /* ==================== 响应式 ==================== */
+    @media (max-width: 900px) {
+      .install-wrap { padding: 16px 14px 20px; border-radius: 16px; }
+    }
+    @media (max-width: 480px) {
+      .logo { flex-direction: column; gap: 10px; }
+      .footer-content { flex-direction: column; gap: 8px; }
+      .separator { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+    }
+    @media print {
+      body { background: white !important; color: black !important; }
+      .bg-orb { display: none !important; }
+      .install-wrap { background: white; border: 1px solid #ddd; box-shadow: none; }
+    }
+
+/* ==================== 安装维护区块（克隆自 browserskill.weixin.qq.com） ==================== */
+#bskInstall{
+  --bg:#fbfcfd; --bg-alt:#f4f6f8;
+  --panel:#ffffff; --panel-2:#ffffff;
+  --border:rgba(9,14,22,.1); --border-strong:rgba(9,14,22,.18);
+  --text:#0d1117; --text-dim:#414c58; --muted:#6a7684;
+  --accent:#e56a0c; --accent-soft:rgba(229,106,12,.1); --accent-2:#d97706; --warn:#b7791f;
+  --radius:14px; --radius-sm:10px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Roboto,Helvetica,Arial,sans-serif;
+  font-family:var(--sans); font-size:15px; line-height:1.68; color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+#bskInstall *{box-sizing:border-box}
+#bskInstall h2,#bskInstall h4,#bskInstall h5{line-height:1.25;margin:0;letter-spacing:-.02em}
+#bskInstall p{margin:0}
+#bskInstall ul,#bskInstall ol{margin:0;padding:0;list-style:none}
+#bskInstall a{color:inherit;text-decoration:none}
+#bskInstall code{font-family:var(--mono);font-size:.86em}
+#bskInstall button{font-family:var(--sans)}
+
+#bskInstall .section-head{max-width:760px;margin-bottom:clamp(36px,4vw,52px)}
+#bskInstall .eyebrow{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase; color:var(--accent);margin-bottom:14px;}
+#bskInstall .section-head h2{font-size:clamp(26px,3.6vw,38px);font-weight:680;margin-bottom:14px}
+#bskInstall .section-head .bsk-title{margin-bottom:0}
+#bskInstall .section-head:has(.bsk-title){margin-bottom:clamp(14px,1.8vw,20px)}
+#bskInstall .section-desc{color:var(--text-dim);font-size:15.5px}
+/* ---------- 代码块：浅色卡片式 ---------- */
+#bskInstall .code-block{background:#f6f8fb;border:1px solid #e4e9f0;border-radius:10px;overflow:hidden;position:relative;
+  box-shadow:0 1px 2px rgba(16,24,40,.035);transition:border-color .18s,box-shadow .18s;}
+#bskInstall .code-block:hover{border-color:#d7dde6;box-shadow:0 2px 10px rgba(16,24,40,.06)}
+#bskInstall .g-step-body-indent > .code-block + .code-block,
+#bskInstall .ext-step-body > .code-block + .code-block{margin-top:10px}
+#bskInstall .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 8px 7px 13px;
+  border-bottom:1px solid #e8ecf2;background:#eef2f7;}
+#bskInstall .code-label,
+#bskInstall .code-tag{font-family:var(--sans);font-size:11.5px;font-weight:600;color:#6f7b8a;letter-spacing:.015em}
+#bskInstall .code-tag{background:rgba(255,138,61,.14);color:#b45309;padding:2px 8px;border-radius:5px}
+#bskInstall .copy-btn{background:#fff;border:1px solid #e2e7ee;color:#5f6b7a;
+  font-size:11.5px;font-weight:600;letter-spacing:.01em;padding:3px 10px;border-radius:6px;cursor:pointer;
+  font-family:var(--sans);transition:all .18s;}
+#bskInstall .copy-btn:hover{background:#fff;border-color:var(--accent);color:var(--accent)}
+#bskInstall .copy-btn.done{background:var(--accent);border-color:var(--accent);color:#fff}
+#bskInstall .code-block pre{margin:0;padding:13px 15px 15px;overflow-x:auto;-webkit-font-smoothing:antialiased}
+#bskInstall .code-block code{font-family:var(--mono);
+  font-size:13px;line-height:1.78;letter-spacing:0;color:#2b3542;
+  font-variant-ligatures:none;font-feature-settings:"calt" 0,"liga" 0;tab-size:2;
+  white-space:pre-wrap;overflow-wrap:anywhere}
+#bskInstall .code-block.per-line code{white-space:normal}
+#bskInstall .code-block.per-line .code-line{white-space:pre-wrap;overflow-wrap:anywhere}
+#bskInstall .code-block{cursor:pointer}
+#bskInstall .code-block:not(.per-line) pre{cursor:pointer;transition:background .15s}
+#bskInstall .code-block:not(.per-line) pre:hover{background:rgba(255,138,61,.05)}
+#bskInstall .cb-toast{position:absolute;left:50%;top:50%;z-index:50;transform:translate(-50%,-50%) scale(.96);
+  background:var(--accent);color:#fff;font-size:13px;line-height:1.4;padding:8px 16px;border-radius:6px;
+  box-shadow:0 6px 18px rgba(180,83,9,.28);opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+#bskInstall .cb-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#bskInstall .c-com{color:#93a1a1;font-style:italic}
+#bskInstall .c-cmd{color:#c2410c;font-weight:600}
+#bskInstall .c-flag{color:#1d4ed8}
+#bskInstall .c-url{color:#c2410c;font-weight:600}
+#bskInstall .code-block.per-line .code-line{display:block;border-radius:5px;margin:0 -6px;padding:0 6px;cursor:pointer;transition:background .15s,color .15s;}
+#bskInstall .code-block.per-line .code-line:hover{background:rgba(255,138,61,.12);color:#9a3412}
+#bskInstall .code-block.per-line .code-line.line-done{background:rgba(255,138,61,.2);color:#7c2d12}
+#bskInstall .store-links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#bskInstall .store-card{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:var(--radius); background:var(--panel);border:1px solid var(--border);transition:all .2s;}
+#bskInstall .store-card{background:#fff}
+#bskInstall .store-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+#bskInstall .store-name{font-size:14.5px;font-weight:620}
+#bskInstall .store-desc{font-size:13px;color:var(--muted)}
+#bskInstall .fn{display:inline-block;min-width:14px;height:14px;padding:0 3px; line-height:12px;text-align:center;font-size:9.5px;font-weight:600; font-family:var(--sans);color:var(--accent); border:1px solid var(--accent);border-radius:999px; vertical-align:super;margin-left:1px;transition:background .2s,color .2s;}
+#bskInstall .fn:hover{background:var(--accent-soft)}
+@media (max-width:720px) {
+#bskInstall .store-links{grid-template-columns:1fr}
+#bskInstall .copy-btn{padding:5px 12px;font-size:12px;min-height:28px}
+}
+@media (max-width:420px) {
+#bskInstall .code-block pre{padding:14px 13px 16px}
+}
+#bskInstall .guide{display:flex;flex-direction:column;gap:13px}
+#bskInstall .guide-bar{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius); padding:1px 14px;display:flex;flex-direction:column;}
+#bskInstall .g-row{padding:8px 0;border-bottom:1px solid var(--border)}
+#bskInstall .g-row.last{border-bottom:0}
+#bskInstall .g-row[hidden]{display:none}
+#bskInstall .g-opts{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+#bskInstall .g-tabs{display:flex;flex-wrap:wrap;gap:8px}
+#bskInstall .g-tab{appearance:none;cursor:pointer;font:inherit;font-size:13.2px;font-weight:620; padding:6px 15px;border-radius:9px;line-height:1.5; background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim); transition:border-color .15s,background .15s,color .15s;white-space:nowrap;}
+#bskInstall .g-tab[data-val="install"]{--tabc:var(--accent)}
+#bskInstall .g-tab[data-val="update"]{--tabc:#4a9eff}
+#bskInstall .g-tab[data-val="uninstall"]{--tabc:#e2686f}
+#bskInstall .g-tab[data-val="diag"]{--tabc:#3aa76d}
+#bskInstall .g-tab:hover{color:var(--tabc);border-color:var(--tabc)}
+#bskInstall .g-tab.on{background:var(--tabc);border-color:var(--tabc);color:#fff}
+#bskInstall .g-tab.on{color:#fff}
+#bskInstall .g-opt{appearance:none;cursor:pointer;font:inherit;font-size:12.7px; padding:4px 12px;border-radius:999px;line-height:1.55; background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim); transition:border-color .15s,background .15s,color .15s;white-space:nowrap;}
+#bskInstall .g-opt:hover{border-color:var(--accent);color:var(--text)}
+#bskInstall .g-opt.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+#bskInstall .g-opt.on{color:#fff}
+#bskInstall .src-switch,
+#bskInstall .browser-switch{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:9px;
+  background:var(--panel-2);border:1px solid var(--border)}
+#bskInstall .browser-switch{margin-bottom:12px}
+#bskInstall .browser-switch.in-head{margin-bottom:0}
+#bskInstall .src-opt,
+#bskInstall .b-opt{appearance:none;cursor:pointer;font:inherit;font-size:13px;font-weight:640;
+  padding:5px 15px;border-radius:7px;line-height:1.5;white-space:nowrap;min-width:92px;text-align:center;
+  background:transparent;border:0;color:var(--text-dim);transition:background .15s,color .15s;}
+#bskInstall .src-opt:hover,
+#bskInstall .b-opt:hover{color:var(--text)}
+#bskInstall .src-opt.on,
+#bskInstall .b-opt.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
+#bskInstall .src-opt.on,
+#bskInstall .b-opt.on{color:#fff}
+#bskInstall .bsk-part-head .browser-switch{margin-bottom:0}
+#bskInstall .ext-ways{display:flex;flex-direction:column;gap:12px;--act-w:280px}
+#bskInstall .ext-way{display:flex;flex-direction:column;gap:14px;min-width:0;
+  background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:15px 18px 17px}
+#bskInstall .ext-way-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-bottom:11px;border-bottom:1px solid var(--border)}
+#bskInstall .ext-way-n{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--accent);
+  background:var(--accent-soft);border-radius:6px;padding:3px 9px;line-height:1.45;flex:0 0 auto}
+#bskInstall .ext-way-title{font-size:14.5px;font-weight:660;margin:0;line-height:1.5;color:var(--text)}
+#bskInstall .ext-way-tag{font-size:11.5px;font-weight:600;color:var(--muted);border:1px solid var(--border);
+  border-radius:999px;padding:2px 10px;line-height:1.5;margin-left:auto;flex:0 0 auto}
+#bskInstall .ext-steps{display:flex;flex-direction:column;gap:14px}
+#bskInstall .ext-step{display:flex;gap:11px;align-items:flex-start;min-width:0}
+#bskInstall .ext-n{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);font-size:11.5px;font-weight:700}
+#bskInstall .ext-step-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:9px}
+#bskInstall .ext-step-text{margin:0;font-size:12.9px;color:var(--text-dim);line-height:1.65}
+#bskInstall .ext-step-text.lead{font-size:13.6px;font-weight:640;color:var(--text);line-height:1.55}
+#bskInstall .ext-step-note{margin:0;font-size:12.9px;color:var(--text-dim);line-height:1.65}
+#bskInstall .ext-step-body .code-block,
+#bskInstall .ext-step-body .g-hint{margin-top:0}
+#bskInstall .ext-store-body{display:flex;flex-direction:column;gap:11px;align-items:flex-start;min-width:0;
+  padding-left:33px;box-sizing:border-box}
+@media (max-width:860px) {
+#bskInstall .ext-ways{gap:10px}
+}
+#bskInstall .guide-out{display:flex;flex-direction:column;gap:14px;--step-indent:31px}
+#bskInstall .g-step{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius); padding:15px 18px;min-width:0;}
+#bskInstall .g-box{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius); padding:15px 18px 17px;min-width:0;display:flex;flex-direction:column;gap:16px;}
+#bskInstall .g-box > .g-step{background:none;border:0;border-radius:0;padding:0}
+#bskInstall .g-step-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#bskInstall .g-step-n{flex:0 0 auto;width:21px;height:21px;border-radius:50%;display:grid;place-items:center; background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;}
+#bskInstall .g-step-head h4{font-size:15px;font-weight:640;margin:0}
+#bskInstall .g-sub{display:flex;align-items:center;gap:10px;margin:0 0 10px calc(-1 * var(--step-indent))}
+#bskInstall .g-sub-text{font-size:15px;font-weight:640;color:var(--text)}
+#bskInstall .g-step-body-indent{margin-left:var(--step-indent)}
+#bskInstall .g-step-note{font-size:13.4px;color:var(--text-dim);margin:0 0 10px;line-height:1.65}
+#bskInstall .g-step-note code{background:var(--panel-2);padding:1px 5px;border-radius:4px;font-size:12.2px}
+#bskInstall .g-step .code-block{margin-top:0}
+#bskInstall .g-step .dl-btn{margin-bottom:12px}
+#bskInstall .g-step .store-links{margin-top:0}
+#bskInstall .g-hint{margin:8px 0 0;font-size:12.2px;color:var(--muted)}
+#bskInstall .g-empty{margin:0;padding:26px 20px;text-align:center;font-size:13.4px;color:var(--muted); border:1px dashed var(--border);border-radius:var(--radius);background:var(--panel);}
+#bskInstall .dl-btn{display:inline-flex;align-items:center;gap:11px;margin-bottom:0; padding:11px 16px;border-radius:10px;text-decoration:none; background:var(--panel-2);border:1px solid var(--accent); transition:background .15s,transform .15s;max-width:100%; width:fit-content;align-self:flex-start;}
+#bskInstall .ext-step-body .dl-btn,
+#bskInstall .ext-store-body .dl-btn{width:auto;min-width:var(--act-w)}
+#bskInstall .dl-btn:hover{background:var(--accent-soft);transform:translateY(-1px)}
+#bskInstall .dl-icon{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center; background:var(--accent);color:#fff;font-size:13px;font-weight:700;}
+#bskInstall .dl-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+#bskInstall .dl-name{font-size:13.4px;font-weight:620;color:var(--text); white-space:nowrap;line-height:1.35;}
+#bskInstall .dl-icon{color:#fff}
+#bskInstall .dl-mirror{font-size:11.5px;color:var(--accent);letter-spacing:.02em}
+@media (max-width:720px) {
+#bskInstall .g-row{padding:10px 0}
+#bskInstall .g-opt{padding:7px 13px;font-size:13px}
+#bskInstall .g-tab{padding:8px 14px;font-size:13.4px}
+#bskInstall .g-step{padding:14px}
+#bskInstall .b-opt,
+#bskInstall .src-opt{padding:5px 13px;font-size:12.4px}
+}
+@media (max-width:420px) {
+#bskInstall .guide-bar{padding:0 12px}
+#bskInstall .b-opt,
+#bskInstall .src-opt{padding:4px 11px;font-size:11.8px}
+#bskInstall .g-opts{gap:7px}
+#bskInstall .g-tabs{gap:7px}
+#bskInstall .g-opt{padding:6px 11px;font-size:12.6px}
+#bskInstall .g-tab{padding:7px 12px;font-size:12.8px}
+}
+
+/* ==================== 三大分区 ==================== */
+#bskInstall h3{line-height:1.3;margin:0;letter-spacing:-.02em}
+#bskInstall .bsk-part + .bsk-part{margin-top:24px;padding-top:0;border-top:0}
+#bskInstall .bsk-part-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#bskInstall .bsk-part-n{
+  flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:#fff;font-size:13px;font-weight:700;line-height:1;
+}
+#bskInstall .bsk-part-head h3{font-size:18px;font-weight:660;color:var(--text)}
+#bskInstall .guide + .guide{margin-top:0}
+
+  </style>
+</head>
+<body class="theme-minimal-warm">
+  <!-- 背景装饰 -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div id="app"></div>
+
+<!-- ==================== BrowserSkill 数据与交互 ==================== -->
+<script>window.BSK_DOWNLOADS = {
+  "browser-skill-extension.zip": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/browser-skill-extension.zip",
+  "bsk-linux-arm64.tar.gz": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/bsk-linux-arm64.tar.gz",
+  "bsk-linux-x64.tar.gz": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/bsk-linux-x64.tar.gz",
+  "bsk-macos-arm64.tar.gz": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/bsk-macos-arm64.tar.gz",
+  "bsk-macos-intel.tar.gz": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/bsk-macos-intel.tar.gz",
+  "bsk-windows-x64.zip": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/bsk-windows-x64.zip",
+  "version.json": "https://mmsprxiaoweicos-1258344707.cos.ap-shanghai.myqcloud.com/chatbot/deepsearch/downloads/browserskill/stable/version.json"
+};
+</script>
+<script>
+window.BSK_INSTALL_CLONE = function () {
+  var root = document.getElementById('bskInstall');
+  if (!root) return;
+
+  var $ = function (s, r) { return (r || root).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || root).querySelectorAll(s)); };
+
+  var GH_HOST = 'raw.githubusercontent.com';
+  var MIRROR_HOST = 'browserskill.weixin.qq.com';
+  var AGENT_DOC = 'https://' + GH_HOST + '/Tencent/BrowserSkill/main/AGENT_INSTALL.md';
+  var MIRROR_BASE = 'https://geekaistar.site/downloads/browserskill/stable/';
+  var EXT_PKG = 'browser-skill-extension.zip';
+
+  var STORES = {
+    chrome: {
+      name: 'Chrome Web Store',
+      url: 'https://chromewebstore.google.com/detail/hhcmgoofomhgciiibhipgmgkgnoenaoi',
+      exts: 'chrome://extensions',
+      manage: '进入管理扩展程序，开启「开发者模式」',
+      manageUn: '进入管理扩展程序，手动移除'
+    },
+    edge: {
+      name: 'Edge Add-ons',
+      url: 'https://microsoftedge.microsoft.com/addons/detail/browserskill/emacgiaaaiojkkpkddmmdfhmokgmnikg',
+      exts: 'edge://extensions',
+      manage: '进入管理扩展，开启「开发者模式」',
+      manageUn: '进入管理扩展，手动移除'
+    }
+  };
+
+  var PLATFORMS = [
+    { id: 'mac-arm', label: 'macOS Apple Silicon', shell: 'sh' },
+    { id: 'mac-intel', label: 'macOS Intel', shell: 'sh' },
+    { id: 'win', label: 'Windows x64', shell: 'ps' },
+    { id: 'linux-x64', label: 'Linux x64', shell: 'sh' },
+    { id: 'linux-arm64', label: 'Linux ARM64', shell: 'sh' }
+  ];
+
+  function detectPlatform() {
+    var ua = navigator.userAgent || '';
+    if (/Windows/i.test(ua)) return 'win';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'mac-arm';
+    if (/Linux/i.test(ua)) return 'linux-x64';
+    return 'mac-arm';
+  }
+
+  var state = { src: 'mirror', agent: 'install', browser: 'edge' };
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function rich(s) {
+    return String(s).split(/<br\s*\/?>/i).map(esc).join('<br>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
+  }
+  function curPlatform() {
+    var hit = PLATFORMS.filter(function (p) { return p.id === state.platform; })[0];
+    return hit || PLATFORMS[0];
+  }
+  function curBrowser() { return STORES[state.browser] || STORES.chrome; }
+
+  function plainOf(html) { return html.replace(/<[^>]+>/g, ''); }
+  function isCmdLine(line) {
+    var s = plainOf(line).trim();
+    return !!s && !s.startsWith('#');
+  }
+
+  // 轻量 shell 高亮：命令头、参数、URL（只加 span，textContent 不变，复制不受影响）
+  function hlShell(c) {
+    c = c.replace(/(https?:\/\/[^\s<]+)/g, '<span class="c-url">$1</span>');
+    c = c.replace(/(^|[\s(])(--?[A-Za-z][\w-]*)/g, '$1<span class="c-flag">$2</span>');
+    c = c.replace(/^(\s*(?:\d+\.\s*)?)(bsk)\b/gm, '$1<span class="c-cmd">$2</span>');
+    return c;
+  }
+
+  /* ---------- 代码块 ---------- */
+  function codeHTML(srcCode, opt) {
+    if (!srcCode) return '';
+    var o = opt || {};
+    var ps = o.ps !== undefined ? o.ps : curPlatform().shell === 'ps';
+    var raw = state.src === 'mirror' ? srcCode.split(GH_HOST).join(MIRROR_HOST) : srcCode;
+    var trimmed = raw.replace(/^\n+|\n+$/g, '').replace(/\n{2,}/g, '\n');
+    var c = hlShell(esc(trimmed).replace(/(^|\s)(#[^\n]*)/g, '$1<span class="c-com">$2</span>'));
+    var head = o.srcSwitch
+      ? '<span class="src-switch">' +
+          '<button class="src-opt' + (state.src === 'mirror' ? ' on' : '') + '" type="button" data-src="mirror">腾讯镜像</button>' +
+          '<button class="src-opt' + (state.src === 'github' ? ' on' : '') + '" type="button" data-src="github">GitHub</button>' +
+        '</span>'
+      : '<span class="code-label">' + esc(o.label || (ps ? 'PowerShell' : 'bash / zsh')) + '</span>';
+    var body = o.perLine
+      ? c.split('\n').map(function (line) {
+          return isCmdLine(line)
+            ? '<span class="code-line" title="点击即可复制这一行命令">' + line + '</span>'
+            : line;
+        }).join('\n')
+      : c;
+    return '<div class="code-block' + (o.perLine ? ' per-line' : '') + '">' +
+      '<div class="code-head">' + head + '<button class="copy-btn" type="button" aria-label="复制代码">复制</button></div>' +
+      '<pre' + (o.perLine ? '' : ' title="点击复制全部内容"') + '><code>' + body + '</code></pre></div>';
+  }
+
+  function dlHTML(name) {
+    if (!name) return '';
+    var href = (window.BSK_DOWNLOADS && window.BSK_DOWNLOADS[name]) || (MIRROR_BASE + name);
+    return '<a class="dl-btn" href="' + esc(href) + '" target="_blank" rel="noopener" download>' +
+      '<span class="dl-icon">↓</span>' +
+      '<span class="dl-body"><span class="dl-name">' + esc(name) + '</span>' +
+      '<span class="dl-mirror">腾讯镜像</span></span></a>';
+  }
+
+  function storeCardHTML(withText) {
+    var b = curBrowser();
+    var sub = withText ? '前往应用商店添加' : '前往应用商店';
+    return '<a class="dl-btn store-btn" href="' + b.url + '" target="_blank" rel="noopener" aria-label="' + esc(b.name) + ' — 前往应用商店">' +
+      '<span class="dl-icon">↗</span>' +
+      '<span class="dl-body"><span class="dl-name">' + esc(b.name) + '</span>' +
+      '<span class="dl-mirror">' + esc(sub) + '</span></span></a>';
+  }
+
+  /* ---------- 步骤卡片 ---------- */
+  function stepHTML(n, title, note, bodyHTML) {
+    return '<div class="g-step">' +
+      '<div class="g-step-head"><span class="g-step-n">' + n + '</span><h4>' + esc(title) + '</h4></div>' +
+      '<div class="g-step-body-indent">' +
+        (note ? '<p class="g-step-note">' + rich(note) + '</p>' : '') +
+        bodyHTML +
+      '</div></div>';
+  }
+
+  /* ---------- 1. Agent 操作：安装 / 维护 切换 ---------- */
+  // 维护指令全文：整段放进同一个代码框，一次性复制交给 Agent
+  var MAINT_UPDATE_TEXT = [
+    '按顺序执行以下命令，等待每条命令结束后再执行下一条，即使其中一条失败也继续执行后续命令：',
+    '1. bsk update -y',
+    '2. bsk install-skill --all --force -y',
+    '3. bsk daemon start',
+    '4. bsk status'
+  ].join('\n');
+
+  function agentSwitchHTML() {
+    var tabs = [
+      { id: 'install', label: 'Agent 一键安装' },
+      { id: 'maint', label: 'Agent 一键维护' }
+    ];
+    return '<div class="browser-switch in-head" role="group" aria-label="选择操作">' +
+      tabs.map(function (t) {
+        return '<button class="b-opt' + (state.agent === t.id ? ' on' : '') + '" type="button"' +
+          ' data-agent="' + t.id + '">' + t.label + '</button>';
+      }).join('') + '</div>';
+  }
+
+  function renderAgent() {
+    var sw = $('#agentSwitch');
+    if (sw) sw.innerHTML = agentSwitchHTML();
+    var out = $('#agentOut');
+    if (!out) return;
+    out.innerHTML = state.agent === 'maint'
+      ? stepHTML(1, '复制粘贴以下指令在 Agent 中执行', '',
+          codeHTML(MAINT_UPDATE_TEXT, { label: 'bash / zsh' }))
+      : stepHTML(1, '复制粘贴以下命令在 Agent 中执行', '',
+          codeHTML('Set up browser-skill on this machine by following\n' + AGENT_DOC, { srcSwitch: true }));
+  }
+
+  /* ---------- 3. 浏览器扩展 ---------- */
+  function browserSwitchHTML() {
+    return '<div class="browser-switch" role="group" aria-label="选择浏览器">' +
+      '<button class="b-opt' + (state.browser === 'edge' ? ' on' : '') + '" type="button" data-browser="edge">Edge 浏览器扩展</button>' +
+      '<button class="b-opt' + (state.browser === 'chrome' ? ' on' : '') + '" type="button" data-browser="chrome">Chrome 浏览器扩展</button>' +
+    '</div>';
+  }
+
+  function extStepHTML(n, body) {
+    return '<div class="ext-step"><span class="ext-n">' + n + '</span>' +
+      '<div class="ext-step-body">' + body + '</div></div>';
+  }
+
+  function extWayHTML(n, title, tag, stepsHTML) {
+    return '<section class="ext-way">' +
+      '<div class="ext-way-head">' +
+        '<span class="ext-way-n">方式' + n + '</span>' +
+        '<h5 class="ext-way-title">' + esc(title) + '</h5>' +
+        (tag ? '<span class="ext-way-tag">' + esc(tag) + '</span>' : '') +
+      '</div>' +
+      '<div class="ext-steps">' + stepsHTML + '</div></section>';
+  }
+
+  function renderExt() {
+    var out = $('#extOut');
+    if (!out) return;
+    var b = curBrowser();
+
+    var manualWay = extWayHTML('二', '手动加载安装', '离线可用',
+      extStepHTML(1, '<p class="ext-step-text lead">下载扩展程序安装包</p>' + dlHTML(EXT_PKG)) +
+      extStepHTML(2, '<p class="ext-step-text lead">解压安装包到目录</p>') +
+      extStepHTML(3, '<p class="ext-step-text lead">' + esc(b.manage) + '</p>' +
+        codeHTML(b.exts, { label: '从浏览器打开', perLine: true })) +
+      extStepHTML(4, '<p class="ext-step-text lead">点击「加载已解压的扩展程序」，选择步骤 2 解压出的目录</p>'));
+
+    var storeWay = extWayHTML('一', '应用商店安装', '推荐',
+      '<div class="ext-store-body">' +
+        '<p class="ext-step-text">在商店中一键添加，后续随浏览器自动更新，无需手动维护。</p>' +
+        storeCardHTML(false) +
+      '</div>');
+
+    var sw = $('#extSwitch');
+    if (sw) sw.innerHTML = browserSwitchHTML();
+
+    out.innerHTML = '<div class="ext-ways">' + storeWay + manualWay + '</div>';
+  }
+
+  /* ---------- 复制 ---------- */
+  function flashCopied(el, cls) {
+    el.classList.add(cls);
+    if (cls === 'done') el.innerHTML = '已复制';
+    setTimeout(function () {
+      el.classList.remove(cls);
+      if (cls === 'done') el.innerHTML = '复制';
+    }, 1400);
+  }
+  var cbToast = null, cbToastTimer = null;
+  function showToast(msg, box) {
+    if (!box) return;
+    if (!cbToast) {
+      cbToast = document.createElement('div');
+      cbToast.className = 'cb-toast';
+      cbToast.setAttribute('role', 'status');
+    }
+    box.appendChild(cbToast);
+    cbToast.textContent = msg;
+    cbToast.classList.add('show');
+    if (cbToastTimer) clearTimeout(cbToastTimer);
+    cbToastTimer = setTimeout(function () { cbToast.classList.remove('show'); }, 1600);
+  }
+  function fallbackCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function copyText(text, done, btn) {
+    var ok = function () { if (btn) btn.innerHTML = '已复制'; done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, function () { fallbackCopy(text, ok); });
+    } else { fallbackCopy(text, ok); }
+  }
+
+  /* ---------- 事件 ---------- */
+  root.addEventListener('click', function (e) {
+    // 正在拖选文字时不做整块复制
+    var sel = window.getSelection ? String(window.getSelection()) : '';
+    var block = e.target.closest('.code-block');
+    var line = e.target.closest('.code-block.per-line pre code > .code-line');
+    if (line) {
+      if (!isCmdLine(line.textContent)) return;
+      copyText(line.textContent.trim(), function () {
+        flashCopied(line, 'line-done');
+        showToast('已复制该行 可粘贴', block);
+      });
+      return;
+    }
+    if (block && !sel && !e.target.closest('.copy-btn') && !e.target.closest('.src-opt')) {
+      var code = block.querySelector('pre code');
+      var btn = block.querySelector('.copy-btn');
+      if (!code) return;
+      var txt = block.getAttribute('data-copy') ||
+        (code.innerText || code.textContent).replace(/\u00a0/g, ' ').replace(/\n+$/, '');
+      copyText(txt, function () {
+        if (btn) flashCopied(btn, 'done');
+        showToast('已复制 可粘贴', block);
+      });
+      return;
+    }
+    var copyBtn = e.target.closest('.copy-btn');
+    if (copyBtn) {
+      var cBlock = copyBtn.closest('.code-block');
+      var cCode = cBlock && cBlock.querySelector('pre code');
+      var cTxt = (cBlock && cBlock.getAttribute('data-copy')) || (cCode && cCode.textContent) || '';
+      if (cCode) copyText(cTxt, function () {
+        flashCopied(copyBtn, 'done');
+        showToast('已复制 可粘贴', cBlock);
+      }, copyBtn);
+      return;
+    }
+    var srcBtn = e.target.closest('.src-opt');
+    if (srcBtn) { state.src = srcBtn.getAttribute('data-src'); renderAgent(); return; }
+    var aBtn = e.target.closest('.b-opt[data-agent]');
+    if (aBtn) { state.agent = aBtn.getAttribute('data-agent'); renderAgent(); return; }
+    var bBtn = e.target.closest('.b-opt');
+    if (bBtn) { state.browser = bBtn.getAttribute('data-browser'); renderExt(); return; }
+  });
+
+  renderAgent();
+  renderExt();
+};
+
+</script>
+<script>
+
+  // ============== 时间同步 ==============
+  var TIME_API = 'https://api.shijian.online/timestamp/';
+  var timeSyncInitialized = false;
+
+  async function fetchWithTimeout(url, timeoutMs, options) {
+    timeoutMs = timeoutMs || 8000;
+    var controller = new AbortController();
+    var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
+    try {
+      var resp = await fetch(url, Object.assign({ signal: controller.signal }, options || {}));
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  function initTimeSync() {
+    if (timeSyncInitialized) return;
+    if (!document.getElementById('currentDateTime')) { setTimeout(initTimeSync, 500); return; }
+    timeSyncInitialized = true;
+
+    var SYNC_INTERVAL_MS = 5 * 60 * 1000;
+    var timeOffset = 0;
+    var beijingFormat = new Intl.DateTimeFormat('zh-CN', {
+      timeZone: 'Asia/Shanghai',
+      year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'long',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+
+    function beijingParts(date) {
+      var parts = beijingFormat.formatToParts(date);
+      var map = {};
+      for (var i = 0; i < parts.length; i++) map[parts[i].type] = parts[i].value;
+      return map;
+    }
+
+    function updateDisplay() {
+      var el = document.getElementById('currentDateTime');
+      if (!el) return;
+      var p = beijingParts(new Date(Date.now() + timeOffset));
+      el.textContent = p.year + '年' + p.month + '月' + p.day + '日 ' + p.weekday + ' ' + p.hour + ':' + p.minute + ':' + p.second;
+    }
+
+    function updateFooterYear(isLocal) {
+      var yearEl = document.getElementById('footerYear');
+      if (!yearEl) return;
+      yearEl.textContent = isLocal
+        ? new Date().getFullYear()
+        : parseInt(beijingParts(new Date(Date.now() + timeOffset)).year, 10);
+    }
+
+    function setSyncStatus(html) {
+      var el = document.getElementById('timeSyncStatus');
+      if (el) el.innerHTML = html;
+    }
+
+    async function syncTime() {
+      setSyncStatus('<i class="fas fa-spinner fa-spin"></i>');
+      var best = null;
+      var bestRtt = Infinity;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        var t0 = performance.now();
+        try {
+          var data = await fetchWithTimeout(TIME_API, 4000, { cache: 'no-store' });
+          var t1 = performance.now();
+          if (data.status === 1 && data.data && data.data.timestamp) {
+            var rtt = t1 - t0;
+            if (rtt < bestRtt) { bestRtt = rtt; best = data.data.timestamp + Math.round(rtt / 2); }
+          }
+        } catch(e) { /* 单次失败继续尝试 */ }
+      }
+
+      if (best) {
+        timeOffset = best - Date.now();
+        setSyncStatus('');
+        updateFooterYear(false);
+      } else {
+        setSyncStatus('<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>');
+        updateFooterYear(true);
+      }
+      updateDisplay();
+    }
+
+    function startClock() {
+      if (window.__clockTimer) return;
+      window.__clockTimer = setInterval(updateDisplay, 1000);
+      updateDisplay();
+    }
+
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        if (window.__clockTimer) { clearInterval(window.__clockTimer); window.__clockTimer = null; }
+      } else {
+        startClock();
+      }
+    });
+
+    window.__updateClockDisplay = updateDisplay;
+    startClock();
+    syncTime();
+    setInterval(syncTime, SYNC_INTERVAL_MS);
+  }
+
+  // ============== 渲染 ==============
+  var state = { year: new Date().getFullYear() };
+
+  function renderHeader() {
+    return (
+      '<header>' +
+        '<a href="https://xuefulu.ai/" target="_blank" rel="noopener" class="header-logo-link">' +
+          '<h1 class="logo">' +
+            '<i class="fas fa-graduation-cap" aria-hidden="true"></i>' +
+            '<span>学府路<span class="gold-accent">1</span>号 · <span class="gold-accent">xuefulu.ai</span></span>' +
+          '</h1>' +
+        '</a>' +
+        '<div class="time-display"><span class="time-main"><span id="currentDateTime">--</span><span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin"></i></span></span></div>' +
+      '</header>'
+    );
+  }
+
+  // 中间区域：BrowserSkill 安装维护，分三段
+  function renderInstall() {
+    return (
+      '<section class="install-wrap">' +
+        '<div id="bskInstall">' +
+          '<div class="section-head">' +
+            '<h2 class="bsk-title">BrowserSkill</h2>' +
+          '</div>' +
+
+          '<section class="bsk-part">' +
+            '<div class="bsk-part-head"><span class="bsk-part-n">1</span><div id="agentSwitch"></div></div>' +
+            '<div class="guide-out" id="agentOut"></div>' +
+          '</section>' +
+
+          '<section class="bsk-part">' +
+            '<div class="bsk-part-head"><span class="bsk-part-n">2</span><div id="extSwitch"></div></div>' +
+            '<div class="guide-out" id="extOut"></div>' +
+          '</section>' +
+        '</div>' +
+      '</section>'
+    );
+  }
+
+  function renderFooter() {
+    return (
+      '<footer class="footer"><div class="footer-content">' +
+        '<a href="https://xuefulu.ai" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span id="footerYear">' + state.year + '</span> 学府路1号 xuefulu.ai</a>' +
+        '<span class="separator" aria-hidden="true">|</span>' +
+        '<a href="mailto:ai@xuefulu.ai" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>' +
+      '</div></footer>'
+    );
+  }
+
+  document.getElementById('app').innerHTML =
+    '<div class="container">' + renderHeader() + renderInstall() + renderFooter() + '</div>';
+
+  if (window.BSK_INSTALL_CLONE) window.BSK_INSTALL_CLONE();
+  initTimeSync();
+</script>
+</body>
+</html>
