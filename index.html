@@ -5,9 +5,10 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>学府路1号 xuefulu.ai</title>
+  <title>加减乘除 学府路1号 xuefulu.ai</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
   <style>
+    /* ==================== CSS变量系统（暖灰极简主题） ==================== */
     :root {
       --page-bg: #f5f3ef;
       --text-primary: #1d1d1f;
@@ -33,6 +34,7 @@
       --radius-lg: 20px;
     }
 
+    /* ==================== 基础重置 ==================== */
     *,
     *::before,
     *::after {
@@ -57,12 +59,14 @@
       line-height: 1.6;
     }
 
+    /* 背景装饰 */
     .bg-orb {
       position: fixed;
       border-radius: 50%;
       filter: blur(80px);
       z-index: 0;
       pointer-events: none;
+      animation: float 8s ease-in-out infinite;
     }
 
     .bg-orb-1 {
@@ -79,15 +83,32 @@
       width: min(400px, 40vw);
       height: min(400px, 40vw);
       background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+      animation-delay: -2s;
+      animation-direction: reverse;
     }
 
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0) translateX(0);
+      }
+
+      50% {
+        transform: translateY(-30px) translateX(20px);
+      }
+    }
+
+    /* ==================== 布局容器 ==================== */
     .container {
-      max-width: 1200px;
+      max-width: none;
+      width: 100%;
       margin: 0 auto;
       position: relative;
       z-index: 1;
     }
 
+    /* ==================== 头部 ==================== */
     header {
       text-align: center;
       /* 顶部间距保持响应式，底部固定 10px：与时间显示的 6px 底部内边距合计 16px */
@@ -143,629 +164,26 @@
       border-radius: 0.25rem;
     }
 
+    /* ==================== 链接类 ==================== */
     .header-logo-link {
       text-decoration: none;
       color: inherit;
       display: block;
     }
 
+    /* 品牌强调色（蓝色） */
     .brand-accent {
       color: var(--accent);
       text-shadow: 0 0 10px var(--accent-glow);
     }
 
+    /* ==================== 主内容区 ==================== */
     .main-content {
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       gap: 30px;
     }
-
-    .links-container {
-      background: var(--glass-bg);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: var(--radius-lg);
-      padding: clamp(20px, 4vw, 30px);
-      box-shadow: var(--shadow-md);
-      border: 1px solid var(--glass-border);
-    }
-
-    .links-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25px;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .links-header h2 {
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .links-header-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .other-links-link {
-      text-decoration: none;
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-soft);
-      transition: all var(--transition-fast);
-    }
-
-    .other-links-link:hover {
-      background: rgba(0, 113, 227, 0.16);
-      border-color: rgba(0, 113, 227, 0.28);
-      color: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .links-header .btn {
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.85rem;
-      box-shadow: 0 2px 10px var(--btn-shadow);
-    }
-
-    .btn {
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: all var(--transition-normal);
-      font-size: 0.95rem;
-      outline: none;
-      border: 1px solid var(--border-subtle);
-      white-space: nowrap;
-      color: #fff;
-    }
-
-    .btn:focus-visible,
-    .link-item:focus-visible {
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-    }
-
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px var(--btn-shadow);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #0071e3, #0066cc);
-      --btn-shadow: rgba(0, 113, 227, 0.35);
-    }
-
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #0077ed, #0069d6);
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #ff9500, #f08600);
-      --btn-shadow: rgba(255, 149, 0, 0.35);
-    }
-
-    .btn-success:hover {
-      background: linear-gradient(135deg, #f08a00, #e07d00);
-    }
-
-    .btn-wechat {
-      background: linear-gradient(135deg, #07c160, #06ad56);
-      --btn-shadow: rgba(7, 193, 96, 0.35);
-    }
-
-    .btn-wechat:hover {
-      background: linear-gradient(135deg, #06ad56, #059a4c);
-    }
-
-    .btn-wechat i {
-      transform: scale(1.05);
-    }
-
-    .btn-danger {
-      --btn-shadow: rgba(255, 59, 48, 0.4);
-      background: #ff3b30;
-    }
-
-    .btn-danger:hover {
-      background: #d6342a;
-    }
-
-    .btn-cancel {
-      background: var(--bg-subtle);
-      color: var(--text-primary);
-      --btn-shadow: transparent;
-    }
-
-    .btn-cancel:hover {
-      background: var(--bg-active);
-    }
-
-    .links-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 10px;
-      margin-bottom: 30px;
-      min-height: 100px;
-    }
-
-    @media (max-width: 640px) {
-      .links-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .link-item {
-      background: rgba(255, 255, 255, 0.7);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      cursor: pointer;
-      transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      border: 1px solid var(--glass-border);
-      position: relative;
-      user-select: none;
-      outline: none;
-      overflow: hidden;
-    }
-
-    .link-item::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 4px;
-      bottom: 4px;
-      width: 4px;
-      background: var(--card-accent, rgba(0, 113, 227, 0.3));
-      border-radius: 0 4px 4px 0;
-      transition: all var(--transition-normal);
-    }
-
-    .link-item:hover {
-      background: var(--glass-hover);
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-lg), 0 0 20px var(--card-glow, transparent);
-      border-color: var(--card-accent-border, var(--glass-border));
-    }
-
-    .link-item:hover::before {
-      width: 5px;
-      box-shadow: 0 0 10px var(--card-accent, transparent);
-      top: 0;
-      bottom: 0;
-      border-radius: 0 3px 3px 0;
-    }
-
-    .link-item.dragging {
-      opacity: 0.6;
-      transform: rotate(2deg) scale(1.02);
-      box-shadow: var(--shadow-lg);
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.95);
-    }
-
-    /* 拖拽时屏蔽子元素指针事件，避免 dragenter/dragleave 在子元素间反复触发造成闪烁 */
-    .link-item.dragging * {
-      pointer-events: none;
-    }
-
-    .link-item.drag-over {
-      border: 2px dashed var(--accent);
-      transform: scale(1.02);
-      background: rgba(0, 113, 227, 0.08);
-    }
-
-    .link-item.drag-over::before {
-      opacity: 0;
-    }
-
-    .link-item.drag-over::after {
-      content: "释放放置";
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 113, 227, 0.9);
-      color: white;
-      font-weight: bold;
-      border-radius: inherit;
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      font-size: 0.9rem;
-    }
-
-    .link-favicon {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      flex-shrink: 0;
-      background: rgba(0, 0, 0, 0.03);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      transition: all var(--transition-normal);
-      position: relative;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .link-favicon img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      border-radius: inherit;
-      padding: 4px;
-    }
-
-    .link-favicon .favicon-fallback {
-      color: var(--card-accent, var(--accent));
-      font-size: 1.1rem;
-    }
-
-    .link-item:hover .link-favicon {
-      transform: scale(1.08);
-      border-color: var(--card-accent-border, rgba(0, 0, 0, 0.1));
-      background: rgba(255, 255, 255, 0.5);
-    }
-
-    .drag-handle {
-      color: rgba(0, 0, 0, 0.2);
-      font-size: 1rem;
-      cursor: grab;
-      padding: 4px;
-      transition: all var(--transition-fast);
-      flex-shrink: 0;
-    }
-
-    .link-item:hover .drag-handle,
-    .link-item.dragging .drag-handle {
-      color: rgba(0, 0, 0, 0.4);
-      transform: scale(1.1);
-    }
-
-    .link-item.dragging .drag-handle {
-      cursor: grabbing;
-    }
-
-    .link-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .link-title {
-      font-weight: 600;
-      font-size: 1rem;
-      margin-bottom: 2px;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .link-url {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .link-actions {
-      display: flex;
-      gap: 5px;
-      opacity: 0;
-      transition: all var(--transition-fast);
-      transform: translateX(8px);
-    }
-
-    .link-item:hover .link-actions,
-    .link-item:focus-within .link-actions {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    @media (pointer: coarse) {
-      .link-actions {
-        opacity: 1;
-        transform: translateX(0);
-      }
-
-      .move-btn {
-        display: flex;
-      }
-    }
-
-    .action-btn {
-      background: rgba(0, 0, 0, 0.04);
-      border: 1px solid var(--border-subtle);
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all var(--transition-fast);
-      color: var(--text-secondary);
-      flex-shrink: 0;
-      font-size: 0.8rem;
-    }
-
-    .action-btn:hover {
-      background: rgba(0, 0, 0, 0.08);
-      transform: scale(1.1);
-      color: var(--text-primary);
-    }
-
-    .edit-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .delete-btn:hover {
-      background: rgba(255, 59, 48, 0.1);
-      color: #ff3b30;
-    }
-
-    /* 移动按钮：桌面端用拖拽排序，触屏设备用上下移动替代 */
-    .move-btn {
-      display: none;
-    }
-
-    .move-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-secondary);
-    }
-
-    .empty-state i {
-      font-size: 3.5rem;
-      margin-bottom: 20px;
-      opacity: 0.4;
-      animation: bounce 2s infinite;
-      color: var(--accent);
-    }
-
-    @keyframes bounce {
-
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-
-      50% {
-        transform: translateY(-10px);
-      }
-    }
-
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-      opacity: 0;
-      transition: opacity var(--transition-normal);
-      padding: 20px;
-    }
-
-    .modal.show {
-      display: flex;
-      opacity: 1;
-    }
-
-    .modal-content {
-      background: #ffffff;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: var(--radius-lg);
-      width: 100%;
-      max-width: 480px;
-      padding: 28px;
-      box-shadow: var(--shadow-lg);
-      border: 1px solid var(--glass-border);
-      transform: scale(0.95);
-      transition: transform var(--transition-normal);
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .modal.show .modal-content {
-      transform: scale(1);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .modal-header h3 {
-      color: var(--text-primary);
-      font-size: 1.3rem;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .close-modal {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-subtle);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      font-size: 1.5rem;
-      cursor: pointer;
-      color: var(--text-secondary);
-      transition: all var(--transition-fast);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-
-    .close-modal:hover {
-      background: var(--bg-active);
-      transform: rotate(90deg);
-      color: var(--text-primary);
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 8px;
-      font-weight: 600;
-      color: var(--text-primary);
-      font-size: 0.95rem;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: var(--radius-sm);
-      font-size: 1rem;
-      transition: all var(--transition-fast);
-      outline: none;
-      background: rgba(0, 0, 0, 0.02);
-      color: var(--text-primary);
-    }
-
-    .form-control::placeholder {
-      color: var(--text-secondary);
-    }
-
-    .form-control:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-focus);
-      background: #fff;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .delete-confirm-content {
-      text-align: center;
-      padding: 20px;
-    }
-
-    .delete-confirm-content>i {
-      font-size: 3.5rem;
-      color: #ff6b6b;
-      margin-bottom: 20px;
-      display: inline-block;
-      animation: shake 0.5s ease-in-out;
-    }
-
-    @keyframes shake {
-
-      0%,
-      100% {
-        transform: translateX(0);
-      }
-
-      25% {
-        transform: translateX(-5px);
-      }
-
-      75% {
-        transform: translateX(5px);
-      }
-    }
-
-    .delete-confirm-content p {
-      color: var(--text-primary);
-      font-size: 1.1rem;
-      line-height: 1.6;
-      margin-bottom: 24px;
-    }
-
-    .confirm-actions {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .notification {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #34c759;
-      backdrop-filter: blur(15px);
-      -webkit-backdrop-filter: blur(15px);
-      color: white;
-      padding: 14px 24px;
-      border-radius: 12px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 1001;
-      transform: translateY(100px) scale(0.9);
-      opacity: 0;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      max-width: min(400px, 90vw);
-    }
-
-    .notification.show {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    .notification.error {
-      background: #ff3b30;
-    }
-
+    /* ==================== 页脚 ==================== */
     .footer {
       text-align: center;
       color: var(--text-secondary);
@@ -801,6 +219,7 @@
       opacity: 0.4;
     }
 
+    /* ==================== 时间显示 ==================== */
     .time-display {
       text-align: center;
       padding: 6px 0;
@@ -820,34 +239,591 @@
       vertical-align: middle;
     }
 
-    @media (max-width: 768px) {
-      .links-header {
-        flex-direction: column;
-        align-items: stretch;
+    /* ==================== 加减乘除余（移植自 123.html，样式重设计为本站主题） ==================== */
+    /* 通用隐藏工具类 */
+    .hidden {
+      display: none !important;
+    }
+
+    .math-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 4vw, 30px);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--glass-border);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .math-header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .math-header h2 {
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .math-header h2 i {
+      color: var(--accent);
+    }
+
+    .math-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    /* 运算类型切换 */
+    .math-mode-switch {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .math-mode-btn {
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .math-mode-btn:hover {
+      background: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    .math-mode-btn.active {
+      background: linear-gradient(135deg, #0071e3, #0066cc);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(0, 113, 227, 0.35);
+    }
+
+    .math-pill-btns {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .math-pill-btn {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .math-pill-btn:hover {
+      background: var(--bg-active);
+      color: var(--text-primary);
+    }
+
+    .math-pill-btn.active {
+      background: linear-gradient(135deg, #0071e3, #0066cc);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(0, 113, 227, 0.35);
+    }
+
+    /* 加减法题型选项（100以内 / 加减混合）：琥珀色系，与模式按钮区分 */
+    .math-pill-btn.range-opt {
+      border-color: rgba(255, 149, 0, 0.35);
+      background: rgba(255, 149, 0, 0.08);
+      color: #a05a00;
+    }
+
+    .math-pill-btn.range-opt:hover {
+      background: rgba(255, 149, 0, 0.18);
+      color: #7a4500;
+    }
+
+    .math-pill-btn.range-opt.active {
+      background: linear-gradient(135deg, #ff9500, #f08600);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(255, 149, 0, 0.35);
+    }
+
+    /* 九九乘法模式选项：绿色系，与模式按钮区分 */
+    .math-pill-btn.nine-mode-opt {
+      border-color: rgba(52, 199, 89, 0.35);
+      background: rgba(52, 199, 89, 0.08);
+      color: #1d7a3a;
+    }
+
+    .math-pill-btn.nine-mode-opt:hover {
+      background: rgba(52, 199, 89, 0.18);
+      color: #155c2b;
+    }
+
+    .math-pill-btn.nine-mode-opt.active {
+      background: linear-gradient(135deg, #34c759, #28a745);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(52, 199, 89, 0.35);
+    }
+
+    /* 乘除混合模式选项：紫色系，与模式按钮区分 */
+    .math-pill-btn.mult-mixed-opt {
+      border-color: rgba(175, 82, 222, 0.35);
+      background: rgba(175, 82, 222, 0.08);
+      color: #7a2ea8;
+    }
+
+    .math-pill-btn.mult-mixed-opt:hover {
+      background: rgba(175, 82, 222, 0.18);
+      color: #5c1f80;
+    }
+
+    .math-pill-btn.mult-mixed-opt.active {
+      background: linear-gradient(135deg, #af52de, #9a34c6);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(175, 82, 222, 0.35);
+    }
+
+    #timed-session-clock { font-variant-numeric: tabular-nums; }
+
+    .math-print-tools { display: flex; align-items: center; justify-content: safe center; gap: 10px; margin-bottom: 18px; overflow-x: auto; white-space: nowrap; }
+    .math-print-tools > * { flex-shrink: 0; }
+    .math-print-tools label { font-size: 0.85rem; color: var(--text-secondary); }
+    .math-print-tools select, #print-count { max-width: 100%; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: white; color: var(--text-primary); font: inherit; font-size: 0.85rem; }
+    .print-count-controls { display: flex; align-items: center; gap: 8px; }
+    #print-count { width: 5rem; }
+    #print-count-slider { width: 8rem; max-width: 100%; }
+    .print-sheet { display: none; }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      html, body { background: white !important; padding: 0 !important; margin: 0 !important; min-height: 0; }
+      body > :not(.print-sheet) { display: none !important; }
+      .print-sheet { display: flex; flex-direction: column; justify-content: center; width: 174mm; height: 272mm; margin: 0 auto; color: #000; font-family: 'Microsoft YaHei', system-ui, sans-serif; }
+      .print-sheet h1 { font-size: 18pt; text-align: center; margin: 0 0 4mm; }
+      .print-meta { display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 5mm; }
+      .print-columns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4mm; }
+      .print-column { list-style: none; margin: 0; padding: 0; }
+      .print-column li { display: flex; align-items: center; gap: 1mm; height: 9.6mm; font-size: 12pt; line-height: 1.4; white-space: nowrap; break-inside: avoid; }
+      .print-number { font-size: 10pt; color: #666; min-width: 6mm; }
+      .print-column li.print-long { font-size: 11pt; }
+      .print-footer { margin-top: 4mm; text-align: right; font-size: 8pt; color: #666; }
+    }
+
+    /* 成绩统计（右侧栏顶部）：卡片风格与错题记录项一致 */
+    .math-stat-summary {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .math-stat-item {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .math-stat-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .math-stat-head i {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .math-stat-item.correct .math-stat-head i {
+      color: #34c759;
+    }
+
+    .math-stat-item.total .math-stat-head i {
+      color: var(--accent);
+    }
+
+    .math-stat-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .math-stat-value {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    /* 题目卡片 */
+    .math-question-card {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: clamp(24px, 4vw, 36px);
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      text-align: center;
+    }
+
+    .math-question-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .math-question {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      transition: color 0.25s ease;
+    }
+
+    .math-question.correct {
+      color: #28a745;
+    }
+
+    .math-question.wrong {
+      color: #d6342a;
+    }
+
+    /* 行内反馈：与题目同区域显示，融为一体 */
+    .math-question-feedback {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      animation: fadeInUp 0.35s ease;
+    }
+
+    .math-question-feedback>i {
+      font-size: 1.4rem;
+    }
+
+    .math-question-feedback.success {
+      color: #28a745;
+    }
+
+    .math-question-feedback.danger {
+      color: #d6342a;
+    }
+
+    .math-options-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: nowrap;
+      margin: 0 auto;
+    }
+
+    .math-answer-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px; }
+    .math-session-actions { display: flex; align-items: center; gap: 10px; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+    .math-fill-form { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .math-fill-form .math-fill-input,
+    .math-fill-form .math-next-btn {
+      width: 130px;
+      height: 40px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .math-fill-input {
+      width: 130px;
+      padding: 8px 18px;
+      border: 1px solid rgba(0, 113, 227, 0.3);
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-align: center;
+      transition: all var(--transition-fast);
+    }
+    .math-fill-input::placeholder { color: var(--accent); opacity: 0.75; }
+    .math-fill-input:hover { border-color: var(--accent); }
+    .math-fill-form .math-next-btn { padding: 8px 24px; }
+    .math-fill-form .math-fill-input:focus,
+    .math-fill-form .math-next-btn:focus,
+    .math-fill-form .math-next-btn:focus-visible {
+      outline: none;
+      outline-offset: 0;
+      box-shadow: none;
+    }
+    .math-fill-input.correct { border-color: #28a745; color: #28a745; }
+    .math-fill-input.wrong { border-color: #d6342a; color: #d6342a; }
+
+    /* 答案选项：胶囊形，浅色背景，尺寸小巧 */
+    .math-option-btn {
+      padding: 8px 22px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .math-option-btn:hover {
+      background: var(--bg-active);
+      transform: translateY(-1px);
+    }
+
+    .math-option-btn:active {
+      transform: scale(0.97);
+    }
+
+    .math-option-btn:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .math-option-btn.correct {
+      background: linear-gradient(135deg, #34c759, #28a745);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(52, 199, 89, 0.3);
+    }
+
+    .math-option-btn.wrong {
+      background: linear-gradient(135deg, #ff3b30, #d6342a);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(255, 59, 48, 0.3);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
       }
 
-      .actions {
-        width: 100%;
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .math-fade-in {
+      animation: fadeInUp 0.4s ease;
+    }
+
+    /* 错题记录 */
+    .math-wrong-panel {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 20px;
+    }
+
+    .math-wrong-panel h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .math-wrong-panel h2 i {
+      color: var(--accent);
+    }
+
+    .math-wrong-list {
+      max-height: calc(100dvh - 320px);
+      min-height: 160px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .math-wrong-empty {
+      color: var(--text-secondary);
+      text-align: center;
+      font-style: italic;
+      padding: 12px 0;
+    }
+
+    .math-wrong-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      animation: fadeInUp 0.35s ease;
+    }
+
+    .math-wrong-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .math-wrong-question {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+    }
+
+    .math-wrong-count {
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #d6342a;
+      background: rgba(255, 59, 48, 0.1);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .math-wrong-detail {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .math-wrong-user-answer {
+      color: #ff3b30;
+      font-weight: 600;
+    }
+
+    .math-wrong-arrow {
+      opacity: 0.5;
+    }
+
+    .math-wrong-correct {
+      color: #28a745;
+      font-weight: 600;
+    }
+
+    /* 答错后的"下一题"按钮 */
+    .math-next-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 18px;
+    }
+
+    .math-next-btn {
+      background: linear-gradient(135deg, #0071e3, #0066cc);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      box-shadow: 0 2px 10px rgba(0, 113, 227, 0.35);
+    }
+
+    .math-next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 113, 227, 0.35);
+    }
+
+    .math-next-btn:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* 九九乘法一轮完成横幅 */
+    .math-round-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(52, 199, 89, 0.12);
+      border: 1px solid rgba(52, 199, 89, 0.3);
+      border-radius: var(--radius-md);
+      color: #1d7a3a;
+      font-weight: 600;
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      text-align: center;
+      animation: fadeInUp 0.4s ease;
+    }
+
+    /* 错题清空按钮（绝对定位于标题右侧，保证标题文字居中） */
+    .math-clear-btn {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(255, 59, 48, 0.1);
+      color: #d6342a;
+      border: 1px solid rgba(255, 59, 48, 0.25);
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .math-clear-btn:hover {
+      background: rgba(255, 59, 48, 0.18);
+    }
+
+    /* ==================== 响应式优化 ==================== */
+    @media (max-width: 1080px) {
+      .main-content {
+        grid-template-columns: 1fr;
       }
 
-      .btn {
-        flex: 1;
-        justify-content: center;
+      .math-card {
+        width: auto;
       }
 
-      .modal-actions {
-        flex-direction: column-reverse;
+      .math-wrong-panel {
+        position: static;
       }
 
-      .modal-actions .btn {
-        width: 100%;
-        justify-content: center;
-      }
-
-      .notification {
-        left: 16px;
-        right: 16px;
-        bottom: 16px;
+      .math-wrong-list {
+        max-height: 260px;
+        min-height: 0;
       }
     }
 
@@ -855,14 +831,6 @@
       .logo {
         flex-direction: column;
         gap: 10px;
-      }
-
-      .confirm-actions {
-        flex-direction: column-reverse;
-      }
-
-      .confirm-actions .btn {
-        width: 100%;
       }
 
       .footer-content {
@@ -875,6 +843,7 @@
       }
     }
 
+    /* 减少动画偏好 */
     @media (prefers-reduced-motion: reduce) {
 
       *,
@@ -886,35 +855,22 @@
       }
     }
 
+    /* 打印样式 */
     @media print {
       body {
         background: white;
         color: black;
       }
 
-      .bg-orb,
-      .actions,
-      .link-actions,
-      .drag-handle {
+      .bg-orb {
         display: none !important;
-      }
-
-      .links-container {
-        background: white;
-        border: 1px solid #ddd;
-        box-shadow: none;
-      }
-
-      .link-item {
-        background: #f5f5f5;
-        border: 1px solid #ddd;
-        break-inside: avoid;
       }
     }
   </style>
 </head>
 
 <body>
+  <!-- 背景装饰 -->
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
@@ -936,39 +892,119 @@
     </header>
 
     <main class="main-content">
-      <section class="links-container">
-        <div class="links-header">
-          <div class="links-header-left">
-            <h2>
-              <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="other-links-link"
-                title="学府路1号首页"><i class="fas fa-external-link" aria-hidden="true"></i> 快捷导航</a>
-            </h2>
-            <a href="https://xuefulu.ai/0.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
-              title="其他链接"><i class="fas fa-external-link" aria-hidden="true"></i> 其他链接</a>
-            <a href="https://xuefulu.ai/1.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
-              title="上传下载"><i class="fas fa-external-link" aria-hidden="true"></i> 上传下载</a>
+      <!-- 加减乘除余 -->
+      <section class="math-card" aria-labelledby="mathTitle">
+        <div class="math-header">
+          <h2 id="mathTitle"><i class="fas fa-calculator" aria-hidden="true"></i> 加减乘除</h2>
+        </div>
+        <p id="storage-status" class="hidden" role="status" style="font-size:0.85rem;color:#d6342a;margin-bottom:15px"></p>
+
+        <div class="math-print-tools">
+          <label for="print-topic">打印练习</label>
+          <select id="print-topic" aria-label="打印题型">
+            <option value="arithmetic">100以内加减法</option>
+            <option value="arithmetic-mixed">加减混合</option>
+            <option value="mult-mixed">乘除混合</option>
+            <option value="mult-div-mod">乘除余混合</option>
+            <option value="all-mixed">加减乘除</option>
+            <option value="nine-order">九九乘法 · 顺序</option>
+            <option value="nine-random">九九乘法 · 随机</option>
+          </select>
+          <div class="print-count-controls">
+            <label for="print-count">打印题量</label>
+            <input id="print-count" type="number" min="1" step="1" value="50" required>
+            <input id="print-count-slider" type="range" min="1" max="100" step="1" value="50" aria-label="滑动调整打印题量">
           </div>
-          <div class="actions">
-            <button class="btn btn-wechat" id="wechatHelperBtn" type="button">
-              <i class="fab fa-weixin" aria-hidden="true"></i> 微信传输
+          <button id="print-practice" class="math-pill-btn" type="button"><i class="fas fa-print" aria-hidden="true"></i> 打印</button>
+        </div>
+
+        <!-- 运算类型选择（选项按钮内联显示在对应模式按钮右侧） -->
+        <div class="math-mode-switch">
+          <button id="arithmetic-btn" class="math-mode-btn" type="button">加减</button>
+          <!-- 加减法题型选择（仅加减法模式下显示） -->
+          <span id="number-range-container" class="math-pill-btns hidden">
+            <button id="within100-btn" class="math-pill-btn range-opt" type="button" data-value="100">100以内</button>
+            <button id="arithmetic-mixed-btn" class="math-pill-btn range-opt" type="button">加减混合</button>
+          </span>
+          <button id="multiplication-btn" class="math-mode-btn" type="button">乘除</button>
+          <!-- 乘除余题型选择（仅乘除余模式下显示） -->
+          <span id="mult-mixed-container" class="math-pill-btns hidden">
+            <button id="mult-mixed-btn" class="math-pill-btn mult-mixed-opt" type="button">乘除混合</button>
+            <button id="mult-div-mod-btn" class="math-pill-btn mult-mixed-opt" type="button">乘除余混合</button>
+          </span>
+          <button id="all-mixed-btn" class="math-mode-btn" type="button">加减乘除</button>
+          <button id="nine-nine-multiplication-btn" class="math-mode-btn" type="button">九九乘法</button>
+          <!-- 九九乘法模式选择 -->
+          <span id="nine-nine-mode-container" class="math-pill-btns hidden">
+            <button id="nine-nine-order-btn" class="math-pill-btn nine-mode-opt" type="button">顺序</button>
+            <button id="nine-nine-random-btn" class="math-pill-btn nine-mode-opt" type="button">随机</button>
+          </span>
+        </div>
+
+        <div class="math-answer-switch">
+          <button id="answer-mode-btn" class="math-pill-btn" type="button" aria-pressed="false">切换为填空题</button>
+          <div class="math-session-actions">
+            <button id="reset-cache-btn" class="math-pill-btn" type="button" title="清除本页保存的成绩、错题和练习进度后刷新">
+              <i class="fas fa-refresh" aria-hidden="true"></i> 清除缓存并刷新
             </button>
-            <button class="btn btn-primary" id="addLinkBtn" type="button">
-              <i class="fas fa-plus-circle" aria-hidden="true"></i> 添加链接
-            </button>
-            <button class="btn btn-success" id="downloadBtn" type="button">
-              <i class="fas fa-download" aria-hidden="true"></i> 下载保存
-            </button>
+            <button id="timed-session-start" class="math-pill-btn" type="button"><span id="timed-session-action">开始计时</span> <span id="timed-session-clock">00:00.0</span></button>
           </div>
         </div>
 
-        <div class="links-grid" id="linksGrid" role="list" aria-label="链接列表">
+        <!-- 题目卡片 -->
+        <div id="question-card" class="math-question-card hidden">
+          <div class="math-question-row">
+            <div id="question" class="math-question" aria-live="polite">3 + 4 = ?</div>
+            <div id="question-feedback" class="math-question-feedback hidden">
+              <i id="feedback-icon" class="fas fa-check-circle" aria-hidden="true"></i>
+              <span id="feedback-text">答对了！</span>
+            </div>
+          </div>
+          <div id="options-container" class="math-options-grid"><!-- 选项由JS生成 --></div>
+
+          <form id="fill-answer-form" class="math-fill-form hidden">
+            <input id="fill-answer" class="math-fill-input" type="text" inputmode="numeric" pattern="[0-9]+" required aria-label="答案" placeholder="填写答案" autocomplete="off">
+            <span id="remainder-label" class="hidden">余</span>
+            <input id="fill-remainder" class="math-fill-input hidden" type="text" inputmode="numeric" pattern="[0-9]+" aria-label="余数" placeholder="填写余数" autocomplete="off">
+            <button id="submit-answer-btn" class="math-next-btn" type="submit">提交答案</button>
+          </form>
+
+          <!-- 下一题按钮 -->
+          <div id="feedback-container" class="math-next-wrap hidden">
+            <button id="next-question-btn" class="math-next-btn hidden" type="button">下一题</button>
+          </div>
         </div>
 
-        <div class="empty-state" id="emptyState" role="status" aria-live="polite">
-          <i class="fas fa-link" aria-hidden="true"></i>
-          <p>暂无导航链接，点击上方"添加链接"按钮开始创建</p>
-        </div>
+        <!-- 九九乘法一轮完成提示 -->
+        <div id="round-banner" class="math-round-banner hidden" role="status"></div>
       </section>
+
+      <!-- 错题记录（右侧栏） -->
+      <aside class="math-wrong-panel" aria-label="错题记录">
+        <!-- 成绩统计：答对题数 / 答题总数 -->
+        <div class="math-stat-summary" role="status" aria-live="polite">
+          <div class="math-stat-item correct">
+            <div class="math-stat-head">
+              <i class="fas fa-check-circle" aria-hidden="true"></i>
+              <span class="math-stat-label">答对题数</span>
+            </div>
+            <span class="math-stat-value" id="correct-count">0</span>
+          </div>
+          <div class="math-stat-item total">
+            <div class="math-stat-head">
+              <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+              <span class="math-stat-label">答题总数</span>
+            </div>
+            <span class="math-stat-value" id="total-count">0</span>
+          </div>
+        </div>
+
+        <h2><i class="fas fa-history" aria-hidden="true"></i> 错题记录
+          <button id="clear-wrong-btn" class="math-clear-btn hidden" type="button">清空错题</button></h2>
+        <div id="wrong-questions-container" class="math-wrong-list">
+          <p class="math-wrong-empty" id="no-errors-message">暂无错题记录</p>
+        </div>
+      </aside>
     </main>
 
     <footer class="footer">
@@ -984,619 +1020,15 @@
     </footer>
   </div>
 
-  <div class="modal" id="linkModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h3 id="modalTitle"><i class="fas fa-edit" aria-hidden="true"></i> <span id="modalTitleText">添加新链接</span></h3>
-        <button class="close-modal" id="closeModal" type="button" aria-label="关闭">
-          <span aria-hidden="true">×</span>
-        </button>
-      </div>
-      <form id="linkForm" novalidate>
-        <div class="form-group">
-          <label for="linkName">链接标题 <span aria-label="必填">*</span></label>
-          <input type="text" id="linkName" class="form-control" placeholder="例如：学府路1号" required autocomplete="off">
-        </div>
-        <div class="form-group">
-          <label for="linkUrl">链接地址 <span aria-label="必填">*</span></label>
-          <input type="url" id="linkUrl" class="form-control" placeholder="https://xuefulu.ai" required
-            autocomplete="off">
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn btn-cancel" id="cancelBtn">取消</button>
-          <button type="submit" class="btn btn-primary" id="saveLinkBtn">保存链接</button>
-        </div>
-      </form>
-    </div>
-  </div>
 
-  <div class="modal delete-confirm-modal" id="deleteConfirmModal" role="dialog" aria-modal="true"
-    aria-labelledby="deleteConfirmText">
-    <div class="modal-content delete-confirm-content">
-      <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-      <p id="deleteConfirmText">确定要删除此链接吗？此操作无法撤销！</p>
-      <div class="confirm-actions">
-        <button type="button" class="btn btn-cancel" id="cancelDeleteBtn">取消</button>
-        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">确定删除</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="notification" id="notification" role="status" aria-live="polite">
-    <i class="fas fa-check-circle" id="notificationIcon" aria-hidden="true"></i>
-    <span id="notificationText">操作成功</span>
-  </div>
-
-  <!-- 数据存储：初始兜底链接数据。
-       运行时增删改只存在于内存，修改此处不会影响已打开页面的数据；
-       修改后请点击"下载保存"导出 HTML 备份。 -->
-  <script type="application/json" id="initialData">
-    [{"id":"1","name":"考试时钟","url":"https://xuefulu.ai/exam_clock.html"},{"id":"2","name":"置身城理","url":"https://sc.gcut.edu.cn/home/"},{"id":"3","name":"学习通","url":"https://passport2.chaoxing.com/login?fid=&newversion=true&refer=https%3A%2F%2Fi.chaoxing.com"},{"id":"4","name":"学生考勤","url":"https://xuefulu.ai/student_attendance.html"},{"id":"5","name":"随机问答","url":"https://xuefulu.ai/random_questioning.html"},{"id":"6","name":"随机分组","url":"https://xuefulu.ai/random_grouping.html"},{"id":"7","name":"Python","url":"https://xuefulu.ai/Python.html"},{"id":"8","name":"豆包","url":"https://www.doubao.com/chat/"},{"id":"9","name":"DeepSeek","url":"https://chat.deepseek.com/"},{"id":"10","name":"TRAE","url":"https://xuefulu.ai/Trae.html"},{"id":"11","name":"WorkBuddy","url":"https://xuefulu.ai/WorkBuddy.html"},{"id":"12","name":"DeepSeek Harness","url":"https://xuefulu.ai/DeepSeekHarness.html"},{"id":"16","name":"BrowserSkill","url":"https://xuefulu.ai/BrowserSkill.html"},{"id":"13","name":"UU远程","url":"https://uuyc.163.com/"},{"id":"17","name":"ScriptCat","url":"https://scriptcat.org/zh-CN"},{"id":"14","name":"Python基础教程","url":"https://xuefulu.ai/Python/1-%E6%95%99%E7%A8%8B%E5%AF%BC%E8%88%AA.html"},{"id":"15","name":"网络数据采集教程","url":"https://xuefulu.ai/WebScraper/%E6%A1%88%E4%BE%8B%E5%AF%BC%E8%88%AA.html"}]
-  </script>
+  <section id="print-sheet" class="print-sheet" aria-label="可打印练习卷"></section>
 
   <script>
-    const CONFIG = {
-      NOTIFICATION_DURATION: 3000
-    };
-
-    const CARD_COLORS = [
-      { accent: '#0071e3', glow: 'rgba(0,113,227,0.08)', border: 'rgba(0,113,227,0.2)' },
-      { accent: '#34c759', glow: 'rgba(52,199,89,0.08)', border: 'rgba(52,199,89,0.2)' },
-      { accent: '#ff9500', glow: 'rgba(255,149,0,0.08)', border: 'rgba(255,149,0,0.2)' },
-      { accent: '#ff3b30', glow: 'rgba(255,59,48,0.08)', border: 'rgba(255,59,48,0.2)' },
-      { accent: '#af52de', glow: 'rgba(175,82,222,0.08)', border: 'rgba(175,82,222,0.2)' },
-      { accent: '#5ac8fa', glow: 'rgba(90,200,250,0.08)', border: 'rgba(90,200,250,0.2)' },
-      { accent: '#ff6482', glow: 'rgba(255,100,130,0.08)', border: 'rgba(255,100,130,0.2)' },
-      { accent: '#00c7be', glow: 'rgba(0,199,190,0.08)', border: 'rgba(0,199,190,0.2)' },
-    ];
-
-    const state = {
-      links: [],
-      isEditing: false,
-      editingId: null,
-      deleteId: null,
-      draggedItem: null,
-      justDragged: false,
-      notificationTimer: null,
-      lastFocused: null
-    };
-
-    const elements = {
-      linksGrid: document.getElementById('linksGrid'),
-      emptyState: document.getElementById('emptyState'),
-      addLinkBtn: document.getElementById('addLinkBtn'),
-      downloadBtn: document.getElementById('downloadBtn'),
-      linkModal: document.getElementById('linkModal'),
-      deleteConfirmModal: document.getElementById('deleteConfirmModal'),
-      closeModal: document.getElementById('closeModal'),
-      cancelBtn: document.getElementById('cancelBtn'),
-      linkForm: document.getElementById('linkForm'),
-      modalTitleText: document.getElementById('modalTitleText'),
-      linkName: document.getElementById('linkName'),
-      linkUrl: document.getElementById('linkUrl'),
-      deleteConfirmText: document.getElementById('deleteConfirmText'),
-      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
-      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
-      notification: document.getElementById('notification'),
-      notificationText: document.getElementById('notificationText'),
-      notificationIcon: document.getElementById('notificationIcon'),
-      initialData: document.getElementById('initialData'),
-      wechatHelperBtn: document.getElementById('wechatHelperBtn')
-    };
-
-    const utils = {
-      generateId: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
-
-      escapeHtml: (text) => {
-        const m = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
-        return String(text).replace(/[&<>"']/g, c => m[c]);
-      },
-
-      getHostname: (url) => {
-        try { return new URL(url).hostname; } catch { return ''; }
-      },
-
-      // 最后两段是多段后缀（edu.cn、com.cn 等）时保留三段，否则保留两段
-      getMainDomain: (hostname) => {
-        if (!hostname) return '';
-        const labels = hostname.split('.');
-        const multiSuffixes = new Set(['com.cn', 'net.cn', 'org.cn', 'gov.cn', 'edu.cn', 'ac.cn', 'mil.cn', 'co.cn']);
-        const keep = multiSuffixes.has(labels.slice(-2).join('.')) ? 3 : 2;
-        return labels.slice(-keep).join('.');
-      },
-    };
-
-    function downloadFile(filename, content) {
-      const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      requestAnimationFrame(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-    }
-
-    // Favicon 加载（favicon.im → 源站 → 学士帽，带缓存与超时）
-    const faviconCache = new Map();
-    const FAVICON_TIMEOUT_MS = 3000;
-
-    function renderFaviconFallback(container) {
-      container.innerHTML = '<i class="fas fa-graduation-cap favicon-fallback"></i>';
-    }
-
-    function loadFavicon(domain, container) {
-      const normalizedDomain = (domain || '').toLowerCase().replace(/\.$/, '');
-      const isLocalSite = normalizedDomain === 'xuefulu.ai' || normalizedDomain.endsWith('.xuefulu.ai');
-      if (!domain || isLocalSite) {
-        renderFaviconFallback(container);
-        return;
-      }
-
-      // 命中缓存：复用已加载的图片，避免拖拽重排时重复请求
-      if (faviconCache.has(domain)) {
-        const cached = faviconCache.get(domain);
-        if (cached) container.appendChild(cached.cloneNode());
-        else renderFaviconFallback(container);
-        return;
-      }
-
-      const sources = [
-        // throw-error-on-404：favicon.im 找不到图标时返回 404 而非灰色占位，触发 onerror 继续降级
-        `https://favicon.im/${domain}?larger=true&throw-error-on-404=true`,
-        `https://${domain}/favicon.ico`
-      ];
-
-      let index = 0;
-      const tryNext = () => {
-        if (index >= sources.length) {
-          faviconCache.set(domain, null);
-          renderFaviconFallback(container);
-          return;
-        }
-        const img = new Image();
-        img.alt = '';
-        img.referrerPolicy = 'no-referrer';
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          index++;
-          tryNext();
-        }, FAVICON_TIMEOUT_MS);
-        img.onload = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          faviconCache.set(domain, img);
-          container.appendChild(img);
-        };
-        img.onerror = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(timer);
-          index++;
-          tryNext();
-        };
-        img.src = sources[index];
-      };
-      tryNext();
-    }
-
-    const ui = {
-      showNotification: (message, isError = false) => {
-        if (state.notificationTimer) {
-          clearTimeout(state.notificationTimer);
-          elements.notification.classList.remove('show');
-        }
-        elements.notificationText.textContent = message;
-        elements.notification.classList.toggle('error', isError);
-        elements.notificationIcon.classList.toggle('fa-check-circle', !isError);
-        elements.notificationIcon.classList.toggle('fa-exclamation-circle', isError);
-        void elements.notification.offsetHeight;
-        elements.notification.classList.add('show');
-        state.notificationTimer = setTimeout(() => {
-          elements.notification.classList.remove('show');
-          state.notificationTimer = null;
-        }, CONFIG.NOTIFICATION_DURATION);
-      },
-
-      toggleModal: (modal, show) => {
-        if (show) {
-          state.lastFocused = document.activeElement;
-          modal.classList.add('show');
-          const firstInput = modal.querySelector('input, button');
-          if (firstInput) requestAnimationFrame(() => firstInput.focus());
-        } else {
-          modal.classList.remove('show');
-          if (state.lastFocused?.focus) {
-            state.lastFocused.focus();
-            state.lastFocused = null;
-          }
-        }
-      },
-
-      renderLinks: () => {
-        const { links } = state;
-
-        if (!links?.length) {
-          elements.linksGrid.style.display = 'none';
-          elements.emptyState.style.display = 'block';
-          return;
-        }
-
-        elements.emptyState.style.display = 'none';
-        elements.linksGrid.style.display = 'grid';
-
-        const fragment = document.createDocumentFragment();
-
-        links.forEach((link, index) => {
-          if (!link?.id) return;
-
-          const colorSet = CARD_COLORS[index % CARD_COLORS.length];
-          const hostname = utils.getHostname(link.url);
-
-          const item = document.createElement('div');
-          item.className = 'link-item';
-          item.dataset.id = link.id;
-          item.dataset.index = index;
-          item.draggable = true;
-          item.tabIndex = 0;
-          item.setAttribute('role', 'listitem');
-          item.style.cssText = `--card-accent: ${colorSet.accent}; --card-glow: ${colorSet.glow}; --card-accent-border: ${colorSet.border};`;
-
-          const displayName = utils.escapeHtml(link.name || '未命名链接');
-          const displayDomain = utils.escapeHtml(utils.getMainDomain(hostname) || hostname || link.url || '无地址');
-
-          item.innerHTML = `
-            <div class="drag-handle" aria-label="拖动排序">
-              <i class="fas fa-grip-vertical" aria-hidden="true"></i>
-            </div>
-            <div class="link-favicon" aria-hidden="true"></div>
-            <div class="link-content" aria-label="访问 ${displayName}">
-              <div class="link-title">${displayName}</div>
-              <div class="link-url">${displayDomain}</div>
-            </div>
-            <div class="link-actions">
-              <button class="action-btn edit-btn" type="button" aria-label="编辑 ${displayName}" title="编辑 (右键点击链接也可)">
-                <i class="fas fa-edit" aria-hidden="true"></i>
-              </button>
-              <button class="action-btn move-btn move-up" type="button" aria-label="上移 ${displayName}" title="上移">
-                <i class="fas fa-chevron-up" aria-hidden="true"></i>
-              </button>
-              <button class="action-btn move-btn move-down" type="button" aria-label="下移 ${displayName}" title="下移">
-                <i class="fas fa-chevron-down" aria-hidden="true"></i>
-              </button>
-              <button class="action-btn delete-btn" type="button" aria-label="删除 ${displayName}" title="删除">
-                <i class="fas fa-trash-alt" aria-hidden="true"></i>
-              </button>
-            </div>
-          `;
-
-          loadFavicon(hostname, item.querySelector('.link-favicon'));
-
-          fragment.appendChild(item);
-        });
-
-        elements.linksGrid.innerHTML = '';
-        elements.linksGrid.appendChild(fragment);
-      }
-    };
-
-    const handlers = {
-      openLink: (url) => {
-        if (!url) return;
-        try {
-          const parsed = new URL(url);
-          if (!['http:', 'https:'].includes(parsed.protocol)) return;
-          // 统一用新标签页打开，避免同域链接覆盖当前导航页
-          window.open(url, '_blank', 'noopener');
-        } catch { /* 忽略非法 URL */ }
-      },
-
-      openAddModal: () => {
-        state.isEditing = false;
-        state.editingId = null;
-        elements.modalTitleText.textContent = '添加新链接';
-        elements.linkForm.reset();
-        ui.toggleModal(elements.linkModal, true);
-      },
-
-      openEditModal: (id) => {
-        const link = handlers.findLinkById(id);
-        if (!link) return;
-
-        state.isEditing = true;
-        state.editingId = id;
-        elements.modalTitleText.textContent = '编辑链接';
-        elements.linkName.value = link.name || '';
-        elements.linkUrl.value = link.url || '';
-        ui.toggleModal(elements.linkModal, true);
-      },
-
-      openDeleteModal: (id, name) => {
-        state.deleteId = id;
-        elements.deleteConfirmText.textContent = `确定要删除"${name || '未命名链接'}"吗？此操作无法撤销！`;
-        ui.toggleModal(elements.deleteConfirmModal, true);
-      },
-
-      closeModals: () => {
-        ui.toggleModal(elements.linkModal, false);
-        ui.toggleModal(elements.deleteConfirmModal, false);
-        state.isEditing = false;
-        state.editingId = null;
-        state.deleteId = null;
-      },
-
-      saveLink: (e) => {
-        e.preventDefault();
-
-        const name = elements.linkName.value.trim();
-        const url = elements.linkUrl.value.trim();
-
-        if (!name || !url) {
-          ui.showNotification('请填写链接标题和地址', true);
-          return;
-        }
-
-        let finalUrl = url;
-        if (!/^https?:\/\//i.test(url)) {
-          finalUrl = `https://${url}`;
-        }
-
-        try {
-          const parsed = new URL(finalUrl);
-          if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('unsupported protocol');
-        } catch {
-          ui.showNotification('请输入有效的 http/https 链接', true);
-          return;
-        }
-
-        if (state.isEditing && state.editingId) {
-          const index = state.links.findIndex(l => l.id === state.editingId);
-          if (index !== -1) {
-            state.links[index] = { ...state.links[index], name, url: finalUrl };
-            ui.showNotification('链接已更新');
-          } else {
-            ui.showNotification('该链接不存在，可能已被删除', true);
-            return;
-          }
-        } else {
-          state.links.push({
-            id: utils.generateId(),
-            name,
-            url: finalUrl,
-          });
-          ui.showNotification('链接已添加');
-        }
-
-        ui.renderLinks();
-        handlers.closeModals();
-      },
-
-      confirmDelete: () => {
-        if (state.deleteId === null) return;
-
-        const index = state.links.findIndex(l => l.id === state.deleteId);
-        if (index !== -1) {
-          const deletedName = state.links[index].name;
-          state.links.splice(index, 1);
-          ui.renderLinks();
-          ui.showNotification(`已删除"${deletedName || '未命名链接'}"`);
-        }
-
-        handlers.closeModals();
-      },
-
-      moveLink: (id, direction) => {
-        const index = state.links.findIndex(l => String(l.id) === String(id));
-        const target = index + direction;
-        if (index === -1 || target < 0 || target >= state.links.length) return;
-        [state.links[index], state.links[target]] = [state.links[target], state.links[index]];
-        ui.renderLinks();
-        ui.showNotification(direction < 0 ? '链接已上移' : '链接已下移');
-      },
-
-      downloadPage: () => {
-        try {
-          const clone = document.documentElement.cloneNode(true);
-          // 在克隆上更新数据，避免影响页面实时 DOM
-          const dataScript = clone.querySelector('#initialData');
-          if (dataScript) dataScript.textContent = JSON.stringify(state.links);
-          clone.querySelector('.notification')?.classList.remove('show');
-          clone.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
-          const html = `<!DOCTYPE html>\n${clone.outerHTML}`;
-          const d = new Date(), p = (n) => String(n).padStart(2, '0');
-          const ts = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-          const filename = `${ts}-xuefulu-backup.html`;
-          downloadFile(filename, html);
-          ui.showNotification(`备份已下载: ${filename}`);
-        } catch (e) {
-          console.error('Download failed:', e);
-          ui.showNotification('下载失败，请重试', true);
-        }
-      },
-
-      // 拖拽开始（仅从拖拽手柄触发，避免在卡片其他区域误触发排序）
-      dragStart: (e) => {
-        const handle = e.target.closest('.drag-handle');
-        if (!handle) {
-          e.preventDefault();
-          return;
-        }
-        const item = handle.closest('.link-item');
-        if (!item) return;
-        state.draggedItem = item;
-        item.classList.add('dragging');
-        e.dataTransfer.effectAllowed = 'move';
-        e.dataTransfer.setData('text/plain', item.dataset.id);
-      },
-
-      dragOver: (e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-      },
-
-      dragEnter: (e) => {
-        e.preventDefault();
-        const item = e.target.closest('.link-item');
-        if (item && item !== state.draggedItem) {
-          item.classList.add('drag-over');
-        }
-      },
-
-      dragLeave: (e) => {
-        const item = e.target.closest('.link-item');
-        if (item) item.classList.remove('drag-over');
-      },
-
-      drop: (e) => {
-        e.preventDefault();
-        const target = e.target.closest('.link-item');
-        if (!target) return;
-        target.classList.remove('drag-over');
-
-        if (state.draggedItem && state.draggedItem !== target) {
-          const items = Array.from(elements.linksGrid.querySelectorAll('.link-item'));
-          const fromIndex = parseInt(state.draggedItem.dataset.index);
-          const toIndex = parseInt(target.dataset.index);
-
-          if (!isNaN(fromIndex) && !isNaN(toIndex)) {
-            const [moved] = state.links.splice(fromIndex, 1);
-            state.links.splice(toIndex, 0, moved);
-            ui.renderLinks();
-            ui.showNotification('链接顺序已更新');
-          }
-        }
-      },
-
-      dragEnd: (e) => {
-        const item = e.target.closest('.link-item');
-        if (item) item.classList.remove('dragging');
-        elements.linksGrid.querySelectorAll('.link-item').forEach(el => {
-          el.classList.remove('drag-over');
-        });
-        state.draggedItem = null;
-        state.justDragged = true;
-      },
-
-      handleLinkKeydown: (e) => {
-        // 按钮、输入框等可交互元素自己处理键盘事件，避免误触发打开链接
-        if (e.target.closest('button, input, textarea, select, a')) return;
-        const item = e.target.closest('.link-item');
-        if (!item) return;
-        const id = item.dataset.id;
-        const link = handlers.findLinkById(id);
-        if (!link) return;
-
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handlers.openLink(link.url);
-        } else if (e.key === 'Delete' || e.key === 'Backspace') {
-          e.preventDefault();
-          handlers.openDeleteModal(link.id, link.name);
-        } else if (e.key === 'e' && e.ctrlKey) {
-          e.preventDefault();
-          handlers.openEditModal(link.id);
-        }
-      },
-
-      // 网格事件委托：点击打开/编辑/删除
-      handleGridClick: (e) => {
-        const item = e.target.closest('.link-item');
-        if (!item) return;
-        const link = handlers.findLinkById(item.dataset.id);
-        if (!link) return;
-
-        if (e.target.closest('.edit-btn')) {
-          handlers.openEditModal(link.id);
-        } else if (e.target.closest('.delete-btn')) {
-          handlers.openDeleteModal(link.id, link.name);
-        } else if (e.target.closest('.move-up')) {
-          handlers.moveLink(link.id, -1);
-        } else if (e.target.closest('.move-down')) {
-          handlers.moveLink(link.id, 1);
-        } else if (!e.target.closest('.drag-handle')) {
-          handlers.openLink(link.url);
-        }
-      },
-
-      handleGridContextMenu: (e) => {
-        const item = e.target.closest('.link-item');
-        if (!item || e.target.closest('button')) return;
-        e.preventDefault();
-        const link = handlers.findLinkById(item.dataset.id);
-        if (link) handlers.openEditModal(link.id);
-      },
-
-      findLinkById: (id) => state.links.find(l => String(l.id) === String(id)),
-
-      handleKeydown: (e) => {
-        if (e.key === 'Escape') {
-          handlers.closeModals();
-        }
-
-        // Ctrl/Cmd + S 保存（防止浏览器默认保存）
-        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-          e.preventDefault();
-          handlers.downloadPage();
-        }
-      },
-
-    };
-
-    const init = () => {
-      // 统一 ID 为字符串，保证新增/初始链接的严格相等比较一致
-      state.links = JSON.parse(elements.initialData.textContent || '[]').map(link => ({ ...link, id: String(link.id) }));
-
-      ui.renderLinks();
-
-      elements.addLinkBtn.addEventListener('click', handlers.openAddModal);
-      elements.downloadBtn.addEventListener('click', handlers.downloadPage);
-      elements.wechatHelperBtn.addEventListener('click', () => {
-        window.open('https://filehelper.weixin.qq.com/', '_blank');
-      });
-      [elements.closeModal, elements.cancelBtn, elements.cancelDeleteBtn].forEach(el => el.addEventListener('click', handlers.closeModals));
-      elements.confirmDeleteBtn.addEventListener('click', handlers.confirmDelete);
-      elements.linkForm.addEventListener('submit', handlers.saveLink);
-
-      [elements.linkModal, elements.deleteConfirmModal].forEach(modal => {
-        modal.addEventListener('click', (e) => {
-          if (e.target === modal) handlers.closeModals();
-        });
-      });
-
-      elements.linksGrid.addEventListener('dragstart', handlers.dragStart);
-      elements.linksGrid.addEventListener('dragover', handlers.dragOver);
-      elements.linksGrid.addEventListener('dragenter', handlers.dragEnter);
-      elements.linksGrid.addEventListener('dragleave', handlers.dragLeave);
-      elements.linksGrid.addEventListener('drop', handlers.drop);
-      elements.linksGrid.addEventListener('dragend', handlers.dragEnd);
-      elements.linksGrid.addEventListener('keydown', handlers.handleLinkKeydown);
-      elements.linksGrid.addEventListener('click', handlers.handleGridClick);
-      elements.linksGrid.addEventListener('contextmenu', handlers.handleGridContextMenu);
-
-      document.addEventListener('keydown', handlers.handleKeydown);
-
-      // 拖拽结束后抑制一次 click（浏览器会在 drop 后补发），防止误打开链接；下次按下指针时复位
-      document.addEventListener('pointerdown', () => { state.justDragged = false; }, true);
-      document.addEventListener('click', (e) => {
-        if (state.justDragged) {
-          e.preventDefault();
-          e.stopPropagation();
-          state.justDragged = false;
-        }
-      }, true);
-
-      // 先用本地年份兜底，避免同步完成前显示错误年份
-      updateFooterYear(true);
-      startSync();
-    };
-
+    /**
+     * 学府路1号 - 加减乘除余页面
+     */
+
+        // ==================== 时间同步与显示（原生 Intl 实现，无第三方依赖） ====================
     const TIME = {
       SYNC_INTERVAL_MS: 5 * 60 * 1000,
       offset: 0,
@@ -1644,21 +1076,32 @@
         syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
       }
 
-      // 单次探测：网络时间 = 服务器时间 + 单向延迟（RTT/2）
-      try {
+      let best = null;
+      let bestRtt = Infinity;
+
+      // 多轮探测（3次），取最低 RTT 的结果（网络抖动最小）
+      for (let attempt = 0; attempt < 3; attempt++) {
         const t0 = performance.now();
-        const res = await fetch('https://api.shijian.online/timestamp/', { cache: 'no-store', mode: 'cors' });
-        const data = await res.json();
-        const t1 = performance.now();
+        try {
+          const res = await fetch('https://api.shijian.online/timestamp/', { cache: 'no-store', mode: 'cors' });
+          const data = await res.json();
+          const t1 = performance.now();
+          if (data.status === 1 && data.data && data.data.timestamp) {
+            const rtt = t1 - t0;
+            if (rtt < bestRtt) {
+              bestRtt = rtt;
+              // 估算网络时间：服务器时间 + 单向延迟（RTT/2）
+              best = data.data.timestamp + Math.round(rtt / 2);
+            }
+          }
+        } catch (e) { continue; }
+      }
 
-        if (!(data.status === 1 && data.data && data.data.timestamp)) {
-          throw new Error('invalid response');
-        }
-
-        TIME.offset = data.data.timestamp + Math.round((t1 - t0) / 2) - Date.now();
+      if (best) {
+        TIME.offset = best - Date.now();
         if (syncStatusEl) syncStatusEl.innerHTML = '';
         updateFooterYear(false);
-      } catch (e) {
+      } else {
         if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
         updateFooterYear(true);
       }
@@ -1673,10 +1116,1295 @@
       setInterval(updateDisplay, 1000);
     }
 
+    // ==================== 加减乘除余（移植自 123.html，逻辑保持一致） ====================
+    (function () {
+      // 状态
+      let currentQuestion = null;
+      let lastArithmeticQuestion = null;
+      let lastMultiplicationQuestion = null;
+      let lastDivisionQuestion = null;
+      let lastModuloQuestion = null;
+      // 乘除余模式内部循环：0 乘法 → 1 除法 → 2 取余 → 3 求被除数
+      let subModeIndex = 0;
+      let isAddition = true;
+      let isArithmeticMode = false;
+      let isNineNineMultiplicationMode = false;
+      let isArithmeticMixed = false;
+      let isMultDivMixed = false;
+      let isAllMixed = false;
+      let isNineNineOrderMode = true;
+      let currentNineNineIndex = 0;
+      // 九九乘法随机模式：81 个组合的洗牌题库池，取完一轮重新洗牌（保证覆盖）
+      let nineNinePool = null;
+      let nineNinePoolIndex = 0;
+      // 乘除余模式：乘法题洗牌题库池；除法两个方向交替出题（保证每轮全覆盖）
+      let multDivPool = null;
+      let multDivPoolIndex = 0;
+      let divDirectionUsed = new Map();
+      let correctCount = 0;
+      let totalCount = 0;
+      let wrongQuestions = [];
+      let autoNextTimeout = null;
+      // 当前题是否已作答过（答错后可重试，仅首次作答计入成绩）
+      let questionAttempted = false;
+      let isFillMode = false;
+      let questionSolved = false;
+      let selectedMaxNumber = null;
+      const AUTO_NEXT_DELAY = 1000;
+      // 九九乘法：单轮（81题）答题统计，用于一轮完成反馈
+      let nineRoundCorrect = 0;
+      let nineRoundTotal = 0;
+      let roundBannerTimer = null;
+
+      // DOM 元素
+      const $ = (id) => document.getElementById(id);
+      const arithmeticBtn = $('arithmetic-btn');
+      const multiplicationBtn = $('multiplication-btn');
+      const nineNineMultiplicationBtn = $('nine-nine-multiplication-btn');
+      const numberRangeContainer = $('number-range-container');
+      const nineNineModeContainer = $('nine-nine-mode-container');
+      const nineNineOrderBtn = $('nine-nine-order-btn');
+      const nineNineRandomBtn = $('nine-nine-random-btn');
+      const within100Btn = $('within100-btn');
+      const arithmeticMixedBtn = $('arithmetic-mixed-btn');
+      const multMixedContainer = $('mult-mixed-container');
+      const multMixedBtn = $('mult-mixed-btn');
+      const allMixedBtn = $('all-mixed-btn');
+      const multDivModBtn = $('mult-div-mod-btn');
+      const questionCard = $('question-card');
+      const questionEl = $('question');
+      const questionFeedback = $('question-feedback');
+      const feedbackIcon = $('feedback-icon');
+      const feedbackText = $('feedback-text');
+      const optionsContainer = $('options-container');
+      const answerModeBtn = $('answer-mode-btn');
+      const fillForm = $('fill-answer-form');
+      const fillAnswer = $('fill-answer');
+      const fillRemainder = $('fill-remainder');
+      const remainderLabel = $('remainder-label');
+      const submitAnswerBtn = $('submit-answer-btn');
+
+      function renderAnswerMode() {
+        optionsContainer.classList.toggle('hidden', isFillMode);
+        fillForm.classList.toggle('hidden', !isFillMode);
+        const isModulo = currentQuestion && currentQuestion.type === 'modulo';
+        fillRemainder.classList.toggle('hidden', !isModulo);
+        remainderLabel.classList.toggle('hidden', !isModulo);
+        fillRemainder.required = Boolean(isModulo);
+        [fillAnswer, fillRemainder, submitAnswerBtn].forEach(el => el.disabled = questionSolved);
+        if (isFillMode && !questionSolved && !questionCard.classList.contains('hidden')) fillAnswer.focus();
+      }
+
+      answerModeBtn.addEventListener('click', () => {
+        isFillMode = !isFillMode;
+        answerModeBtn.textContent = isFillMode ? '切换为选择题' : '切换为填空题';
+        answerModeBtn.setAttribute('aria-pressed', String(isFillMode));
+        renderAnswerMode();
+      });
+
+      fillForm.addEventListener('submit', e => {
+        e.preventDefault();
+        if (!currentQuestion || questionSolved || !isFillMode || !fillForm.reportValidity()) return;
+        const value = Number(fillAnswer.value);
+        const remainder = Number(fillRemainder.value);
+        if (!Number.isSafeInteger(value) || (currentQuestion.type === 'modulo' && !Number.isSafeInteger(remainder))) return;
+        // 与选择题共用评分、音效、错题记录和重试逻辑。
+        const answer = {
+          dataset: { value: String(value), q: String(value), r: String(remainder) },
+          textContent: `${value} 余 ${remainder}`,
+          classList: fillAnswer.classList
+        };
+        checkAnswer({ target: answer });
+        [fillAnswer, fillRemainder].forEach(input => {
+          input.classList.toggle('correct', questionSolved);
+          input.classList.toggle('wrong', !questionSolved);
+          input.disabled = questionSolved;
+        });
+        submitAnswerBtn.disabled = questionSolved;
+        if (!questionSolved) { fillAnswer.focus(); fillAnswer.select(); }
+      });
+      const feedbackContainer = $('feedback-container');
+      const correctCountEl = $('correct-count');
+      const totalCountEl = $('total-count');
+      const wrongQuestionsContainer = $('wrong-questions-container');
+      const noErrorsMessage = $('no-errors-message');
+      const nextQuestionBtn = $('next-question-btn');
+      const roundBannerEl = $('round-banner');
+      const clearWrongBtn = $('clear-wrong-btn');
+
+      // 使用独立键，避免与同域的考勤页等页面互相覆盖或清除。
+      const STORAGE_KEY = 'xuefulu.mathPractice.v1';
+      let clearingStorage = false;
+      let timedSession = { startedAt: null, finishedAt: null, count: 0 };
+      const timedStartBtn = $('timed-session-start');
+      function formatDuration(milliseconds) {
+        const tenths = Math.floor(Math.max(0, milliseconds) / 100);
+        return `${String(Math.floor(tenths / 600)).padStart(2, '0')}:${String(Math.floor(tenths / 10) % 60).padStart(2, '0')}.${tenths % 10}`;
+      }
+      function renderTimedClock() {
+        const { startedAt, finishedAt } = timedSession;
+        $('timed-session-clock').textContent = formatDuration(startedAt === null ? 0 : (finishedAt ?? Date.now()) - startedAt);
+      }
+      function renderTimedSession() {
+        const running = timedSession.startedAt !== null && timedSession.finishedAt === null;
+        $('timed-session-action').textContent = running ? '停止计时' : '开始计时';
+        renderTimedClock();
+      }
+      timedStartBtn.addEventListener('click', () => {
+        if (timedSession.startedAt !== null && timedSession.finishedAt === null) {
+          timedSession.finishedAt = Date.now();
+          renderTimedSession();
+          saveProgress();
+          return;
+        }
+        clearAutoNext();
+        if (questionAttempted) generateQuestion();
+        timedSession = { startedAt: Date.now(), finishedAt: null, count: 0 };
+        renderTimedSession();
+        saveProgress();
+      });
+      setInterval(() => {
+        if (timedSession.startedAt !== null && timedSession.finishedAt === null) renderTimedClock();
+      }, 100);
+
+      function reportStorageError(error) {
+        console.error('练习数据存储失败:', error);
+        const status = $('storage-status');
+        status.textContent = '本地存储不可用，练习可以继续，但进度可能无法保存。';
+        status.classList.remove('hidden');
+      }
+
+      function saveProgress() {
+        if (clearingStorage) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: 1,
+            isAllMixed,
+            timedSession,
+            state: { currentQuestion, lastArithmeticQuestion, lastMultiplicationQuestion, lastDivisionQuestion, lastModuloQuestion, subModeIndex, isAddition, isArithmeticMode, isNineNineMultiplicationMode, isArithmeticMixed, isMultDivMixed, isNineNineOrderMode, currentNineNineIndex, nineNinePool, nineNinePoolIndex, multDivPool, multDivPoolIndex, correctCount, totalCount, wrongQuestions, questionAttempted, isFillMode, questionSolved, selectedMaxNumber, nineRoundCorrect, nineRoundTotal, divDirectionUsed: [...divDirectionUsed] },
+            ui: {
+              questionVisible: !questionCard.classList.contains('hidden'),
+              fillAnswer: fillAnswer.value,
+              fillRemainder: fillRemainder.value,
+              options: [...optionsContainer.querySelectorAll('button')].map(button => ({
+                text: button.textContent, dataset: { ...button.dataset },
+                wrong: button.classList.contains('wrong'), correct: button.classList.contains('correct')
+              }))
+            }
+          }));
+        } catch (error) { reportStorageError(error); }
+      }
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.version !== 1 || !saved.state || !saved.ui) throw new Error('无法识别的练习数据');
+          const state = saved.state;
+          if (!Number.isSafeInteger(state.totalCount) || state.totalCount < 0 ||
+              !Number.isSafeInteger(state.correctCount) || state.correctCount < 0 ||
+              state.correctCount > state.totalCount || !Array.isArray(state.wrongQuestions) ||
+              !Array.isArray(state.divDirectionUsed) || !Array.isArray(saved.ui.options) ||
+              (state.currentQuestion && typeof state.currentQuestion.questionText !== 'string')) {
+            throw new Error('练习数据格式不正确');
+          }
+          // 先验证结构，再恢复进度；题库池与除法方向也随同保存。
+          ({ currentQuestion, lastArithmeticQuestion, lastMultiplicationQuestion, lastDivisionQuestion, lastModuloQuestion, subModeIndex, isAddition, isArithmeticMode, isNineNineMultiplicationMode, isArithmeticMixed, isMultDivMixed, isNineNineOrderMode, currentNineNineIndex, nineNinePool, nineNinePoolIndex, multDivPool, multDivPoolIndex, correctCount, totalCount, wrongQuestions, questionAttempted, isFillMode, questionSolved, selectedMaxNumber, nineRoundCorrect, nineRoundTotal } = state);
+          isAllMixed = saved.isAllMixed === true;
+          const timer = saved.timedSession;
+          if (timer && Number.isFinite(timer.startedAt) && timer.startedAt > 0 &&
+              Number.isInteger(timer.count) && timer.count >= 0 && timer.count <= 100 &&
+              ((timer.count < 100 && timer.finishedAt === null) ||
+               (Number.isFinite(timer.finishedAt) && timer.finishedAt >= timer.startedAt))) {
+            timedSession = { startedAt: timer.startedAt, finishedAt: timer.finishedAt, count: timer.count };
+          }
+          renderTimedSession();
+          divDirectionUsed = new Map(state.divDirectionUsed);
+          correctCountEl.textContent = correctCount;
+          totalCountEl.textContent = totalCount;
+          updateWrongQuestionsDisplay();
+          setModeButtonActive(isArithmeticMode ? arithmeticBtn : isNineNineMultiplicationMode ? nineNineMultiplicationBtn :
+            isAllMixed ? allMixedBtn : (currentQuestion ? multiplicationBtn : null));
+          numberRangeContainer.classList.toggle('hidden', !isArithmeticMode);
+          nineNineModeContainer.classList.toggle('hidden', !isNineNineMultiplicationMode);
+          multMixedContainer.classList.toggle('hidden', isArithmeticMode || isNineNineMultiplicationMode || isAllMixed || !currentQuestion);
+          within100Btn.classList.toggle('active', isArithmeticMode && selectedMaxNumber === 100 && !isArithmeticMixed);
+          arithmeticMixedBtn.classList.toggle('active', isArithmeticMode && isArithmeticMixed);
+          multMixedBtn.classList.toggle('active', !isArithmeticMode && !isNineNineMultiplicationMode && isMultDivMixed);
+          multDivModBtn.classList.toggle('active', !isArithmeticMode && !isNineNineMultiplicationMode && !isMultDivMixed && !isAllMixed && Boolean(currentQuestion) && saved.ui.questionVisible);
+          nineNineOrderBtn.classList.toggle('active', isNineNineOrderMode);
+          nineNineRandomBtn.classList.toggle('active', !isNineNineOrderMode);
+          answerModeBtn.textContent = isFillMode ? '切换为选择题' : '切换为填空题';
+          answerModeBtn.setAttribute('aria-pressed', String(isFillMode));
+          questionCard.classList.toggle('hidden', !saved.ui.questionVisible || !currentQuestion);
+          if (currentQuestion) {
+            questionEl.textContent = currentQuestion.questionText;
+            optionsContainer.replaceChildren();
+            saved.ui.options.forEach(option => {
+              const button = document.createElement('button');
+              button.type = 'button';
+              button.className = 'math-option-btn';
+              button.textContent = option.text;
+              for (const key of ['value', 'q', 'r']) {
+                if (option.dataset[key] !== undefined) button.dataset[key] = option.dataset[key];
+              }
+              button.classList.toggle('wrong', Boolean(option.wrong));
+              button.classList.toggle('correct', Boolean(option.correct));
+              optionsContainer.appendChild(button);
+            });
+            setupQuestionUI();
+            fillAnswer.value = saved.ui.fillAnswer || '';
+            fillRemainder.value = saved.ui.fillRemainder || '';
+            if (questionAttempted) {
+              questionEl.classList.add(questionSolved ? 'correct' : 'wrong');
+              questionFeedback.classList.remove('hidden');
+              questionFeedback.classList.add(questionSolved ? 'success' : 'danger');
+              feedbackIcon.className = questionSolved ? 'fas fa-check-circle' : 'fas fa-times-circle';
+              feedbackText.textContent = questionSolved ? '答对了！' : '再试一次，你一定能答对！';
+              feedbackContainer.classList.toggle('hidden', questionSolved);
+              nextQuestionBtn.classList.toggle('hidden', questionSolved);
+            }
+            // 恢复已完成题时继续自动出题，不重复计分。
+            if (questionSolved && saved.ui.questionVisible) autoNextTimeout = setTimeout(generateQuestion, AUTO_NEXT_DELAY);
+          }
+          renderAnswerMode();
+        } catch (error) { reportStorageError(error); }
+      }
+
+      $('reset-cache-btn').addEventListener('click', () => {
+        if (!confirm('确定要清除本页保存的成绩、错题和练习进度并刷新吗？此操作无法撤销。')) return;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          clearingStorage = true;
+          clearAutoNext();
+          window.location.reload();
+        } catch (error) {
+          reportStorageError(error);
+          alert('清除缓存失败，请检查浏览器是否允许本地存储后重试。');
+        }
+      });
+      // 在各按钮自身的处理完成后保存，也涵盖模式切换和清空错题。
+      document.querySelector('.main-content').addEventListener('click', event => {
+        if (event.target.closest('button') && !event.target.closest('#reset-cache-btn')) saveProgress();
+      });
+      fillForm.addEventListener('input', saveProgress);
+      fillForm.addEventListener('submit', saveProgress);
+      window.addEventListener('pagehide', saveProgress);
+
+      // 运算类型切换
+      function setModeButtonActive(btn) {
+        [arithmeticBtn, multiplicationBtn, nineNineMultiplicationBtn, allMixedBtn].forEach(b => b.classList.toggle('active', b === btn));
+      }
+
+      // 清除"自动出下一题"的计时器：切换模式时必须调用，防止旧计时器在新模式下触发出题
+      function clearAutoNext() {
+        if (autoNextTimeout) {
+          clearTimeout(autoNextTimeout);
+          autoNextTimeout = null;
+        }
+      }
+
+      arithmeticBtn.addEventListener('click', () => {
+        isArithmeticMode = true;
+        isNineNineMultiplicationMode = false;
+        isArithmeticMixed = false;
+        isMultDivMixed = false;
+        isAllMixed = false;
+        multDivModBtn.classList.remove('active');
+        clearAutoNext();
+        setModeButtonActive(arithmeticBtn);
+        numberRangeContainer.classList.remove('hidden');
+        nineNineModeContainer.classList.add('hidden');
+        multMixedContainer.classList.add('hidden');
+        multMixedBtn.classList.remove('active');
+        questionCard.classList.add('hidden');
+        selectedMaxNumber = null;
+        resetRangeButtons();
+      });
+
+      multiplicationBtn.addEventListener('click', () => {
+        isArithmeticMode = false;
+        isNineNineMultiplicationMode = false;
+        isMultDivMixed = false;
+        isAllMixed = false;
+        clearAutoNext();
+        setModeButtonActive(multiplicationBtn);
+        numberRangeContainer.classList.add('hidden');
+        nineNineModeContainer.classList.add('hidden');
+        multMixedContainer.classList.remove('hidden');
+        [multMixedBtn, multDivModBtn].forEach(button => button.classList.remove('active'));
+        questionCard.classList.add('hidden');
+      });
+
+      multDivModBtn.addEventListener('click', () => {
+        isArithmeticMode = false;
+        isNineNineMultiplicationMode = false;
+        isMultDivMixed = false;
+        isAllMixed = false;
+        multDivModBtn.classList.remove('active');
+        clearAutoNext();
+        setModeButtonActive(multiplicationBtn);
+        numberRangeContainer.classList.add('hidden');
+        nineNineModeContainer.classList.add('hidden');
+        multMixedContainer.classList.remove('hidden');
+        multMixedBtn.classList.remove('active');
+        multDivModBtn.classList.add('active');
+        questionCard.classList.remove('hidden');
+        // 重新进入时重置题库池与内部循环，从新一轮乘法开始
+        multDivPool = null;
+        multDivPoolIndex = 0;
+        subModeIndex = 0;
+        lastMultiplicationQuestion = null;
+        lastDivisionQuestion = null;
+        lastModuloQuestion = null;
+        generateQuestion();
+      });
+
+      nineNineMultiplicationBtn.addEventListener('click', () => {
+        isArithmeticMode = false;
+        isNineNineMultiplicationMode = true;
+        isMultDivMixed = false;
+        isAllMixed = false;
+        multDivModBtn.classList.remove('active');
+        clearAutoNext();
+        setModeButtonActive(nineNineMultiplicationBtn);
+        numberRangeContainer.classList.add('hidden');
+        nineNineModeContainer.classList.remove('hidden');
+        multMixedContainer.classList.add('hidden');
+        multMixedBtn.classList.remove('active');
+        questionCard.classList.add('hidden');
+        currentNineNineIndex = 0;
+        nineRoundCorrect = 0;
+        nineRoundTotal = 0;
+        nineNinePool = null;
+        nineNinePoolIndex = 0;
+      });
+
+      // 重置加减法题型按钮状态
+      function resetRangeButtons() {
+        document.querySelectorAll('.math-pill-btn[data-value]').forEach(btn => btn.classList.remove('active'));
+        arithmeticMixedBtn.classList.remove('active');
+      }
+
+      // 选择"100以内"并立即开始出题（保持原有的加→对应减交替逻辑）
+      within100Btn.addEventListener('click', () => {
+        if (!isArithmeticMode) return;
+        isArithmeticMixed = false;
+        resetRangeButtons();
+        within100Btn.classList.add('active');
+        selectedMaxNumber = 100;
+        questionCard.classList.remove('hidden');
+        generateQuestion();
+      });
+
+      // 选择"加减混合"：生成 2 个运算符、含加减两种运算的连式题
+      arithmeticMixedBtn.addEventListener('click', () => {
+        if (!isArithmeticMode) return;
+        isArithmeticMixed = true;
+        resetRangeButtons();
+        arithmeticMixedBtn.classList.add('active');
+        selectedMaxNumber = null;
+        questionCard.classList.remove('hidden');
+        generateQuestion();
+      });
+
+      // 选择"乘除混合"：随机混合出乘法题和整除题，每题只有一个运算符
+      multMixedBtn.addEventListener('click', () => {
+        isArithmeticMode = false;
+        isNineNineMultiplicationMode = false;
+        isMultDivMixed = true;
+        isAllMixed = false;
+        multDivModBtn.classList.remove('active');
+        clearAutoNext();
+        setModeButtonActive(multiplicationBtn);
+        numberRangeContainer.classList.add('hidden');
+        nineNineModeContainer.classList.add('hidden');
+        multMixedContainer.classList.remove('hidden');
+        multMixedBtn.classList.add('active');
+        questionCard.classList.remove('hidden');
+        generateQuestion();
+      });
+
+      allMixedBtn.addEventListener('click', () => {
+        isArithmeticMode = false;
+        isNineNineMultiplicationMode = false;
+        isMultDivMixed = false;
+        isAllMixed = true;
+        clearAutoNext();
+        setModeButtonActive(allMixedBtn);
+        numberRangeContainer.classList.add('hidden');
+        nineNineModeContainer.classList.add('hidden');
+        multMixedContainer.classList.add('hidden');
+        multMixedBtn.classList.remove('active');
+        multDivModBtn.classList.remove('active');
+        questionCard.classList.remove('hidden');
+        generateQuestion();
+      });
+
+      // 九九乘法模式选择
+      nineNineOrderBtn.addEventListener('click', () => {
+        isNineNineOrderMode = true;
+        nineNineOrderBtn.classList.add('active');
+        nineNineRandomBtn.classList.remove('active');
+        questionCard.classList.remove('hidden');
+        currentNineNineIndex = 0;
+        nineRoundCorrect = 0;
+        nineRoundTotal = 0;
+        generateQuestion();
+      });
+
+      nineNineRandomBtn.addEventListener('click', () => {
+        isNineNineOrderMode = false;
+        nineNineRandomBtn.classList.add('active');
+        nineNineOrderBtn.classList.remove('active');
+        questionCard.classList.remove('hidden');
+        // 重新洗牌并开始新一轮，保证本轮 81 题覆盖全部组合
+        nineNinePool = buildShuffledPairs();
+        nineNinePoolIndex = 0;
+        nineRoundCorrect = 0;
+        nineRoundTotal = 0;
+        generateQuestion();
+      });
+
+      // 生成 1×1 ~ 9×9 全部 81 个组合并洗牌（Fisher-Yates）
+      function buildShuffledPairs() {
+        const pairs = [];
+        for (let a = 1; a <= 9; a++) {
+          for (let b = 1; b <= 9; b++) {
+            pairs.push([a, b]);
+          }
+        }
+        for (let i = pairs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+        }
+        return pairs;
+      }
+
+      // ==================== 混合题型出题器 ====================
+
+      // 数组洗牌（Fisher-Yates）
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // 生成 count 个运算符的序列：加减混合题必须同时含 + 与 -
+      function buildMixedAddSubOps(count) {
+        const plusCount = 1 + Math.floor(Math.random() * (count - 1));
+        const ops = [];
+        for (let i = 0; i < plusCount; i++) ops.push('+');
+        for (let i = 0; i < count - plusCount; i++) ops.push('-');
+        return shuffleArray(ops);
+      }
+
+      // 加减混合：2 个 + / - 运算符（两种都要出现），
+      // 参与运算的每个数字、每一步中间结果和最终结果都控制在 0~100
+      function generateArithmeticMixedQuestion() {
+        for (let outer = 0; outer < 200; outer++) {
+          const opCount = 2; // 固定 2 个运算符
+          for (let attempt = 0; attempt < 2000; attempt++) {
+            const ops = buildMixedAddSubOps(opCount);
+            const nums = [1 + Math.floor(Math.random() * 100)];
+            let value = nums[0];
+            let valid = true;
+
+            for (let i = 0; i < ops.length; i++) {
+              if (ops[i] === '+') {
+                const maxAdd = 100 - value;
+                if (maxAdd < 1) { valid = false; break; }
+                const add = 1 + Math.floor(Math.random() * maxAdd);
+                nums.push(add);
+                value += add;
+              } else {
+                if (value < 1) { valid = false; break; }
+                const sub = 1 + Math.floor(Math.random() * value);
+                nums.push(sub);
+                value -= sub;
+              }
+            }
+            if (!valid) continue;
+
+            let result = nums[0];
+            const parts = [String(nums[0])];
+            for (let i = 0; i < ops.length; i++) {
+              if (ops[i] === '+') result += nums[i + 1];
+              else result -= nums[i + 1];
+              parts.push(` ${ops[i]} ${nums[i + 1]}`);
+            }
+
+            return {
+              type: 'mixed-arithmetic',
+              answer: result,
+              questionText: parts.join('') + ' = ?'
+            };
+          }
+        }
+        // 兜底：正常随机几乎不会走到这里
+        return {
+          type: 'mixed-arithmetic',
+          answer: 60,
+          questionText: '50 + 30 - 20 = ?'
+        };
+      }
+
+      // 乘除混合：随机出一道乘法题或整除题，因数、除数和商使用 2~9
+      function generateMixedMultDivQuestion() {
+        const factor1 = 2 + Math.floor(Math.random() * 8);
+        const factor2 = 2 + Math.floor(Math.random() * 8);
+        const isMultiplication = Math.random() < 0.5;
+        const num1 = isMultiplication ? factor1 : factor1 * factor2;
+        const num2 = factor2;
+
+        return {
+          type: 'mixed-mult-div',
+          answer: isMultiplication ? factor1 * factor2 : factor1,
+          questionText: `${num1} ${isMultiplication ? '×' : '÷'} ${num2} = ?`
+        };
+      }
+
+      // 四则混合：每题一种运算；加减不超过100，乘除使用九九表且除法整除。
+      function generateAllMixedQuestion() {
+        const operation = Math.floor(Math.random() * 4);
+        if (operation < 2) {
+          const a = 1 + Math.floor(Math.random() * 100);
+          const b = Math.floor(Math.random() * (101 - a));
+          return operation === 0
+            ? { type: 'addition', answer: a + b, questionText: `${a} + ${b} = ?` }
+            : { type: 'subtraction', answer: b, questionText: `${a + b} − ${a} = ?` };
+        }
+        const a = 2 + Math.floor(Math.random() * 8);
+        const b = 2 + Math.floor(Math.random() * 8);
+        return operation === 2
+          ? { type: 'multiplication', answer: a * b, questionText: `${a} × ${b} = ?` }
+          : { type: 'division', answer: a, questionText: `${a * b} ÷ ${b} = ?` };
+      }
+
+      // 打印使用独立题库，不改变当前题目、成绩或计时进度。
+      function buildPrintQuestions(topic, count) {
+        let pairs = [];
+        return Array.from({ length: count }, (_, index) => {
+          let text;
+          if (topic === 'all-mixed') {
+            text = generateAllMixedQuestion().questionText;
+          } else if (topic === 'arithmetic-mixed') {
+            text = generateArithmeticMixedQuestion().questionText;
+          } else if (topic === 'mult-mixed') {
+            text = generateMixedMultDivQuestion().questionText;
+          } else if (topic === 'nine-order' || topic === 'nine-random') {
+            if (topic === 'nine-random' && index % 81 === 0) pairs = buildShuffledPairs();
+            const [a, b] = topic === 'nine-order'
+              ? [Math.floor((index % 81) / 9) + 1, index % 9 + 1]
+              : pairs[index % 81];
+            text = `${a} × ${b} = ?`;
+          } else if (topic === 'mult-div-mod') {
+            const a = 2 + Math.floor(Math.random() * 8);
+            const b = 2 + Math.floor(Math.random() * 8);
+            const remainder = Math.floor(Math.random() * b);
+            switch (index % 4) {
+              case 0: text = `${a} × ${b} = ?`; break;
+              case 1: text = `${a * b} ÷ ${b} = ?`; break;
+              case 2: text = `${a * b + remainder} ÷ ${b} = ? 余 ?`; break;
+              default: text = `? ÷ ${b} = ${a} 余 ${remainder}`;
+            }
+          } else {
+            const a = 1 + Math.floor(Math.random() * 100);
+            const b = Math.floor(Math.random() * (101 - a));
+            text = index % 2 === 0 ? `${a} + ${b} = ?` : `${a + b} − ${a} = ?`;
+          }
+          return text.replace(/= \?/g, '=　').replace(/\?/g, '（　）');
+        });
+      }
+      const printTopic = $('print-topic');
+      const printCount = $('print-count');
+      const printCountSlider = $('print-count-slider');
+      const defaultSliderMax = Number(printCountSlider.max);
+      printCountSlider.addEventListener('input', () => {
+        printCount.value = printCountSlider.value;
+      });
+      printCount.addEventListener('input', () => {
+        if (!printCount.validity.valid) return;
+        printCountSlider.max = Math.max(defaultSliderMax, printCount.valueAsNumber);
+        printCountSlider.value = printCount.value;
+      });
+      // 切换题型后，打印默认跟随当前练习；也可直接在下拉框选择。
+      const printTopicsByButton = {
+        'arithmetic-btn': 'arithmetic', 'within100-btn': 'arithmetic',
+        'arithmetic-mixed-btn': 'arithmetic-mixed',
+        'nine-nine-multiplication-btn': 'nine-order', 'nine-nine-order-btn': 'nine-order',
+        'nine-nine-random-btn': 'nine-random', 'multiplication-btn': 'mult-mixed', 'mult-div-mod-btn': 'mult-div-mod',
+        'mult-mixed-btn': 'mult-mixed', 'all-mixed-btn': 'all-mixed'
+      };
+      document.querySelector('.math-mode-switch').addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (button && printTopicsByButton[button.id]) printTopic.value = printTopicsByButton[button.id];
+      });
+      $('print-practice').addEventListener('click', () => {
+        if (!printCount.reportValidity()) return;
+        const count = printCount.valueAsNumber;
+        const questions = buildPrintQuestions(printTopic.value, count);
+        const sheet = $('print-sheet');
+        sheet.replaceChildren();
+        const title = document.createElement('h1');
+        title.textContent = `${printTopic.selectedOptions[0].textContent} · ${count} 题练习`;
+        const meta = document.createElement('div');
+        meta.className = 'print-meta';
+        ['姓名：____________', '日期：____________', '用时：____________'].forEach(text => {
+          const span = document.createElement('span'); span.textContent = text; meta.appendChild(span);
+        });
+        const columns = document.createElement('div');
+        columns.className = 'print-columns';
+        const questionsPerColumn = Math.floor(count / 4);
+        const extraQuestions = count % 4;
+        let columnStart = 0;
+        for (let col = 0; col < 4; col++) {
+          const columnEnd = columnStart + questionsPerColumn + (col < extraQuestions ? 1 : 0);
+          const list = document.createElement('ol'); list.className = 'print-column';
+          list.start = columnStart + 1;
+          questions.slice(columnStart, columnEnd).forEach((text, row) => {
+            const item = document.createElement('li');
+            if (text.length > 18) item.className = 'print-long';
+            const number = document.createElement('span'); number.className = 'print-number';
+            number.textContent = `${columnStart + row + 1}.`;
+            const question = document.createElement('span'); question.textContent = text;
+            item.append(number, question); list.appendChild(item);
+          });
+          columns.appendChild(list);
+          columnStart = columnEnd;
+        }
+        sheet.append(title, meta, columns);
+        window.print();
+      });
+
+      // 生成新问题
+      function generateQuestion() {
+        if (autoNextTimeout) {
+          clearTimeout(autoNextTimeout);
+          autoNextTimeout = null;
+        }
+
+        feedbackContainer.classList.add('hidden');
+        questionFeedback.classList.add('hidden');
+        questionEl.classList.remove('correct', 'wrong');
+        nextQuestionBtn.classList.add('hidden');
+        questionAttempted = false;
+        questionSolved = false;
+        fillForm.reset();
+        [fillAnswer, fillRemainder].forEach(input => input.classList.remove('correct', 'wrong'));
+
+        if (isArithmeticMode && isArithmeticMixed) {
+          currentQuestion = generateArithmeticMixedQuestion();
+        } else if (isArithmeticMode) {
+          if (selectedMaxNumber === null) {
+            alert('请先选择题型！');
+            return;
+          }
+
+          if (isAddition || !lastArithmeticQuestion) {
+            const num1 = Math.floor(Math.random() * selectedMaxNumber) + 1;
+            const maxNum2 = selectedMaxNumber - num1;
+            const num2 = maxNum2 > 0 ? Math.floor(Math.random() * (maxNum2 + 1)) : 0;
+
+            currentQuestion = {
+              type: 'addition',
+              num1: num1,
+              num2: num2,
+              answer: num1 + num2,
+              questionText: `${num1} + ${num2} = ?`
+            };
+
+            lastArithmeticQuestion = {
+              type: 'addition',
+              num1: num1,
+              num2: num2,
+              answer: num1 + num2
+            };
+
+            isAddition = false;
+          } else {
+            if (!lastArithmeticQuestion) {
+              generateQuestion();
+              isAddition = true;
+              return;
+            }
+
+            const useFirstNumAsSubtrahend = Math.random() > 0.5;
+
+            if (useFirstNumAsSubtrahend) {
+              currentQuestion = {
+                type: 'subtraction',
+                num1: lastArithmeticQuestion.answer,
+                num2: lastArithmeticQuestion.num1,
+                answer: lastArithmeticQuestion.num2,
+                questionText: `${lastArithmeticQuestion.answer} - ${lastArithmeticQuestion.num1} = ?`
+              };
+            } else {
+              currentQuestion = {
+                type: 'subtraction',
+                num1: lastArithmeticQuestion.answer,
+                num2: lastArithmeticQuestion.num2,
+                answer: lastArithmeticQuestion.num1,
+                questionText: `${lastArithmeticQuestion.answer} - ${lastArithmeticQuestion.num2} = ?`
+              };
+            }
+
+            isAddition = true;
+          }
+        } else if (isNineNineMultiplicationMode) {
+          let num1, num2;
+
+          if (isNineNineOrderMode) {
+            // 顺序模式
+            num1 = Math.floor(currentNineNineIndex / 9) + 1;
+            num2 = (currentNineNineIndex % 9) + 1;
+            currentNineNineIndex = (currentNineNineIndex + 1) % 81;
+
+            // 走完一轮（81题）后展示本轮成绩并重新开始
+            if (currentNineNineIndex === 0) {
+              showRoundComplete(nineRoundCorrect, nineRoundTotal);
+              nineRoundCorrect = 0;
+              nineRoundTotal = 0;
+            }
+          } else {
+            // 随机模式：洗牌题库池，每轮 81 题恰好覆盖全部组合
+            if (!nineNinePool || nineNinePoolIndex >= nineNinePool.length) {
+              // 走完一轮（81题）后展示本轮成绩并重新洗牌
+              if (nineNinePool && nineRoundTotal > 0) {
+                showRoundComplete(nineRoundCorrect, nineRoundTotal);
+                nineRoundCorrect = 0;
+                nineRoundTotal = 0;
+              }
+              nineNinePool = buildShuffledPairs();
+              nineNinePoolIndex = 0;
+            }
+            const pair = nineNinePool[nineNinePoolIndex++];
+            num1 = pair[0];
+            num2 = pair[1];
+          }
+
+          currentQuestion = {
+            type: 'nine-nine-multiplication',
+            num1: num1,
+            num2: num2,
+            answer: num1 * num2,
+            questionText: `${num1} × ${num2} = ?`
+          };
+        } else if (isAllMixed) {
+          currentQuestion = generateAllMixedQuestion();
+        } else if (isMultDivMixed) {
+          currentQuestion = generateMixedMultDivQuestion();
+        } else {
+          // 乘除余模式：乘法 → 除法 → 取余 → 求被除数 循环出题
+          const subMode = subModeIndex;
+          subModeIndex = (subModeIndex + 1) % 4;
+
+          if (subMode === 0) {
+            // 洗牌题库池：每轮 81 道乘法题恰好覆盖全部组合
+            if (!multDivPool || multDivPoolIndex >= multDivPool.length) {
+              multDivPool = buildShuffledPairs();
+              multDivPoolIndex = 0;
+            }
+            const pair = multDivPool[multDivPoolIndex++];
+            const num1 = pair[0];
+            const num2 = pair[1];
+
+            currentQuestion = {
+              type: 'multiplication',
+              num1: num1,
+              num2: num2,
+              answer: num1 * num2,
+              questionText: `${num1} × ${num2} = ?`
+            };
+
+            lastMultiplicationQuestion = {
+              num1: num1,
+              num2: num2,
+              answer: num1 * num2
+            };
+          } else if (subMode === 1) {
+            // 除法：由上一个乘法题派生。同一组合的两个除法方向交替出题，
+            // 与对调组合 (b,a) 同步互补，保证每轮 81 道除法恰好覆盖全部除法口诀
+            if (!lastMultiplicationQuestion) {
+              subModeIndex = 0;
+              generateQuestion();
+              return;
+            }
+
+            const mulNum1 = lastMultiplicationQuestion.num1;
+            const mulNum2 = lastMultiplicationQuestion.num2;
+            const pairKey = `${mulNum1},${mulNum2}`;
+            // 方向交替：上次出过"除以第一个因数"，本次出"除以第二个因数"，反之亦然
+            const useFirstNumAsDivisor = divDirectionUsed.get(pairKey) !== 'second';
+            divDirectionUsed.set(pairKey, useFirstNumAsDivisor ? 'second' : 'first');
+
+            if (useFirstNumAsDivisor) {
+              currentQuestion = {
+                type: 'division',
+                num1: lastMultiplicationQuestion.answer,
+                num2: mulNum1,
+                answer: mulNum2,
+                questionText: `${lastMultiplicationQuestion.answer} ÷ ${mulNum1} = ?`
+              };
+            } else {
+              currentQuestion = {
+                type: 'division',
+                num1: lastMultiplicationQuestion.answer,
+                num2: mulNum2,
+                answer: mulNum1,
+                questionText: `${lastMultiplicationQuestion.answer} ÷ ${mulNum2} = ?`
+              };
+            }
+
+            // 记录除法题（被除数/除数/商），供下一道取余题派生
+            lastDivisionQuestion = {
+              dividend: currentQuestion.num1,
+              divisor: currentQuestion.num2,
+              quotient: currentQuestion.answer
+            };
+          } else if (subMode === 2) {
+            // 取余题：由上一个除法题派生。
+            // 除数随机取上一题的除数或商（各 50%）；
+            // 被除数 = 上题被除数 + 随机加数，加数上限与除数来源绑定（见下方）
+            if (!lastDivisionQuestion) {
+              subModeIndex = 0;
+              generateQuestion();
+              return;
+            }
+
+            const base = lastDivisionQuestion.dividend;
+            const prevQuotient = lastDivisionQuestion.quotient;
+            const divisor = Math.random() > 0.5 ? lastDivisionQuestion.divisor : prevQuotient;
+
+            // 除数为 1 时余数恒为 0，无练习价值，回退到乘法题重新开始
+            if (divisor < 2) {
+              subModeIndex = 0;
+              generateQuestion();
+              return;
+            }
+
+            // 加数上限与除数来源绑定（如上一题 42÷6=7）：
+            // 除数取上一题除数 → 被除数 = 42 + 0~(除数-1)，即 42 + 0~5；
+            // 除数取上一题商 → 被除数 = 42 + 0~(商-1)，即 42 + 0~6
+            const maxOffset = divisor === prevQuotient ? prevQuotient - 1 : divisor - 1;
+            const offset = Math.floor(Math.random() * (maxOffset + 1));
+            const num1 = base + offset;
+            const num2 = divisor;
+            const quotient = Math.floor(num1 / num2);
+            const remainder = num1 % num2;
+
+            currentQuestion = {
+              type: 'modulo',
+              num1: num1,
+              num2: num2,
+              quotient: quotient,
+              remainder: remainder,
+              answer: `${quotient} 余 ${remainder}`,
+              questionText: `${num1} ÷ ${num2} = ?`
+            };
+
+            // 记录取余题（被除数/除数/商/余数），供下一道求被除数题派生
+            lastModuloQuestion = {
+              dividend: num1,
+              divisor: num2,
+              quotient: quotient,
+              remainder: remainder
+            };
+          } else {
+            // 求被除数题：由上一个取余题派生。
+            // 给出商、余数、除数，求被除数（被除数 = 商 × 除数 + 余数）
+            if (!lastModuloQuestion) {
+              subModeIndex = 0;
+              generateQuestion();
+              return;
+            }
+
+            const { quotient: mq, remainder: mr, divisor: md } = lastModuloQuestion;
+            const dividend = mq * md + mr;
+
+            currentQuestion = {
+              type: 'find-dividend',
+              quotient: mq,
+              remainder: mr,
+              divisor: md,
+              answer: dividend,
+              questionText: `? ÷ ${md} = ${mq} 余 ${mr}`
+            };
+          }
+        }
+
+        questionEl.textContent = currentQuestion.questionText;
+        generateOptions(currentQuestion.answer);
+        setupQuestionUI();
+        renderAnswerMode();
+        saveProgress();
+      }
+
+      // 设置问题UI
+      function setupQuestionUI() {
+        optionsContainer.querySelectorAll('button').forEach(button => {
+          button.addEventListener('click', checkAnswer);
+        });
+
+        // 重新触发题目淡入动画
+        questionEl.classList.remove('math-fade-in');
+        void questionEl.offsetWidth;
+        questionEl.classList.add('math-fade-in');
+      }
+
+      // 生成选项
+      function generateOptions(correctAnswer) {
+        optionsContainer.innerHTML = '';
+
+        // 合并题（商和余数）：3 个选项都是"x 余 y"格式，其中一个是正确组合
+        if (currentQuestion.type === 'modulo') {
+          const { quotient, remainder, num2 } = currentQuestion;
+
+          // 干扰组合：同商异余、商±1 同余、商±1 异余；正确组合本身不在池内
+          const candidates = new Set();
+          for (let i = 0; i < num2; i++) {
+            if (i !== remainder) candidates.add(`${quotient},${i}`);
+          }
+          for (const dq of [quotient + 1, quotient - 1]) {
+            if (dq < 0) continue;
+            candidates.add(`${dq},${remainder}`);
+            for (let i = 0; i < num2; i++) {
+              if (i !== remainder) candidates.add(`${dq},${i}`);
+            }
+          }
+
+          const pool = [...candidates].map(s => {
+            const parts = s.split(',');
+            return { q: parseInt(parts[0]), r: parseInt(parts[1]) };
+          });
+
+          // 洗牌取 2 个干扰组合
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          const allAnswers = [{ q: quotient, r: remainder }, ...pool.slice(0, 2)];
+
+          // 洗牌混入正确组合
+          for (let i = allAnswers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [allAnswers[i], allAnswers[j]] = [allAnswers[j], allAnswers[i]];
+          }
+
+          allAnswers.forEach(ans => {
+            const button = document.createElement('button');
+            button.className = 'math-option-btn';
+            button.type = 'button';
+            button.dataset.q = ans.q;
+            button.dataset.r = ans.r;
+            button.textContent = `${ans.q} 余 ${ans.r}`;
+            optionsContainer.appendChild(button);
+          });
+          return;
+        }
+
+        const wrongAnswers = [];
+        const answerRange = isArithmeticMode ? correctAnswer < 100 ? 10 : 50 : 50;
+
+        while (wrongAnswers.length < 2) {
+          let wrongAnswer;
+
+          if (isArithmeticMode) {
+            const deviation = Math.floor(Math.random() * 5) + 1;
+            wrongAnswer = correctAnswer + (Math.random() > 0.5 ? deviation : -deviation);
+
+            if (wrongAnswer < 0) {
+              wrongAnswer = correctAnswer + deviation;
+            } else if (wrongAnswer > 100) {
+              wrongAnswer = correctAnswer - deviation;
+            }
+          } else if (currentQuestion.type === 'mixed-mult-div') {
+            const deviation = Math.floor(Math.random() * 5) + 1;
+            wrongAnswer = correctAnswer + (Math.random() > 0.5 ? deviation : -deviation);
+
+            if (wrongAnswer < 1) {
+              wrongAnswer = correctAnswer + deviation;
+            } else if (wrongAnswer > 100) {
+              wrongAnswer = correctAnswer - deviation;
+            }
+          } else if (isNineNineMultiplicationMode) {
+            wrongAnswer = Math.floor(Math.random() * 81) + 1;
+          } else if (currentQuestion.type === 'division') {
+            wrongAnswer = Math.floor(Math.random() * 10) + 1;
+          } else if (currentQuestion.type === 'find-dividend') {
+            const deviation = Math.floor(Math.random() * 5) + 1;
+            wrongAnswer = correctAnswer + (Math.random() > 0.5 ? deviation : -deviation);
+            if (wrongAnswer < 0) wrongAnswer = correctAnswer + deviation;
+          } else {
+            wrongAnswer = Math.floor(Math.random() * answerRange) + 2;
+          }
+
+          if (wrongAnswer !== undefined && wrongAnswer !== correctAnswer && !wrongAnswers.includes(wrongAnswer)) {
+            wrongAnswers.push(wrongAnswer);
+          }
+        }
+
+        const allAnswers = [correctAnswer, ...wrongAnswers];
+        for (let i = allAnswers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [allAnswers[i], allAnswers[j]] = [allAnswers[j], allAnswers[i]];
+        }
+
+        allAnswers.forEach(answer => {
+          const button = document.createElement('button');
+          button.className = 'math-option-btn';
+          button.type = 'button';
+          button.dataset.value = answer;
+          button.textContent = answer;
+          optionsContainer.appendChild(button);
+        });
+      }
+
+      // 内置 PCM WAV 音效，单独打开或部署本页时无需额外音频文件。
+      const correctAudio = new Audio('./yes.wav');
+      const wrongAudio = new Audio('./no.wav');
+      correctAudio.preload = 'auto';
+      wrongAudio.preload = 'auto';
+
+      function playFeedbackSound(isCorrect) {
+        const audio = isCorrect ? correctAudio : wrongAudio;
+        // 重试时停止上一段反馈，避免答对、答错音效重叠。
+        [correctAudio, wrongAudio].forEach(sound => sound.pause());
+        try {
+          audio.currentTime = 0;
+          const playPromise = audio.play();
+          if (playPromise) {
+            playPromise.catch(error => console.warn('答题音效播放失败：', error));
+          }
+        } catch (error) {
+          console.warn('答题音效播放失败：', error);
+        }
+      }
+
+      // 检查答案
+      function checkAnswer(e) {
+        if (questionSolved) return;
+        const btn = e.target;
+        const isModulo = currentQuestion.type === 'modulo';
+
+        // 合并题按"商+余数"组合判断；其他模式按数值判断
+        let isCorrect, userAnswer;
+        if (isModulo) {
+          userAnswer = btn.textContent;
+          isCorrect = parseInt(btn.dataset.q) === currentQuestion.quotient && parseInt(btn.dataset.r) === currentQuestion.remainder;
+        } else {
+          userAnswer = parseInt(btn.dataset.value);
+          isCorrect = userAnswer === currentQuestion.answer;
+        }
+
+        // 所有题型共用内置答题音效，重试提交同样触发。
+        playFeedbackSound(isCorrect);
+
+        // 仅首次作答计入成绩；答错后可再次点击选择答案，重试答对不再重复计分
+        const isFirstAttempt = !questionAttempted;
+        if (isFirstAttempt) {
+          questionAttempted = true;
+          totalCount++;
+          if (timedSession.startedAt !== null && timedSession.finishedAt === null) {
+            timedSession.count++;
+            if (timedSession.count === 100) timedSession.finishedAt = Date.now();
+            renderTimedSession();
+          }
+          if (isCorrect) {
+            correctCount++;
+          } else {
+            addToWrongQuestions(currentQuestion, userAnswer);
+            updateWrongQuestionsDisplay();
+          }
+
+          // 九九乘法（顺序/随机）：单轮成绩只统计首次作答
+          if (isNineNineMultiplicationMode) {
+            nineRoundTotal++;
+            if (isCorrect) nineRoundCorrect++;
+          }
+        }
+
+        correctCountEl.textContent = correctCount;
+        totalCountEl.textContent = totalCount;
+
+        // 反馈与题目融为一体：题目文字变色，行内显示反馈
+        if (isCorrect) {
+          questionSolved = true;
+          // 答对：锁定全部选项、高亮正确项，自动进入下一题（重试答对同样处理）
+          optionsContainer.querySelectorAll('button').forEach(button => {
+            button.removeEventListener('click', checkAnswer);
+            const hit = isModulo
+              ? parseInt(button.dataset.q) === currentQuestion.quotient && parseInt(button.dataset.r) === currentQuestion.remainder
+              : parseInt(button.dataset.value) === currentQuestion.answer;
+            if (hit) button.classList.add('correct');
+            else button.classList.remove('wrong');
+          });
+          questionEl.classList.remove('wrong');
+          questionEl.classList.add('correct');
+          questionFeedback.classList.remove('danger');
+          questionFeedback.classList.add('success');
+          feedbackIcon.className = 'fas fa-check-circle';
+          feedbackText.textContent = '答对了！';
+          questionFeedback.classList.remove('hidden');
+          nextQuestionBtn.classList.add('hidden');
+          feedbackContainer.classList.add('hidden');
+          autoNextTimeout = setTimeout(generateQuestion, AUTO_NEXT_DELAY);
+        } else {
+          // 答错：不提前揭示正确答案，保留所有选项可重试，仅标记点错的选项；
+          // "下一题"按钮作为备选（跳过此题）
+          optionsContainer.querySelectorAll('button').forEach(button => {
+            const hit = isModulo
+              ? parseInt(button.dataset.q) === currentQuestion.quotient && parseInt(button.dataset.r) === currentQuestion.remainder
+              : parseInt(button.dataset.value) === currentQuestion.answer;
+            if (hit) button.classList.remove('correct');
+            else if (button !== btn) button.classList.remove('wrong');
+          });
+          btn.classList.add('wrong');
+          questionEl.classList.remove('correct');
+          questionEl.classList.add('wrong');
+          questionFeedback.classList.remove('success');
+          questionFeedback.classList.add('danger');
+          feedbackIcon.className = 'fas fa-times-circle';
+          feedbackText.textContent = '再试一次，你一定能答对！';
+          questionFeedback.classList.remove('hidden');
+          nextQuestionBtn.classList.remove('hidden');
+          feedbackContainer.classList.remove('hidden');
+        }
+        saveProgress();
+      }
+
+      // 添加到错题记录
+      function addToWrongQuestions(question, userAnswer) {
+        const existingQuestionIndex = wrongQuestions.findIndex(q => q.question === question.questionText);
+
+        if (existingQuestionIndex !== -1) {
+          wrongQuestions[existingQuestionIndex].wrongCount++;
+          wrongQuestions[existingQuestionIndex].lastSeen = Date.now();
+          wrongQuestions[existingQuestionIndex].userAnswer = userAnswer;
+        } else {
+          wrongQuestions.push({
+            question: question.questionText,
+            userAnswer: userAnswer,
+            correctAnswer: question.answer,
+            type: isArithmeticMode ? 'arithmetic' : (isNineNineMultiplicationMode ? 'nine-nine-multiplication' : (question.type || 'multiplication')),
+            wrongCount: 1,
+            correctStreak: 0,
+            lastSeen: Date.now(),
+            firstSeen: Date.now()
+          });
+        }
+      }
+
+      // 更新错题显示
+      function updateWrongQuestionsDisplay() {
+        noErrorsMessage.classList.toggle('hidden', wrongQuestions.length > 0);
+        clearWrongBtn.classList.toggle('hidden', wrongQuestions.length === 0);
+        wrongQuestionsContainer.innerHTML = '';
+        if (wrongQuestions.length === 0) {
+          wrongQuestionsContainer.appendChild(noErrorsMessage);
+          return;
+        }
+
+        const sortedWrongQuestions = [...wrongQuestions].sort((a, b) => {
+          if (a.wrongCount !== b.wrongCount) return b.wrongCount - a.wrongCount;
+          return b.lastSeen - a.lastSeen;
+        });
+
+        const escapeText = value => String(value).replace(/[&<>"']/g, char => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+        const fragment = document.createDocumentFragment();
+        sortedWrongQuestions.forEach(wrongQuestion => {
+          const item = document.createElement('div');
+          item.className = 'math-wrong-item';
+          item.innerHTML = `
+            <div class="math-wrong-item-top">
+              <span class="math-wrong-question">${escapeText(wrongQuestion.question)}</span>
+              <span class="math-wrong-count">错误 ${escapeText(wrongQuestion.wrongCount)} 次</span>
+            </div>
+            <div class="math-wrong-detail">
+              <span>你的答案:</span>
+              <span class="math-wrong-user-answer">${escapeText(wrongQuestion.userAnswer)}</span>
+              <span class="math-wrong-arrow">→</span>
+              <span class="math-wrong-correct">正确答案: ${escapeText(wrongQuestion.correctAnswer)}</span>
+            </div>`;
+          fragment.appendChild(item);
+        });
+        wrongQuestionsContainer.appendChild(fragment);
+      }
+
+      // 九九乘法一轮（81题）完成提示
+      function showRoundComplete(correct, total) {
+        if (roundBannerTimer) clearTimeout(roundBannerTimer);
+        const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
+        roundBannerEl.textContent = `🎉 一轮完成！答对 ${correct} / ${total} 题（正确率 ${rate}%），开始新一轮`;
+        roundBannerEl.classList.remove('hidden');
+        roundBannerEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        roundBannerTimer = setTimeout(() => roundBannerEl.classList.add('hidden'), 5000);
+      }
+
+      // 下一题按钮（答错后手动继续）
+      nextQuestionBtn.addEventListener('click', () => {
+        if (autoNextTimeout) {
+          clearTimeout(autoNextTimeout);
+          autoNextTimeout = null;
+        }
+        generateQuestion();
+      });
+
+      // 清空错题记录
+      clearWrongBtn.addEventListener('click', () => {
+        wrongQuestions = [];
+        updateWrongQuestionsDisplay();
+      });
+
+      // 键盘支持（在输入框内不触发，避免影响链接表单输入）
+      document.addEventListener('keydown', (e) => {
+        if (e.target.closest('input, textarea, select')) return;
+        if (questionCard.classList.contains('hidden')) return;
+
+        if (!isFillMode && e.key >= '1' && e.key <= '3') {
+          const optionButtons = optionsContainer.querySelectorAll('button');
+          const index = parseInt(e.key) - 1;
+          if (optionButtons[index]) optionButtons[index].click();
+        }
+
+        if ((e.key === ' ' || e.key === 'Enter') && !feedbackContainer.classList.contains('hidden')) {
+          if (autoNextTimeout) {
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+          }
+          generateQuestion();
+        }
+      });
+
+      loadProgress();
+      // 恢复练习时，打印题型也跟随当前项目；大项未选子项时使用第一项。
+      if (isArithmeticMode) {
+        printTopic.value = isArithmeticMixed ? 'arithmetic-mixed' : 'arithmetic';
+      } else if (isNineNineMultiplicationMode) {
+        printTopic.value = questionCard.classList.contains('hidden') || isNineNineOrderMode ? 'nine-order' : 'nine-random';
+      } else if (isAllMixed) {
+        printTopic.value = 'all-mixed';
+      } else if (multiplicationBtn.classList.contains('active')) {
+        printTopic.value = questionCard.classList.contains('hidden') || isMultDivMixed ? 'mult-mixed' : 'mult-div-mod';
+      }
+
+    })();
+
+    // 统一启动入口
+    function start() {
+      updateFooterYear(true);
+      startSync();
+    }
+
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
+      document.addEventListener('DOMContentLoaded', start);
     } else {
-      init();
+      start();
     }
   </script>
 </body>
