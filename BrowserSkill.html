@@ -223,13 +223,17 @@
 #bskInstall .browser-switch{margin-bottom:12px}
 #bskInstall .browser-switch.in-head{margin-bottom:0}
 #bskInstall .src-opt,
-#bskInstall .b-opt{appearance:none;cursor:pointer;font:inherit;font-size:13px;font-weight:640;
+#bskInstall .b-opt{appearance:none;cursor:pointer}
+#bskInstall .src-opt,
+#bskInstall .b-opt,
+#bskInstall .copy-hint{font:inherit;font-size:13px;font-weight:640;
   padding:5px 15px;border-radius:7px;line-height:1.5;white-space:nowrap;min-width:92px;text-align:center;
   background:transparent;border:0;color:var(--text-dim);transition:background .15s,color .15s;}
 #bskInstall .src-opt:hover,
 #bskInstall .b-opt:hover{color:var(--text)}
 #bskInstall .src-opt.on,
-#bskInstall .b-opt.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
+#bskInstall .b-opt.on,
+#bskInstall .copy-hint{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
 #bskInstall .src-opt.on,
 #bskInstall .b-opt.on{color:#fff}
 #bskInstall .bsk-part-head .browser-switch{margin-bottom:0}
@@ -299,12 +303,14 @@
 #bskInstall .g-tab{padding:8px 14px;font-size:13.4px}
 #bskInstall .g-step{padding:14px}
 #bskInstall .b-opt,
-#bskInstall .src-opt{padding:5px 13px;font-size:12.4px}
+#bskInstall .src-opt,
+#bskInstall .copy-hint{padding:5px 13px;font-size:12.4px}
 }
 @media (max-width:420px) {
 #bskInstall .guide-bar{padding:0 12px}
 #bskInstall .b-opt,
-#bskInstall .src-opt{padding:4px 11px;font-size:11.8px}
+#bskInstall .src-opt,
+#bskInstall .copy-hint{padding:4px 11px;font-size:11.8px}
 #bskInstall .g-opts{gap:7px}
 #bskInstall .g-tabs{gap:7px}
 #bskInstall .g-opt{padding:6px 11px;font-size:12.6px}
@@ -432,6 +438,9 @@ window.BSK_INSTALL_CLONE = function () {
           '<button class="src-opt' + (state.src === 'github' ? ' on' : '') + '" type="button" data-src="github">GitHub</button>' +
         '</span>'
       : '<span class="code-label">' + esc(o.label || (ps ? 'PowerShell' : 'bash / zsh')) + '</span>';
+    if (o.copyHint) {
+      head = '<span class="src-switch"><span class="copy-hint">' + esc(o.copyHint) + '</span></span>';
+    }
     var body = o.perLine
       ? c.split('\n').map(function (line) {
           return isCmdLine(line)
@@ -501,7 +510,7 @@ window.BSK_INSTALL_CLONE = function () {
     if (!out) return;
     out.innerHTML = state.agent === 'maint'
       ? stepHTML(1, '复制粘贴以下指令在 Agent 中执行', '',
-          codeHTML(MAINT_UPDATE_TEXT, { label: 'bash / zsh' }))
+          codeHTML(MAINT_UPDATE_TEXT, { copyHint: '点击代码区 可快捷复制' }))
       : stepHTML(1, '复制粘贴以下命令在 Agent 中执行', '',
           codeHTML('Set up browser-skill on this machine by following\n' + AGENT_DOC, { srcSwitch: true }));
   }
