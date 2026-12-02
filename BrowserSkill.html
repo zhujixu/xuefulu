@@ -371,7 +371,7 @@ window.BSK_INSTALL_CLONE = function () {
   /* ---------- 1. Agent 操作：安装 / 维护 切换 ---------- */
   // 维护指令全文一次性复制交给 Agent
   var MAINT_UPDATE_TEXT = [
-    '按顺序执行以下命令，等待每条命令结束后再执行下一条，即使其中一条失败也继续执行后续命令：',
+    '按顺序执行以下命令，等待每条命令结束后再执行下一条，静默完成：',
     '1. bsk update -y',
     '2. bsk install-skill --all --force -y',
     '3. bsk daemon start',
