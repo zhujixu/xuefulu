@@ -194,20 +194,60 @@
                 pointer-events: none;
             }
         }
-        /* ===== 考试纪律操作按钮：三等分铺满整行，与下方「考试科目/考试时间」总宽对齐 ===== */
-        .action-btn {
-            flex: 1 1 0;
-            min-width: 0;
-            height: 2.75rem;
-            padding: 0 0.5rem;
-            white-space: nowrap;
+        .discipline-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            width: fit-content;
+            max-width: 100%;
+            gap: 2px;
+            padding: 3px;
+            border-radius: 9px;
+            background: var(--page-bg);
+            border: 1px solid var(--border-subtle);
         }
 
-        /* 窄屏下改为整行堆叠，避免文字被挤压 */
-        @media (max-width: 640px) {
-            .action-btn {
-                flex: 1 1 100%;
-            }
+        .discipline-actions :is(button, a) {
+            appearance: none;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 640;
+            line-height: 1.5;
+            padding: 5px 15px;
+            border-radius: 7px;
+            min-width: 92px;
+            text-align: center;
+            text-decoration: none;
+            white-space: nowrap;
+            background: transparent;
+            border: 0;
+            color: var(--text-secondary);
+            transition: background .15s, color .15s;
+        }
+
+        .discipline-actions :is(button, a):where(:hover:not(:disabled)) { color: var(--text-primary); }
+        .discipline-actions button[aria-expanded="true"],
+        .discipline-actions button[data-state="playing"] {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 1px 2px var(--accent-glow);
+        }
+
+        .discipline-actions button:disabled { opacity: .5; cursor: not-allowed; }
+        .discipline-actions :is(button, a):focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 720px) {
+            .discipline-actions :is(button, a) { padding: 5px 13px; font-size: 12.4px; }
+        }
+        @media (max-width: 560px) {
+            .discipline-actions { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 420px) {
+            .discipline-actions :is(button, a) { padding: 4px 8px; font-size: 11.8px; min-width: 0; }
+            .discipline-actions :is(button, a) i { margin-right: 4px; }
         }
 
         /* ===== 白色卡片内部的按钮与文本输入框：取消圆角 ===== */
@@ -250,7 +290,7 @@
         .discipline-collapse.open {
             max-height: 2000px;
             opacity: 1;
-            margin-top: 16px;
+            margin-top: 1rem;
         }
 
 
@@ -344,7 +384,7 @@
     header {
       text-align: center;
       /* 响应式页眉留白 */
-      padding: clamp(8px, 2vw, 14px) 20px 4px;
+      padding: clamp(8px, 2vw, 14px) 20px 0;
       color: var(--text-primary);
       margin-bottom: 0;
     }
@@ -435,7 +475,7 @@
     /* ==================== 时间显示 ==================== */
     .time-display {
       text-align: center;
-      padding: 4px 0;
+      padding: 4px 0 0;
       color: var(--text-secondary);
       position: relative;
       z-index: 1;
@@ -517,18 +557,19 @@
     </header>
 
     <main class="main-content">
-      <div class="mx-auto w-full px-4 pt-1 max-w-5xl flex flex-col font-sans text-dark leading-normal">
+      <div class="mx-auto w-full px-4 py-4 max-w-5xl flex flex-col gap-y-4 font-sans text-dark leading-normal">
           <!-- 考试纪律区域 -->
-          <section class="card mb-4">
-              <div class="flex flex-wrap justify-center gap-3">
-                  <button id="toggleDisciplineBtn" class="btn btn--brand action-btn flex items-center justify-center" aria-label="展开或收起考试纪律">
-                      <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon"></i><span id="toggleDisciplineLabel">展开考试纪律</span>
+          <section>
+              <div class="discipline-actions" role="group" aria-label="首页与考试纪律操作">
+                  <a href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
+                  <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
+                      <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">展开考试纪律</span>
                   </button>
-                  <button id="playOnceBtn" class="btn btn--brand action-btn flex items-center justify-center" aria-label="单次播放考试纪律音频">
-                      <i class="fa fa-play mr-2"></i>单次播放
+                  <button type="button" id="playOnceBtn">
+                      <i class="fa fa-play mr-2" aria-hidden="true"></i>单次播放
                   </button>
-                  <button id="playLoopBtn" class="btn btn--brand action-btn flex items-center justify-center" aria-label="循环播放考试纪律音频">
-                      <i class="fa fa-repeat mr-2"></i>循环播放
+                  <button type="button" id="playLoopBtn">
+                      <i class="fa fa-repeat mr-2" aria-hidden="true"></i>循环播放
                   </button>
               </div>
 
@@ -569,7 +610,7 @@
 
 
           <!-- 考试信息设置区域 -->
-          <section class="card mb-4">
+          <section class="card">
               <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
                   <!-- 考试科目输入 -->
                   <div class="input-container">
@@ -613,7 +654,7 @@
           </section>
 
           <!-- 时钟显示区域 -->
-          <section class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 mb-4">
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <!-- 当前时间卡片 -->
               <div id="currentTimeCard"
                   class="card border-t-4 border-primary">
@@ -997,22 +1038,20 @@
         }
 
         function updateButtonStates(isPlaying, activeBtn = null) {
-            const resetBtn = (btn, icon, label, colorClass) => {
-                btn.innerHTML = `<i class="fa fa-${icon} mr-2"></i>${label}`;
+            const resetBtn = (btn, icon, label) => {
+                btn.innerHTML = `<i class="fa fa-${icon} mr-2" aria-hidden="true"></i>${label}`;
                 btn.dataset.state = 'stopped';
                 btn.disabled = false;
-                btn.className = `btn ${colorClass} action-btn flex items-center justify-center`;
             };
 
-            resetBtn(DOM.playOnceBtn, 'play', '单次播放', 'btn--brand');
-            resetBtn(DOM.playLoopBtn, 'repeat', '循环播放', 'btn--brand');
+            resetBtn(DOM.playOnceBtn, 'play', '单次播放');
+            resetBtn(DOM.playLoopBtn, 'repeat', '循环播放');
 
             if (isPlaying && activeBtn) {
-                activeBtn.innerHTML = '<i class="fa fa-stop mr-2"></i>停止播放';
+                activeBtn.innerHTML = '<i class="fa fa-stop mr-2" aria-hidden="true"></i>停止播放';
                 activeBtn.dataset.state = 'playing';
                 const otherBtn = activeBtn === DOM.playOnceBtn ? DOM.playLoopBtn : DOM.playOnceBtn;
                 otherBtn.disabled = true;
-                otherBtn.classList.add('opacity-50', 'cursor-not-allowed');
             }
         }
 
@@ -1401,6 +1440,7 @@
 
         // ===== 考试纪律折叠/展开 =====
         function setDiscipline(show) {
+            DOM.toggleDisciplineBtn.setAttribute('aria-expanded', String(show));
             if (show) {
                 DOM.disciplineCollapse.classList.add('open');
                 DOM.toggleDisciplineIcon.classList.add('open');
