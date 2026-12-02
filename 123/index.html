@@ -411,10 +411,9 @@
     .math-print-tools { display: flex; align-items: center; justify-content: safe center; gap: 10px; margin-bottom: 18px; overflow-x: auto; white-space: nowrap; }
     .math-print-tools > * { flex-shrink: 0; }
     .math-print-tools label { font-size: 0.85rem; color: var(--text-secondary); }
-    .math-print-tools select, #print-count { max-width: 100%; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: white; color: var(--text-primary); font: inherit; font-size: 0.85rem; }
+    .math-print-tools select { max-width: 100%; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: 10px; background: white; color: var(--text-primary); font: inherit; font-size: 0.85rem; }
     .print-count-controls { display: flex; align-items: center; gap: 8px; }
     #print-count { width: 5rem; }
-    #print-count-slider { width: 8rem; max-width: 100%; }
     .print-sheet { display: none; }
     @page { size: A4 portrait; margin: 12mm; }
     @media print {
@@ -906,14 +905,24 @@
             <option value="arithmetic-mixed">加减混合</option>
             <option value="mult-mixed">乘除混合</option>
             <option value="mult-div-mod">乘除余混合</option>
-            <option value="all-mixed">加减乘除</option>
+            <option value="all-mixed" selected>加减乘除</option>
             <option value="nine-order">九九乘法 · 顺序</option>
             <option value="nine-random">九九乘法 · 随机</option>
           </select>
           <div class="print-count-controls">
             <label for="print-count">打印题量</label>
-            <input id="print-count" type="number" min="1" step="1" value="50" required>
-            <input id="print-count-slider" type="range" min="1" max="100" step="1" value="50" aria-label="滑动调整打印题量">
+            <select id="print-count">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="30">30</option>
+              <option value="40">40</option>
+              <option value="50" selected>50</option>
+              <option value="60">60</option>
+              <option value="70">70</option>
+              <option value="80">80</option>
+              <option value="90">90</option>
+              <option value="100">100</option>
+            </select>
           </div>
           <button id="print-practice" class="math-pill-btn" type="button"><i class="fas fa-print" aria-hidden="true"></i> 打印</button>
         </div>
@@ -1298,7 +1307,7 @@
       function loadProgress() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
+          if (!raw) return false;
           const saved = JSON.parse(raw);
           if (saved.version !== 1 || !saved.state || !saved.ui) throw new Error('无法识别的练习数据');
           const state = saved.state;
@@ -1369,7 +1378,11 @@
             if (questionSolved && saved.ui.questionVisible) autoNextTimeout = setTimeout(generateQuestion, AUTO_NEXT_DELAY);
           }
           renderAnswerMode();
-        } catch (error) { reportStorageError(error); }
+          return true;
+        } catch (error) {
+          reportStorageError(error);
+          return false;
+        }
       }
 
       $('reset-cache-btn').addEventListener('click', () => {
@@ -1721,16 +1734,6 @@
       }
       const printTopic = $('print-topic');
       const printCount = $('print-count');
-      const printCountSlider = $('print-count-slider');
-      const defaultSliderMax = Number(printCountSlider.max);
-      printCountSlider.addEventListener('input', () => {
-        printCount.value = printCountSlider.value;
-      });
-      printCount.addEventListener('input', () => {
-        if (!printCount.validity.valid) return;
-        printCountSlider.max = Math.max(defaultSliderMax, printCount.valueAsNumber);
-        printCountSlider.value = printCount.value;
-      });
       // 切换题型后，打印默认跟随当前练习；也可直接在下拉框选择。
       const printTopicsByButton = {
         'arithmetic-btn': 'arithmetic', 'within100-btn': 'arithmetic',
@@ -1744,8 +1747,7 @@
         if (button && printTopicsByButton[button.id]) printTopic.value = printTopicsByButton[button.id];
       });
       $('print-practice').addEventListener('click', () => {
-        if (!printCount.reportValidity()) return;
-        const count = printCount.valueAsNumber;
+        const count = Number(printCount.value);
         const questions = buildPrintQuestions(printTopic.value, count);
         const sheet = $('print-sheet');
         sheet.replaceChildren();
@@ -2381,17 +2383,7 @@
         }
       });
 
-      loadProgress();
-      // 恢复练习时，打印题型也跟随当前项目；大项未选子项时使用第一项。
-      if (isArithmeticMode) {
-        printTopic.value = isArithmeticMixed ? 'arithmetic-mixed' : 'arithmetic';
-      } else if (isNineNineMultiplicationMode) {
-        printTopic.value = questionCard.classList.contains('hidden') || isNineNineOrderMode ? 'nine-order' : 'nine-random';
-      } else if (isAllMixed) {
-        printTopic.value = 'all-mixed';
-      } else if (multiplicationBtn.classList.contains('active')) {
-        printTopic.value = questionCard.classList.contains('hidden') || isMultDivMixed ? 'mult-mixed' : 'mult-div-mod';
-      }
+      if (!loadProgress()) allMixedBtn.click();
 
     })();
 
