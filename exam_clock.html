@@ -6,6 +6,9 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>学府路1号 xuefulu.ai</title>
+  <script>
+    document.documentElement.dataset.theme = Math.random() < 0.5 ? 'xiaohongshu' : 'wechat';
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
@@ -17,8 +20,7 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#1e40af',
-                        secondary: '#3b82f6',
+                        primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
                         accent: '#f97316',
                         success: '#10b981',
                         danger: '#ef4444',
@@ -62,7 +64,7 @@
                 @apply w-full font-bold rounded-t-lg flex items-center justify-center transition-smooth px-3 text-white;
             }
             .form-input {
-                @apply w-full h-16 px-3 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-red-600 text-center;
+                @apply w-full h-16 px-3 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center;
             }
             .auto-adjust-hint {
                 @apply text-xs text-gray-500 italic text-center mt-1 hidden;
@@ -124,12 +126,12 @@
             }
 
             /* ===== 考前提醒脉冲 ===== */
-            .reminder-pulse-blue {
-                animation: pulse-border-blue 1.5s ease-in-out infinite;
+            .reminder-pulse-brand {
+                animation: pulse-border-brand 1.5s ease-in-out infinite;
             }
-            @keyframes pulse-border-blue {
-                0%, 100% { border-top-color: #1e40af; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-                50% { border-top-color: #3b82f6; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 -4px 15px 2px rgba(59, 130, 246, 0.3); }
+            @keyframes pulse-border-brand {
+                0%, 100% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+                50% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 -4px 15px 2px var(--brand-color-glow); }
             }
             .reminder-pulse-accent {
                 animation: pulse-border-accent 1.5s ease-in-out infinite;
@@ -148,7 +150,7 @@
 
             .discipline-number {
                 @apply inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs mr-3 flex-shrink-0;
-                background: #ef4444;
+                background: var(--brand-color);
                 font-weight: 600;
             }
 
@@ -190,13 +192,13 @@
                 position: absolute;
                 inset: -8px;
                 border-radius: 12px;
-                background: radial-gradient(ellipse at center, rgba(30, 64, 175, 0.04) 0%, transparent 70%);
+                background: radial-gradient(ellipse at center, rgb(var(--brand-rgb) / 0.04) 0%, transparent 70%);
                 pointer-events: none;
             }
         }
         .discipline-actions {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             width: fit-content;
             max-width: 100%;
             margin-inline: auto;
@@ -240,11 +242,33 @@
             outline-offset: 2px;
         }
 
+        .theme-swatches {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .discipline-actions .theme-swatches button {
+            display: grid;
+            place-items: center;
+            min-width: 32px;
+            min-height: 32px;
+            padding: 0;
+        }
+        .theme-swatches button::before {
+            content: "";
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: rgb(var(--swatch-rgb));
+        }
+        [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+        [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+
         @media (max-width: 720px) {
             .discipline-actions :is(button, a) { padding: 5px 7px; font-size: 12.4px; }
         }
         @media (max-width: 560px) {
-            .discipline-actions { grid-template-columns: repeat(2, 1fr); }
+            .discipline-actions { grid-template-columns: repeat(3, 1fr); }
         }
         @media (max-width: 420px) {
             .discipline-actions :is(button, a) { padding: 4px 6px; font-size: 11.8px; min-width: 0; }
@@ -260,25 +284,14 @@
             border-radius: 0;
         }
 
-        /* ===== 品牌色按钮（xuefulu.ai 蓝，与官网 .btn-primary 一致） ===== */
-        .btn--brand {
-            background: linear-gradient(135deg, #0071e3, #0066cc);
-            box-shadow: 0 2px 10px rgba(0, 113, 227, 0.28);
+        /* 考试科目与考试时间标题条 */
+        .title-btn.btn--brand,
+        .title-btn.btn--brand:hover,
+        .title-btn.btn--brand:active {
+            background: var(--brand-color);
+            box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 10px var(--brand-color-glow);
             border: 1px solid transparent;
-        }
-
-        /* 悬停 / 按下保持完全静态：不位移、不变色、不改变阴影 */
-        .btn--brand:hover,
-        .btn--brand:active {
-            background: linear-gradient(135deg, #0071e3, #0066cc);
-            box-shadow: 0 2px 10px rgba(0, 113, 227, 0.28);
             transform: none;
-        }
-
-        /* 「考试科目 / 考试时间」标题条：同色渐变，作为静态标签不加悬停位移 */
-        .title-btn.btn--brand {
-            background: linear-gradient(135deg, #0071e3, #0066cc);
-            box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 113, 227, 0.2);
         }
 
         /* ===== 考试纪律折叠动画 ===== */
@@ -304,11 +317,16 @@
       --text-secondary: #86868b;
       --glass-bg: rgba(255, 255, 255, 0.85);
       --glass-hover: rgba(255, 255, 255, 0.95);
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --accent-soft: rgba(0, 113, 227, 0.1);
-      --accent-glow: rgba(0, 113, 227, 0.3);
-      --accent-focus: rgba(0, 113, 227, 0.12);
+      --accent: var(--brand-color);
+      --xiaohongshu-rgb: 255 36 66;
+      --wechat-rgb: 7 193 96;
+      --brand-rgb: var(--xiaohongshu-rgb);
+      --brand-color: rgb(var(--brand-rgb));
+      --brand-color-glow: rgb(var(--brand-rgb) / 0.22);
+      --accent-hover: #e91e3b;
+      --accent-soft: rgb(var(--brand-rgb) / 0.1);
+      --accent-glow: rgb(var(--brand-rgb) / 0.3);
+      --accent-focus: rgb(var(--brand-rgb) / 0.12);
       --border-subtle: rgba(0, 0, 0, 0.06);
       --bg-subtle: rgba(0, 0, 0, 0.05);
       --bg-active: rgba(0, 0, 0, 0.1);
@@ -362,7 +380,7 @@
       right: -5%;
       width: min(500px, 50vw);
       height: min(500px, 50vw);
-      background: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+      background: radial-gradient(circle, rgb(var(--brand-rgb) / 0.06) 0%, transparent 70%);
     }
 
     .bg-orb-2 {
@@ -400,9 +418,14 @@
       text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
+    :root[data-theme="wechat"] {
+      --brand-rgb: var(--wechat-rgb);
+      --accent-hover: #06ad56;
+    }
+
     .logo i {
-      color: var(--accent);
-      filter: drop-shadow(0 0 8px var(--accent-glow));
+      color: var(--brand-color);
+      filter: drop-shadow(0 0 8px var(--brand-color-glow));
       animation: pulse 2s ease-in-out infinite;
     }
 
@@ -425,10 +448,25 @@
       display: block;
     }
 
-    /* 品牌强调色（蓝色） */
     .brand-accent {
-      color: var(--accent);
-      text-shadow: 0 0 10px var(--accent-glow);
+      text-shadow: 0 0 10px var(--brand-color-glow);
+    }
+
+    .brand-accent,
+    .discipline-actions .fa-graduation-cap,
+    #examSubject,
+    #examSubject::placeholder,
+    #examTimeContainer {
+      color: var(--brand-color);
+    }
+
+    #examSubject::placeholder {
+      opacity: 1;
+    }
+
+    #examTimeContainer .custom-select-btn,
+    #examTimeContainer .custom-select-popup button {
+      color: inherit;
     }
 
     /* ==================== 主内容区 ==================== */
@@ -441,7 +479,7 @@
     /* ==================== 页脚 ==================== */
     .footer {
       text-align: center;
-      color: var(--text-secondary);
+      color: var(--brand-color);
       padding: 4px 0 14px;
       font-size: 0.9rem;
     }
@@ -455,7 +493,7 @@
     }
 
     .footer-link {
-      color: var(--accent);
+      color: inherit;
       text-decoration: none;
       transition: all var(--transition-fast);
       display: inline-flex;
@@ -465,7 +503,6 @@
     }
 
     .footer-link:hover {
-      color: var(--text-primary);
       text-decoration: underline;
     }
 
@@ -561,7 +598,7 @@
       <div class="mx-auto w-full px-4 py-4 max-w-5xl flex flex-col gap-y-4 font-sans text-dark leading-normal">
           <!-- 考试纪律区域 -->
           <section>
-              <div class="discipline-actions" role="group" aria-label="首页与考试纪律操作">
+              <div class="discipline-actions" role="group" aria-label="首页、考试纪律与配色">
                   <a href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
                   <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
                       <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">考场纪律</span>
@@ -572,6 +609,10 @@
                   <button type="button" id="playLoopBtn">
                       <i class="fa fa-repeat mr-2" aria-hidden="true"></i>循环播放
                   </button>
+                  <div class="theme-swatches" role="group" aria-label="配色">
+                      <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
+                      <button type="button" data-theme-choice="wechat" aria-label="微绿" aria-pressed="false"></button>
+                  </div>
               </div>
 
               <audio id="disciplineAudio" src="https://xuefulu.ai/Attention.mp3" preload="metadata">
@@ -626,24 +667,24 @@
                       <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
                           <i class="fa fa-clock mr-2"></i>考试时间
                       </button>
-                      <div id="examTimeContainer" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-red-600 text-center flex items-center justify-center gap-0 bg-white select-none">
+                      <div id="examTimeContainer" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
                           <div class="custom-select-wrap relative inline-flex" data-field="startHour">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600 outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
+                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
                               <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
                           </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600">:</span>
+                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
                           <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600 outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
+                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
                               <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
                           </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600 mx-1">–</span>
+                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1">–</span>
                           <div class="custom-select-wrap relative inline-flex" data-field="endHour">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600 outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
+                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
                               <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
                           </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600">:</span>
+                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
                           <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold text-red-600 outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
+                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
                               <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
                           </div>
                       </div>
@@ -685,15 +726,15 @@
 
               <!-- 剩余时间卡片 -->
               <div id="countdownCard"
-                  class="card border-t-4 border-accent">
+                  class="card border-t-4 border-primary">
                   <div class="text-center">
                       <h3 id="countdownTitle"
                           class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
-                          <i id="countdownIcon" class="fa fa-hourglass-half mr-2 text-accent"></i><span
+                          <i id="countdownIcon" class="fa fa-hourglass-half mr-2 text-primary"></i><span
                               id="countdownHeader">考试剩余时间</span>
                       </h3>
                       <div class="time-glow">
-                          <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-accent tabular-nums" role="timer" aria-label="考试倒计时"></div>
+                          <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-primary tabular-nums" role="timer" aria-label="考试倒计时"></div>
                       </div>
                       <div id="countdownStatus" class="text-gray-500 mt-1 text-base"></div>
                   </div>
@@ -810,17 +851,17 @@
 
 
         function setCountdownColor(colorClass) {
-            DOM.countdownEl.classList.remove('text-accent', 'text-blue-500', 'text-red-500', 'text-green-500');
+            DOM.countdownEl.classList.remove('text-accent', 'text-primary', 'text-red-500', 'text-green-500');
             DOM.countdownEl.classList.add(colorClass);
         }
 
         function setCountdownCardPulse(className) {
-            DOM.countdownCard.classList.remove('reminder-pulse-blue', 'reminder-pulse-accent', 'reminder-pulse-red', 'countdown-urgent');
+            DOM.countdownCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red', 'countdown-urgent');
             if (className) DOM.countdownCard.classList.add(className);
         }
 
         function setCurrentTimeCardPulse(className) {
-            DOM.currentTimeCard.classList.remove('reminder-pulse-blue', 'reminder-pulse-accent', 'reminder-pulse-red');
+            DOM.currentTimeCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red');
             if (className) DOM.currentTimeCard.classList.add(className);
         }
 
@@ -1154,7 +1195,7 @@
         /** 考前阶段：显示距开考剩余时间，监听考前5分钟提醒 */
         function updateUpcoming(diff, startTime) {
             DOM.countdownHeader.textContent = '即将开始考试';
-            DOM.countdownIcon.className = 'fa fa-hourglass-start mr-2 text-blue-500';
+            DOM.countdownIcon.className = 'fa fa-hourglass-start mr-2 text-primary';
             DOM.countdownEl.innerHTML = formatDuration(diff);
             DOM.countdownStatus.textContent = `考试将于 ${startTime.format('HH:mm')} 开始`;
 
@@ -1162,7 +1203,7 @@
                 setCountdownColor('text-accent');
                 setCountdownCardPulse('reminder-pulse-accent');
             } else {
-                setCountdownColor('text-blue-500');
+                setCountdownColor('text-primary');
                 setCountdownCardPulse(null);
             }
 
@@ -1192,7 +1233,7 @@
                     DOM.disciplineMessage.classList.add('hidden');
                     setDiscipline(true);
                     updateButtonStates(true, DOM.playOnceBtn);
-                    setCurrentTimeCardPulse('reminder-pulse-blue');
+                    setCurrentTimeCardPulse('reminder-pulse-brand');
                 }).catch(function() {
                     cleanupPreExamAuto();
                     DOM.disciplineMessage.textContent = '音频播放失败：不支持该文件类型或文件无法访问';
@@ -1209,7 +1250,7 @@
             // 检测倒计时是否精确到达 15 分钟（±1秒容差）
             const isAtEndThreshold = Math.abs(diff - PRE_END_REMINDER_MS) < 1000;
             DOM.countdownHeader.textContent = '考试剩余时间';
-            DOM.countdownIcon.className = 'fa fa-hourglass-half mr-2 text-accent';
+            DOM.countdownIcon.className = 'fa fa-hourglass-half mr-2 text-primary';
             DOM.countdownEl.innerHTML = formatDuration(diff);
             DOM.countdownStatus.textContent = `考试将于 ${endTime.format('HH:mm')} 结束`;
 
@@ -1224,7 +1265,7 @@
                     setCountdownCardPulse('reminder-pulse-red');
                 }
             } else {
-                setCountdownColor('text-accent');
+                setCountdownColor('text-primary');
                 setCountdownCardPulse(null);
             }
 
@@ -1304,7 +1345,7 @@
                     const val = i.toString().padStart(pad, '0');
                     const opt = document.createElement('button');
                     opt.type = 'button';
-                    opt.className = 'block w-full px-4 py-1.5 text-center text-[18px] text-gray-700 hover:bg-gray-100 border-none bg-transparent cursor-pointer';
+                    opt.className = 'block w-full px-4 py-1.5 text-center text-[18px] hover:bg-gray-100 border-none bg-transparent cursor-pointer';
                     opt.dataset.value = val;
                     opt.textContent = val;
                     popup.appendChild(opt);
@@ -1553,6 +1594,29 @@
     updateFooterYear(true);
     updateDisplay();
     startSync();
+  </script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const swatches = document.querySelectorAll('[data-theme-choice]');
+
+      function updateThemeSwatches() {
+        const theme = root.dataset.theme || 'xiaohongshu';
+        for (const swatch of swatches) {
+          swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === theme));
+        }
+      }
+
+      for (const swatch of swatches) {
+        swatch.addEventListener('click', () => {
+          const theme = swatch.dataset.themeChoice;
+          root.dataset.theme = theme;
+          updateThemeSwatches();
+        });
+      }
+
+      updateThemeSwatches();
+    })();
   </script>
 </body>
 
