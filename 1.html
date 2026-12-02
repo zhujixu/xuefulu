@@ -147,63 +147,44 @@
     }
 
     .links-header {
-      display: grid;
-      grid-template-columns: repeat(4, 108px);
-      align-items: stretch;
-      gap: 12px;
+      --wechat-green: #07c160;
+      display: inline-grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+      max-width: 100%;
+      padding: 3px;
       margin-bottom: 25px;
-    }
-
-    .links-header h2 {
-      margin: 0;
+      border: 1px solid rgba(9, 14, 22, 0.1);
+      border-radius: 9px;
+      background: #fff;
     }
 
     .other-links-link {
+      padding: 5px 15px;
+      border-radius: 7px;
+      color: #414c58;
+      font-size: 13px;
+      font-weight: 640;
+      line-height: 1.5;
+      text-align: center;
       text-decoration: none;
-      color: var(--accent);
-      font-size: 0.85rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      height: 36px;
       white-space: nowrap;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-soft);
-      transition: all var(--transition-fast);
-    }
-
-    .other-links-link:hover {
-      background: rgba(0, 113, 227, 0.16);
-      border-color: rgba(0, 113, 227, 0.28);
-      color: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .other-links-link:focus-visible,
-    .link-item:focus-visible {
-      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     .wechat-link {
+      background: var(--wechat-green);
       color: #fff;
-      background: #07c160;
-      border-color: transparent;
-      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(7, 193, 96, 0.25);
     }
 
-    .wechat-link:hover {
-      color: #fff;
-      background: #07c160;
-      border-color: transparent;
-      transform: none;
+    .other-links-link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
     }
 
-    .wechat-link:active {
-      background: #06ad56;
+    .link-item:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
     .links-grid > :nth-child(8n+1) {
@@ -258,8 +239,6 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 10px;
-      margin-bottom: 30px;
-      min-height: 100px;
     }
 
     @media (max-width: 640px) {
@@ -424,13 +403,11 @@
       vertical-align: middle;
     }
 
-    @media (max-width: 560px) {
-      .links-header {
-        grid-template-columns: repeat(2, minmax(0, 108px));
-      }
-    }
-
     @media (max-width: 480px) {
+      .other-links-link {
+        padding-inline: 5px;
+      }
+
       .logo {
         flex-direction: column;
         gap: 10px;
@@ -466,6 +443,10 @@
       .bg-orb,
       .wechat-link {
         display: none !important;
+      }
+
+      .links-header {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
       .links-container {
@@ -506,19 +487,15 @@
 
     <main class="main-content">
       <section class="links-container">
-        <div class="links-header">
-          <h2>
-            <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="other-links-link"
-              title="学府路1号首页"><i class="fas fa-external-link" aria-hidden="true"></i> 快捷导航</a>
-          </h2>
+        <nav class="links-header" aria-label="快捷链接">
+          <a href="https://filehelper.weixin.qq.com/" target="_blank" rel="noopener noreferrer" class="other-links-link wechat-link">微信传输</a>
+          <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="other-links-link"
+            title="学府路1号首页">快捷导航</a>
           <a href="https://xuefulu.ai/0.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
-            title="其他链接"><i class="fas fa-external-link" aria-hidden="true"></i> 其他链接</a>
+            title="其他链接">其他链接</a>
           <a href="https://xuefulu.ai/1.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
-            title="上传下载"><i class="fas fa-external-link" aria-hidden="true"></i> 上传下载</a>
-          <a href="https://filehelper.weixin.qq.com/" target="_blank" rel="noopener noreferrer" class="other-links-link wechat-link">
-            <i class="fab fa-weixin" aria-hidden="true"></i> 微信传输
-          </a>
-        </div>
+            title="上传下载" aria-current="page">上传下载</a>
+        </nav>
 
         <div class="links-grid" role="list" aria-label="链接列表">
           <div role="listitem">
