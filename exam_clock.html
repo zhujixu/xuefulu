@@ -199,6 +199,7 @@
             grid-template-columns: repeat(4, 1fr);
             width: fit-content;
             max-width: 100%;
+            margin-inline: auto;
             gap: 2px;
             padding: 3px;
             border-radius: 9px;
@@ -213,9 +214,9 @@
             font-size: 13px;
             font-weight: 640;
             line-height: 1.5;
-            padding: 5px 15px;
+            padding: 5px 8px;
             border-radius: 7px;
-            min-width: 92px;
+            min-width: 76px;
             text-align: center;
             text-decoration: none;
             white-space: nowrap;
@@ -240,13 +241,13 @@
         }
 
         @media (max-width: 720px) {
-            .discipline-actions :is(button, a) { padding: 5px 13px; font-size: 12.4px; }
+            .discipline-actions :is(button, a) { padding: 5px 7px; font-size: 12.4px; }
         }
         @media (max-width: 560px) {
             .discipline-actions { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 420px) {
-            .discipline-actions :is(button, a) { padding: 4px 8px; font-size: 11.8px; min-width: 0; }
+            .discipline-actions :is(button, a) { padding: 4px 6px; font-size: 11.8px; min-width: 0; }
             .discipline-actions :is(button, a) i { margin-right: 4px; }
         }
 
@@ -563,7 +564,7 @@
               <div class="discipline-actions" role="group" aria-label="首页与考试纪律操作">
                   <a href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
                   <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
-                      <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">展开考试纪律</span>
+                      <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">考场纪律</span>
                   </button>
                   <button type="button" id="playOnceBtn">
                       <i class="fa fa-play mr-2" aria-hidden="true"></i>单次播放
@@ -1444,11 +1445,11 @@
             if (show) {
                 DOM.disciplineCollapse.classList.add('open');
                 DOM.toggleDisciplineIcon.classList.add('open');
-                DOM.toggleDisciplineLabel.textContent = '收起考试纪律';
+                DOM.toggleDisciplineLabel.textContent = '考场纪律';
             } else {
                 DOM.disciplineCollapse.classList.remove('open');
                 DOM.toggleDisciplineIcon.classList.remove('open');
-                DOM.toggleDisciplineLabel.textContent = '展开考试纪律';
+                DOM.toggleDisciplineLabel.textContent = '考场纪律';
             }
         }
 
