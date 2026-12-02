@@ -137,11 +137,8 @@
 #bskInstall a{color:inherit;text-decoration:none}
 #bskInstall button{font-family:var(--sans)}
 
-#bskInstall .section-head{max-width:760px;margin-bottom:clamp(36px,4vw,52px)}
+#bskInstall .section-head{max-width:760px;margin-bottom:clamp(14px,1.8vw,20px)}
 #bskInstall .eyebrow{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase; color:var(--accent);margin-bottom:14px;}
-#bskInstall .section-head h2{font-size:clamp(26px,3.6vw,38px);font-weight:680;margin-bottom:14px}
-#bskInstall .section-head .bsk-title{margin-bottom:0}
-#bskInstall .section-head:has(.bsk-title){margin-bottom:clamp(14px,1.8vw,20px)}
 #bskInstall .section-desc{color:var(--text-dim);font-size:15.5px}
 #bskInstall .cb-toast{position:absolute;left:50%;top:50%;z-index:50;transform:translate(-50%,-50%) scale(.96);
   background:var(--accent);color:#fff;font-size:13px;line-height:1.4;padding:8px 16px;border-radius:6px;
@@ -510,7 +507,7 @@ window.BSK_INSTALL_CLONE = function () {
     }
     var aBtn = e.target.closest('.b-opt[data-agent]');
     if (aBtn) { state.agent = aBtn.getAttribute('data-agent'); renderAgent(); return; }
-    var bBtn = e.target.closest('.b-opt');
+    var bBtn = e.target.closest('.b-opt[data-browser]');
     if (bBtn) { state.browser = bBtn.getAttribute('data-browser'); renderExt(); return; }
   });
 
@@ -656,7 +653,10 @@ window.BSK_INSTALL_CLONE = function () {
       '<section class="install-wrap">' +
         '<div id="bskInstall">' +
           '<div class="section-head">' +
-            '<h2 class="bsk-title">BrowserSkill</h2>' +
+            '<nav class="browser-switch in-head" aria-label="页面切换">' +
+              '<a class="b-opt" href="https://xuefulu.ai/">学府路 1 号</a>' +
+              '<a class="b-opt on" href="https://xuefulu.ai/BrowserSkill.html" aria-current="page">BrowserSkill</a>' +
+            '</nav>' +
           '</div>' +
 
           '<section class="bsk-part">' +
