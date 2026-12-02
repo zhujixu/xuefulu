@@ -79,8 +79,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://xuefulu.ai/BrowserSkill.html</loc>
+  </url>
+  <url>
     <loc>https://xuefulu.ai/sitemap.html</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
@@ -503,9 +506,6 @@
     <lastmod>2026-10-10</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://xuefulu.ai/UUYC.html</loc>
   </url>
   <url>
     <loc>https://xuefulu.ai/ABC/</loc>
