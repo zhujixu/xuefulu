@@ -7,7 +7,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>学府路1号 xuefulu.ai</title>
   <script>
-    document.documentElement.dataset.theme = Math.random() < 0.5 ? 'xiaohongshu' : 'wechat';
+    const examThemes = ['xiaohongshu', 'wechat', 'azi'];
+    document.documentElement.dataset.theme = examThemes[Math.floor(Math.random() * examThemes.length)];
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -263,6 +264,7 @@
         }
         [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
         [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+        [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
 
         @media (max-width: 720px) {
             .discipline-actions :is(button, a) { padding: 5px 7px; font-size: 12.4px; }
@@ -320,6 +322,7 @@
       --accent: var(--brand-color);
       --xiaohongshu-rgb: 255 36 66;
       --wechat-rgb: 7 193 96;
+      --azi-rgb: 105 5 150;
       --brand-rgb: var(--xiaohongshu-rgb);
       --brand-color: rgb(var(--brand-rgb));
       --brand-color-glow: rgb(var(--brand-rgb) / 0.22);
@@ -421,6 +424,11 @@
     :root[data-theme="wechat"] {
       --brand-rgb: var(--wechat-rgb);
       --accent-hover: #06ad56;
+    }
+
+    :root[data-theme="azi"] {
+      --brand-rgb: var(--azi-rgb);
+      --accent-hover: #590480;
     }
 
     .logo i {
@@ -612,6 +620,7 @@
                   <div class="theme-swatches" role="group" aria-label="配色">
                       <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
                       <button type="button" data-theme-choice="wechat" aria-label="微绿" aria-pressed="false"></button>
+                      <button type="button" data-theme-choice="azi" aria-label="阿紫" aria-pressed="false"></button>
                   </div>
               </div>
 
