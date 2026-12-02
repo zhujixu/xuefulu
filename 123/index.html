@@ -257,28 +257,6 @@
       width: 100%;
     }
 
-    .math-header {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 25px;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .math-header h2 {
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .math-header h2 i {
-      color: var(--accent);
-    }
-
     .math-subtitle {
       color: var(--text-secondary);
       font-size: 0.9rem;
@@ -892,10 +870,7 @@
 
     <main class="main-content">
       <!-- 加减乘除余 -->
-      <section class="math-card" aria-labelledby="mathTitle">
-        <div class="math-header">
-          <h2 id="mathTitle"><i class="fas fa-calculator" aria-hidden="true"></i> 加减乘除</h2>
-        </div>
+      <section class="math-card" aria-label="数学练习">
         <p id="storage-status" class="hidden" role="status" style="font-size:0.85rem;color:#d6342a;margin-bottom:15px"></p>
 
         <div class="math-print-tools">
