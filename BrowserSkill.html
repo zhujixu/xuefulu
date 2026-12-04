@@ -5,6 +5,49 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BrowserSkill 学府路1号 xuefulu.ai</title>
+  <script>
+    (() => {
+      const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+      const storageKey = 'xuefulu:theme:' + window.location.pathname;
+      let previousTheme;
+      try {
+        previousTheme = window.sessionStorage.getItem(storageKey);
+      } catch {
+        // The theme can still be chosen when browser storage is unavailable.
+      }
+
+      const choices = themes.filter(theme => theme !== previousTheme);
+      const theme = choices[Math.floor(Math.random() * choices.length)];
+      document.documentElement.dataset.theme = theme;
+
+      try {
+        window.sessionStorage.setItem(storageKey, theme);
+      } catch {
+        // Keep the selected theme even when browser storage is unavailable.
+      }
+
+      function updateThemeButtons(group) {
+        const theme = document.documentElement.dataset.theme;
+        for (const button of group.querySelectorAll('[data-theme-choice]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+        }
+      }
+
+      document.addEventListener('click', event => {
+        const button = event.target.closest('.theme-switch button[data-theme-choice]');
+        if (!button) return;
+
+        const theme = button.dataset.themeChoice;
+        document.documentElement.dataset.theme = theme;
+        updateThemeButtons(button.parentElement);
+        try {
+          window.sessionStorage.setItem(storageKey, theme);
+        } catch {
+          // The selected color still applies to the current page.
+        }
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
   <style>
     /* ==================== 基础重置 ==================== */
@@ -27,7 +70,6 @@
       --text-secondary: #86868b;
       --glass-bg: rgba(255, 255, 255, 0.85);
       --glass-border: rgba(0, 0, 0, 0.06);
-      --accent: #e56a0c;
       --shadow-md: 0 2px 12px rgba(0,0,0,0.06);
       --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
     }
@@ -47,7 +89,7 @@
     .bg-orb-1 {
       top: -10%; right: -5%;
       width: min(500px, 50vw); height: min(500px, 50vw);
-      background: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+      background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
     }
     .bg-orb-2 {
       bottom: -10%; left: -5%;
@@ -117,7 +159,6 @@
   --panel:#ffffff; --panel-2:#ffffff;
   --border:rgba(9,14,22,.1); --border-strong:rgba(9,14,22,.18);
   --text:#0d1117; --text-dim:#414c58; --muted:#6a7684;
-  --accent-soft:rgba(229,106,12,.1); --accent-2:#d97706; --warn:#b7791f;
   --radius:14px; --radius-sm:10px;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Roboto,Helvetica,Arial,sans-serif;
   font-family:var(--sans); font-size:15px; line-height:1.68; color:var(--text);
@@ -130,12 +171,58 @@
 #bskInstall a{color:inherit;text-decoration:none}
 #bskInstall button{font-family:var(--sans)}
 
+    #bskInstall .page-switch {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+      max-width: 100%;
+      padding: 3px;
+      margin-bottom: 0;
+      border: 1px solid rgba(9, 14, 22, 0.1);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    #bskInstall .page-switch a {
+      padding: 5px 15px;
+      border-radius: 7px;
+      color: #414c58;
+      font-size: 13px;
+      font-weight: 640;
+      line-height: 1.5;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    @media (hover: hover) {
+      #bskInstall .page-switch a:hover {
+        background: var(--accent);
+        color: #fff;
+      }
+    }
+
+    #bskInstall .page-switch .home-link {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #bskInstall .page-switch a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
+    @media (max-width: 480px) {
+      #bskInstall .page-switch a { padding-inline: 5px; }
+    }
+
 #bskInstall .section-head{max-width:760px;margin-bottom:clamp(14px,1.8vw,20px)}
 #bskInstall .eyebrow{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase; color:var(--accent);margin-bottom:14px;}
 #bskInstall .section-desc{color:var(--text-dim);font-size:15.5px}
 #bskInstall .cb-toast{position:absolute;left:50%;top:50%;z-index:50;transform:translate(-50%,-50%) scale(.96);
   background:var(--accent);color:#fff;font-size:13px;line-height:1.4;padding:8px 16px;border-radius:6px;
-  box-shadow:0 6px 18px rgba(180,83,9,.28);opacity:0;pointer-events:none;
+  box-shadow:0 6px 18px rgb(var(--accent-rgb) / 0.28);opacity:0;pointer-events:none;
   transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
 #bskInstall .cb-toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #bskInstall .store-links{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -157,12 +244,8 @@
 #bskInstall .g-opts{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
 #bskInstall .g-tabs{display:flex;flex-wrap:wrap;gap:8px}
 #bskInstall .g-tab{appearance:none;cursor:pointer;font:inherit;font-size:13.2px;font-weight:620; padding:6px 15px;border-radius:9px;line-height:1.5; background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim); transition:border-color .15s,background .15s,color .15s;white-space:nowrap;}
-#bskInstall .g-tab[data-val="install"]{--tabc:var(--accent)}
-#bskInstall .g-tab[data-val="update"]{--tabc:#4a9eff}
-#bskInstall .g-tab[data-val="uninstall"]{--tabc:#e2686f}
-#bskInstall .g-tab[data-val="diag"]{--tabc:#3aa76d}
-#bskInstall .g-tab:hover{color:var(--tabc);border-color:var(--tabc)}
-#bskInstall .g-tab.on{background:var(--tabc);border-color:var(--tabc);color:#fff}
+#bskInstall .g-tab:hover{color:var(--accent);border-color:var(--accent)}
+#bskInstall .g-tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 #bskInstall .g-tab.on{color:#fff}
 #bskInstall .g-opt{appearance:none;cursor:pointer;font:inherit;font-size:12.7px; padding:4px 12px;border-radius:999px;line-height:1.55; background:var(--panel-2);border:1px solid var(--border);color:var(--text-dim); transition:border-color .15s,background .15s,color .15s;white-space:nowrap;}
 #bskInstall .g-opt:hover{border-color:var(--accent);color:var(--text)}
@@ -177,7 +260,7 @@
   padding:5px 15px;border-radius:7px;line-height:1.5;white-space:nowrap;min-width:92px;text-align:center;
   background:transparent;border:0;color:var(--text-dim);transition:background .15s,color .15s;}
 #bskInstall .b-opt:hover{color:var(--text)}
-#bskInstall .b-opt.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgba(180,83,9,.25)}
+#bskInstall .b-opt.on{background:var(--accent);color:#fff;box-shadow:0 1px 2px rgb(var(--accent-rgb) / 0.25)}
 #bskInstall .b-opt.on{color:#fff}
 #bskInstall .bsk-part-head .browser-switch{margin-bottom:0}
 #bskInstall .ext-ways{display:flex;flex-direction:column;gap:12px}
@@ -266,6 +349,70 @@
 #bskInstall .bsk-part-head h3{font-size:18px;font-weight:660;color:var(--text)}
 #bskInstall .guide + .guide{margin-top:0}
 
+    :root {
+      --xiaohongshu-rgb: 255 36 66;
+      --wechat-rgb: 7 193 96;
+      --azi-rgb: 105 5 150;
+      --orange-rgb: 255 107 0;
+      --accent-rgb: var(--xiaohongshu-rgb);
+      --accent: rgb(var(--accent-rgb));
+      --accent-hover: #e91e3b;
+      --accent-soft: rgb(var(--accent-rgb) / 0.1);
+      --accent-glow: rgb(var(--accent-rgb) / 0.3);
+    }
+
+    :root[data-theme="wechat"] {
+      --accent-rgb: var(--wechat-rgb);
+      --accent-hover: #06ad56;
+    }
+
+    :root[data-theme="azi"] {
+      --accent-rgb: var(--azi-rgb);
+      --accent-hover: #590480;
+    }
+
+    :root[data-theme="orange"] {
+      --accent-rgb: var(--orange-rgb);
+      --accent-hover: #d95b00;
+    }
+
+    .theme-switch {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin: 2px auto 0;
+      width: fit-content;
+    }
+
+    .theme-switch button {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .theme-switch button::before {
+      content: "";
+      width: 56px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgb(var(--swatch-rgb));
+    }
+
+    .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+    .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+    .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+    .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
   </style>
 </head>
 <body class="theme-minimal-warm">
@@ -636,6 +783,16 @@ window.BSK_INSTALL_CLONE = function () {
           '</h1>' +
         '</a>' +
         '<div class="time-display"><span class="time-main"><span id="currentDateTime">--</span><span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin"></i></span></span></div>' +
+        '<div class="theme-switch" role="group" aria-label="页面配色">' +
+          '<button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="' +
+            (document.documentElement.dataset.theme === 'xiaohongshu') + '"></button>' +
+          '<button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="' +
+            (document.documentElement.dataset.theme === 'wechat') + '"></button>' +
+          '<button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="' +
+            (document.documentElement.dataset.theme === 'azi') + '"></button>' +
+          '<button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="' +
+            (document.documentElement.dataset.theme === 'orange') + '"></button>' +
+        '</div>' +
       '</header>'
     );
   }
@@ -646,9 +803,9 @@ window.BSK_INSTALL_CLONE = function () {
       '<section class="install-wrap">' +
         '<div id="bskInstall">' +
           '<div class="section-head">' +
-            '<nav class="browser-switch in-head" aria-label="页面切换">' +
-              '<a class="b-opt" href="https://xuefulu.ai/">学府路 1 号</a>' +
-              '<a class="b-opt on" href="https://xuefulu.ai/BrowserSkill.html" aria-current="page">BrowserSkill</a>' +
+            '<nav class="page-switch" aria-label="页面切换">' +
+              '<a class="home-link" href="https://xuefulu.ai/">学府路 1 号</a>' +
+              '<a href="https://xuefulu.ai/BrowserSkill.html" aria-current="page">BrowserSkill</a>' +
             '</nav>' +
           '</div>' +
 

@@ -7,8 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>学府路1号 xuefulu.ai</title>
   <script>
-    const examThemes = ['xiaohongshu', 'wechat', 'azi'];
-    document.documentElement.dataset.theme = examThemes[Math.floor(Math.random() * examThemes.length)];
+    (() => {
+      const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+      document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
+    })();
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -199,15 +201,16 @@
         }
         .discipline-actions {
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+            align-items: stretch;
             width: fit-content;
             max-width: 100%;
             margin-inline: auto;
-            gap: 2px;
+            gap: 3px;
             padding: 3px;
             border-radius: 9px;
-            background: var(--page-bg);
-            border: 1px solid var(--border-subtle);
+            background: #fff;
+            border: 1px solid rgba(9, 14, 22, 0.1);
         }
 
         .discipline-actions :is(button, a) {
@@ -217,30 +220,35 @@
             font-size: 13px;
             font-weight: 640;
             line-height: 1.5;
-            padding: 5px 8px;
+            padding: 5px 15px;
             border-radius: 7px;
-            min-width: 76px;
+            align-content: center;
             text-align: center;
             text-decoration: none;
             white-space: nowrap;
             background: transparent;
             border: 0;
-            color: var(--text-secondary);
-            transition: background .15s, color .15s;
+            color: #414c58;
         }
 
-        .discipline-actions :is(button, a):where(:hover:not(:disabled)) { color: var(--text-primary); }
+        @media (hover: hover) {
+            .discipline-actions a:hover,
+            .discipline-actions button:not(:disabled):not([data-theme-choice]):hover {
+                background: var(--accent);
+                color: #fff;
+            }
+        }
+        .discipline-actions .home-link,
         .discipline-actions button[aria-expanded="true"],
         .discipline-actions button[data-state="playing"] {
             background: var(--accent);
             color: #fff;
-            box-shadow: 0 1px 2px var(--accent-glow);
         }
 
         .discipline-actions button:disabled { opacity: .5; cursor: not-allowed; }
         .discipline-actions :is(button, a):focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
+            outline: 2px solid currentColor;
+            outline-offset: -3px;
         }
 
         .theme-swatches {
@@ -265,15 +273,16 @@
         [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
         [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
         [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+        [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
 
-        @media (max-width: 720px) {
-            .discipline-actions :is(button, a) { padding: 5px 7px; font-size: 12.4px; }
+        @media (max-width: 480px) {
+            .discipline-actions :is(button, a) { padding-inline: 5px; }
         }
-        @media (max-width: 560px) {
-            .discipline-actions { grid-template-columns: repeat(3, 1fr); }
+        @media (max-width: 640px) {
+            .discipline-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .theme-swatches { grid-column: span 2; }
         }
         @media (max-width: 420px) {
-            .discipline-actions :is(button, a) { padding: 4px 6px; font-size: 11.8px; min-width: 0; }
             .discipline-actions :is(button, a) i { margin-right: 4px; }
         }
 
@@ -323,6 +332,7 @@
       --xiaohongshu-rgb: 255 36 66;
       --wechat-rgb: 7 193 96;
       --azi-rgb: 105 5 150;
+      --orange-rgb: 255 107 0;
       --brand-rgb: var(--xiaohongshu-rgb);
       --brand-color: rgb(var(--brand-rgb));
       --brand-color-glow: rgb(var(--brand-rgb) / 0.22);
@@ -431,6 +441,11 @@
       --accent-hover: #590480;
     }
 
+    :root[data-theme="orange"] {
+      --brand-rgb: var(--orange-rgb);
+      --accent-hover: #d95b00;
+    }
+
     .logo i {
       color: var(--brand-color);
       filter: drop-shadow(0 0 8px var(--brand-color-glow));
@@ -461,7 +476,6 @@
     }
 
     .brand-accent,
-    .discipline-actions .fa-graduation-cap,
     #examSubject,
     #examSubject::placeholder,
     #examTimeContainer {
@@ -607,7 +621,7 @@
           <!-- 考试纪律区域 -->
           <section>
               <div class="discipline-actions" role="group" aria-label="首页、考试纪律与配色">
-                  <a href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
+                  <a class="home-link" href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
                   <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
                       <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">考场纪律</span>
                   </button>
@@ -621,6 +635,7 @@
                       <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
                       <button type="button" data-theme-choice="wechat" aria-label="微绿" aria-pressed="false"></button>
                       <button type="button" data-theme-choice="azi" aria-label="阿紫" aria-pressed="false"></button>
+                      <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
                   </div>
               </div>
 

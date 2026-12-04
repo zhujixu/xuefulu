@@ -5,6 +5,49 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>下载 WorkBuddy 学府路1号 xuefulu.ai</title>
+  <script>
+    (() => {
+      const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+      const storageKey = 'xuefulu:theme:' + window.location.pathname;
+      let previousTheme;
+      try {
+        previousTheme = window.sessionStorage.getItem(storageKey);
+      } catch {
+        // The theme can still be chosen when browser storage is unavailable.
+      }
+
+      const choices = themes.filter(theme => theme !== previousTheme);
+      const theme = choices[Math.floor(Math.random() * choices.length)];
+      document.documentElement.dataset.theme = theme;
+
+      try {
+        window.sessionStorage.setItem(storageKey, theme);
+      } catch {
+        // Keep the selected theme even when browser storage is unavailable.
+      }
+
+      function updateThemeButtons(group) {
+        const theme = document.documentElement.dataset.theme;
+        for (const button of group.querySelectorAll('[data-theme-choice]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+        }
+      }
+
+      document.addEventListener('click', event => {
+        const button = event.target.closest('.theme-switch button[data-theme-choice]');
+        if (!button) return;
+
+        const theme = button.dataset.themeChoice;
+        document.documentElement.dataset.theme = theme;
+        updateThemeButtons(button.parentElement);
+        try {
+          window.sessionStorage.setItem(storageKey, theme);
+        } catch {
+          // The selected color still applies to the current page.
+        }
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
   <style>
     /* ==================== 基础重置 ==================== */
@@ -28,29 +71,25 @@
       --glass-bg: rgba(255, 255, 255, 0.85);
       --glass-border: rgba(0, 0, 0, 0.06);
       --glass-hover: rgba(255, 255, 255, 0.95);
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --card-header-windows: linear-gradient(90deg, #0071e3, #2997ff);
-      --card-header-macos: linear-gradient(90deg, #555, #777);
-      --btn-bg: #0071e3;
-      --btn-hover: #0077ed;
-      --btn-shadow: rgba(0, 113, 227, 0.3);
-      --orb-1-bg: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+      --btn-bg: var(--accent);
+      --btn-hover: var(--accent-hover);
+      --btn-shadow: var(--accent-glow);
+      --orb-1-bg: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
       --orb-2-bg: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
       --shadow-md: 0 2px 12px rgba(0,0,0,0.06);
       --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
       --code-bg: rgba(0, 0, 0, 0.04);
     }
-    body .logo i { color: #0071e3; filter: drop-shadow(0 0 8px rgba(0,113,227,0.3)); }
+    body .logo i { color: var(--accent); filter: drop-shadow(0 0 8px var(--accent-glow)); }
     body .header-logo-link .logo span { color: #1d1d1f; }
     body .download-tip { color: #86868b; }
-    body .download-tip:hover { color: #0071e3; }
-    body .footer-link { color: #0071e3; }
+    body .download-tip:hover { color: var(--accent); }
+    body .footer-link { color: var(--accent); }
     body .footer-link:hover { color: #1d1d1f; }
     body .time-display .time-main { color: #86868b; font-weight: 400; }
     body .download-card .version-text { color: #1d1d1f; }
     body .download-btn { color: #ffffff; }
-    body .download-subtitle a { color: #0071e3; }
+    body .download-subtitle a { color: var(--accent); }
 
     /* ==================== 通用样式（基于CSS变量） ==================== */
     body {
@@ -94,7 +133,7 @@
     .logo i { animation: pulse 2s ease-in-out infinite; }
     @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
     .gold-accent { color: var(--accent); }
-    body .header-logo-link .logo span.gold-accent { color: #0071e3; }
+    body .header-logo-link .logo span.gold-accent { color: var(--accent); }
     .header-logo-link { text-decoration: none; color: inherit; display: block; }
 
     .time-display { text-align: center; padding: 8px 0 6px; color: var(--text-primary); position: relative; z-index: 1; }
@@ -131,26 +170,49 @@
       box-shadow: var(--shadow-md); border: 1px solid var(--glass-border); margin-top: 10px;
     }
     .page-switch {
-      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
-      margin-bottom: 1rem; border-radius: 9px;
-      background: var(--code-bg); border: 1px solid var(--glass-border);
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+      max-width: 100%;
+      padding: 3px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(9, 14, 22, 0.1);
+      border-radius: 9px;
+      background: #fff;
     }
+
     .page-switch a {
-      color: var(--text-secondary); text-decoration: none;
-      font: inherit; font-size: 13px; font-weight: 640; line-height: 1.5;
-      padding: 5px 15px; border-radius: 7px; min-width: 92px;
-      text-align: center; white-space: nowrap;
-      transition: background .15s, color .15s;
+      padding: 5px 15px;
+      border-radius: 7px;
+      color: #414c58;
+      font-size: 13px;
+      font-weight: 640;
+      line-height: 1.5;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
     }
-    .page-switch a:hover { color: var(--text-primary); }
-    .page-switch a[aria-current="page"] {
-      background: var(--accent); color: #fff; box-shadow: 0 1px 2px var(--glass-border);
+
+    @media (hover: hover) {
+      .page-switch a:hover {
+        background: var(--accent);
+        color: #fff;
+      }
     }
-    @media (max-width: 720px) {
-      .page-switch a { padding: 5px 13px; font-size: 12.4px; }
+
+    .page-switch .home-link {
+      background: var(--accent);
+      color: #fff;
     }
-    @media (max-width: 420px) {
-      .page-switch a { padding: 4px 11px; font-size: 11.8px; }
+
+    .page-switch a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
+    @media (max-width: 480px) {
+      .page-switch a { padding-inline: 5px; }
     }
     .product-status { color: var(--text-secondary); padding: 1rem 0; }
     .architecture + .architecture { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--glass-border); }
@@ -164,9 +226,10 @@
       overflow: hidden; transition: all 0.3s ease;
     }
     .download-card:hover { background: var(--glass-hover); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
-    .download-card .card-header { padding: 1rem; display: flex; align-items: center; gap: 0.5rem; }
-    .download-card .card-header.windows { background: var(--card-header-windows); }
-    .download-card .card-header.macos { background: var(--card-header-macos); }
+    .download-card .card-header {
+      padding: 1rem; display: flex; align-items: center; gap: 0.5rem;
+      background: linear-gradient(90deg, var(--accent), rgb(var(--accent-rgb) / 0.82));
+    }
     .download-card .card-header svg { width: 1.5rem; height: 1.5rem; fill: #fff; flex-shrink: 0; }
     .download-card .card-header h2 { font-size: 1.25rem; font-weight: 600; color: #fff; }
     .download-card .card-header a { color: #fff; text-decoration: none; }
@@ -220,6 +283,70 @@
       .cards-wrapper { background: white; border: 1px solid #ddd; box-shadow: none; }
       .download-card { background: #f5f5f5; border: 1px solid #ddd; break-inside: avoid; }
     }
+    :root {
+      --xiaohongshu-rgb: 255 36 66;
+      --wechat-rgb: 7 193 96;
+      --azi-rgb: 105 5 150;
+      --orange-rgb: 255 107 0;
+      --accent-rgb: var(--xiaohongshu-rgb);
+      --accent: rgb(var(--accent-rgb));
+      --accent-hover: #e91e3b;
+      --accent-soft: rgb(var(--accent-rgb) / 0.1);
+      --accent-glow: rgb(var(--accent-rgb) / 0.3);
+    }
+
+    :root[data-theme="wechat"] {
+      --accent-rgb: var(--wechat-rgb);
+      --accent-hover: #06ad56;
+    }
+
+    :root[data-theme="azi"] {
+      --accent-rgb: var(--azi-rgb);
+      --accent-hover: #590480;
+    }
+
+    :root[data-theme="orange"] {
+      --accent-rgb: var(--orange-rgb);
+      --accent-hover: #d95b00;
+    }
+
+    .theme-switch {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin: 2px auto 0;
+      width: fit-content;
+    }
+
+    .theme-switch button {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .theme-switch button::before {
+      content: "";
+      width: 56px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgb(var(--swatch-rgb));
+    }
+
+    .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+    .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+    .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+    .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
   </style>
 </head>
 <body class="theme-minimal-warm">
@@ -286,7 +413,7 @@
 
     function renderWorkBuddyCard(platform, entries) {
       return '<div class="download-card"><div class="card-header ' + platform + '">' +
-        icons[platform] + '<h2>' + (platform === 'windows' ? 'Windows' : 'macOS') + '</h2></div>' +
+        icons[platform] + '<h2>' + (platform === 'windows' ? 'Windows' : 'MacOS') + '</h2></div>' +
         '<div class="card-body">' + (entries.length ? entries.map(function(item) {
           if (item.error) return '<div class="architecture"><h3>' + escapeHtml(item.label) + '</h3><p class="product-status">暂时无法获取此版本，请重新获取或前往官网。</p></div>';
           return '<div class="architecture">' +
@@ -298,7 +425,7 @@
     function renderWorkBuddy() {
       return '<section class="cards-wrapper" aria-labelledby="workbuddy-title">' +
         '<nav class="page-switch" aria-label="页面切换">' +
-          '<a href="https://xuefulu.ai/">学府路 1 号</a>' +
+          '<a class="home-link" href="https://xuefulu.ai/">学府路 1 号</a>' +
           '<a id="workbuddy-title" href="https://xuefulu.ai/WorkBuddy.html" aria-current="page">WorkBuddy</a>' +
         '</nav>' +
         (state.workbuddyLoading && !state.workbuddyData ? '<p class="product-status" role="status">正在获取 WorkBuddy 当前版本...</p>' : '') +
@@ -346,6 +473,16 @@
             '</h1>' +
           '</a>' +
           '<div class="time-display"><span class="time-main"><span id="currentDateTime">--</span><span class="time-sync-status" id="timeSyncStatus" title="北京时间，使用本机时钟"></span></span></div>' +
+          '<div class="theme-switch" role="group" aria-label="页面配色">' +
+            '<button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="' +
+              (document.documentElement.dataset.theme === 'xiaohongshu') + '"></button>' +
+            '<button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="' +
+              (document.documentElement.dataset.theme === 'wechat') + '"></button>' +
+            '<button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="' +
+              (document.documentElement.dataset.theme === 'azi') + '"></button>' +
+            '<button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="' +
+              (document.documentElement.dataset.theme === 'orange') + '"></button>' +
+          '</div>' +
         '</header>'
       );
     }
