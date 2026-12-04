@@ -6,6 +6,55 @@
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>学生考勤 学府路1号 xuefulu.ai</title>
+    <script>
+      (() => {
+        const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+        const storageKey = 'xuefulu:theme:' + window.location.pathname;
+        let previousTheme;
+        try {
+          previousTheme = window.sessionStorage.getItem(storageKey);
+        } catch {
+          // The theme can still be chosen when browser storage is unavailable.
+        }
+
+        const choices = themes.filter(theme => theme !== previousTheme);
+        const theme = choices[Math.floor(Math.random() * choices.length)];
+        document.documentElement.dataset.theme = theme;
+
+        try {
+          window.sessionStorage.setItem(storageKey, theme);
+        } catch {
+          // Keep the selected theme even when browser storage is unavailable.
+        }
+
+        function updateThemeButtons(group) {
+          const theme = document.documentElement.dataset.theme;
+          for (const button of group.querySelectorAll('[data-theme-choice]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const group = document.querySelector('.theme-switch');
+          updateThemeButtons(group);
+          document.getElementById('footerYear').textContent = new Date().getFullYear();
+        });
+
+        document.addEventListener('click', event => {
+          const button = event.target.closest('.theme-switch button[data-theme-choice]');
+          if (!button) return;
+
+          const theme = button.dataset.themeChoice;
+          document.documentElement.dataset.theme = theme;
+          updateThemeButtons(button.parentElement);
+          try {
+            window.sessionStorage.setItem(storageKey, theme);
+          } catch {
+            // The selected color still applies to the current page.
+          }
+        });
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
@@ -20,7 +69,7 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#F59E0B',
+                        primary: 'rgb(var(--accent-rgb) / <alpha-value>)',
                         secondary: '#10B981',
                         accent: '#EF4444',
                         neutral: '#1F2937',
@@ -58,15 +107,15 @@
             }
 
             .name-btn {
-                @apply flex items-center justify-center rounded-xl font-medium transition-all duration-300 ease-in-out border-2 shadow-md;
+                @apply flex items-center justify-center rounded-xl transition-all duration-300 ease-in-out border-2 shadow-md;
             }
 
             .control-btn {
-                @apply px-6 py-3 rounded-xl font-medium transition-all duration-300 ease-in-out shadow-lg;
+                @apply px-6 py-3 rounded-xl transition-all duration-300 ease-in-out shadow-lg;
             }
 
             .rating-btn {
-                @apply px-3 py-1 rounded-md font-medium transition-all duration-200 ease-in-out;
+                @apply px-3 py-1 rounded-md transition-all duration-200 ease-in-out;
             }
 
             .stats-card {
@@ -97,19 +146,11 @@
             }
 
             .step-number {
-                @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white font-bold text-xl mb-4;
+                @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-xl mb-4;
             }
 
             .attendance-btn {
-                @apply flex items-center justify-center rounded-lg font-medium transition-all duration-300 ease-in-out shadow-md h-10 min-w-0 text-sm w-[80px] md:w-[100px];
-            }
-
-            .attendance-btn:hover {
-                @apply transform scale-105 shadow-lg;
-            }
-
-            .attendance-btn:active {
-                @apply transform scale-95;
+                @apply flex items-center justify-center rounded-lg shadow-md h-10 min-w-0 text-sm w-[80px] md:w-[100px];
             }
 
             /* 美化进度条 */
@@ -122,7 +163,7 @@
             }
 
             .progress-text {
-                @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white font-medium text-sm;
+                @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-white text-sm;
             }
 
             /* 表格样式 */
@@ -133,10 +174,6 @@
             .attendance-table th,
             .attendance-table td {
                 @apply border border-gray-200 px-4 py-2 text-center;
-            }
-
-            .attendance-table th {
-                @apply bg-gray-100 font-semibold text-neutral;
             }
 
             /* 优化奇偶行样式 - 仅保留奇偶行背景色 */
@@ -177,11 +214,11 @@
             }
             
             .summary-card .count {
-                @apply text-2xl font-bold;
+                @apply text-2xl;
             }
             
             .summary-card .label {
-                @apply text-sm font-medium whitespace-nowrap;
+                @apply text-sm whitespace-nowrap;
             }
 
             /* 当次异常人员名单 */
@@ -190,7 +227,7 @@
             }
 
             .name-list-title {
-                @apply font-semibold text-sm mb-2;
+                @apply text-sm mb-2;
             }
 
             .name-list-date {
@@ -209,49 +246,12 @@
                 @apply text-xs text-gray-400;
             }
 
-            /* 图示数据统计类型切换按钮 */
-            .visualize-tabs {
+            /* 统计类型和保存截图共用外框，标签仍单独成组。 */
+            .visualize-tab-options {
                 display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 8px;
-                /* 左右内边距对应 SVG viewBox(640) 中 labelWidth(112) 与 rightPad(42) 的比例 */
-                padding: 0 6.5625% 2px 17.5%;
-                margin-bottom: 16px;
-                white-space: nowrap;
-                overflow-x: auto;
-            }
-
-            .visualize-tab {
-                display: inline-block;
-                flex: 0 0 auto;
-                margin: 0;
-                padding: 0 16px;
-                height: 40px;
-                line-height: 40px;
-                font-size: 14px;
-                font-weight: 500;
-                color: #FFFFFF;
-                cursor: pointer;
-                vertical-align: middle;
-                white-space: nowrap;
-                transition: all 0.3s ease;
-            }
-
-            /* 选中的统计按钮使用对应的纯色，未选中为 90% 透明度 */
-            .visualize-tab.visualize-tab-active[data-tab="absence"] {
-                background-color: #EF4444;
-                border-color: #EF4444;
-            }
-
-            .visualize-tab.visualize-tab-active[data-tab="late"] {
-                background-color: #10B981;
-                border-color: #10B981;
-            }
-
-            .visualize-tab.visualize-tab-active[data-tab="early"] {
-                background-color: #7C3AED;
-                border-color: #7C3AED;
+                flex-wrap: wrap;
+                gap: 2px;
+                min-width: 0;
             }
 
             /* 图示数据汇总文字 */
@@ -377,7 +377,7 @@
                 padding: 8px 0;
             }
 
-            /* 蓝色姓名区域：选中文本时不显示任何选区高亮 */
+            /* 姓名区域：选中文本时不显示任何选区高亮 */
             #nameDisplay::selection {
                 background: transparent;
                 color: inherit;
@@ -385,104 +385,136 @@
         }
     </style>
     <style>
-        /* ==================== 顶部品牌区（与 index.html 顶部保持一致） ==================== */
-        header {
-            text-align: center;
-            padding: clamp(20px, 5vw, 30px) 20px 10px;
-            color: #1d1d1f;
-            margin-bottom: 0;
-        }
+      :root {
+        --xiaohongshu-rgb: 255 36 66;
+        --wechat-rgb: 7 193 96;
+        --azi-rgb: 105 5 150;
+        --orange-rgb: 255 107 0;
+        --accent-rgb: var(--xiaohongshu-rgb);
+        --accent: rgb(var(--accent-rgb));
+        --accent-hover: #e91e3b;
+        --accent-soft: rgb(var(--accent-rgb) / 0.1);
+        --accent-glow: rgb(var(--accent-rgb) / 0.3);
+      }
 
-        .logo {
-            font-size: clamp(1.8rem, 5vw, 2.8rem);
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        }
+      :root[data-theme="wechat"] {
+        --accent-rgb: var(--wechat-rgb);
+        --accent-hover: #06ad56;
+      }
 
-        .logo i {
-            color: #0071e3;
-            filter: drop-shadow(0 0 8px rgba(0, 113, 227, 0.3));
-            animation: pulse 2s ease-in-out infinite;
-        }
+      :root[data-theme="azi"] {
+        --accent-rgb: var(--azi-rgb);
+        --accent-hover: #590480;
+      }
 
-        @keyframes pulse {
-            0%,
-            100% {
-                transform: scale(1);
-            }
+      :root[data-theme="orange"] {
+        --accent-rgb: var(--orange-rgb);
+        --accent-hover: #d95b00;
+      }
 
-            50% {
-                transform: scale(1.05);
-            }
-        }
+      .theme-switch {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        margin: 2px auto 0;
+        width: fit-content;
+      }
 
-        .download-tip {
-            display: block;
-            text-align: center;
-            color: #86868b;
-            font-size: 0.875rem;
-            padding: 8px 20px;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
+      .theme-switch button {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+      }
 
-        .download-tip:hover {
-            color: #0071e3;
-        }
+      .theme-switch button::before {
+        content: "";
+        width: 56px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgb(var(--swatch-rgb));
+      }
 
-        .download-tip i {
-            margin-right: 6px;
-            color: #86868b;
-        }
+      .theme-switch button[aria-pressed="true"] { background: var(--accent-soft); }
+      .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-        .download-tip .highlight {
-            background-color: #fde047;
-            color: #111827;
-            font-weight: 700;
-            padding: 0.125rem 0.375rem;
-            border-radius: 0.25rem;
-        }
+      .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+      .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+      .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+      .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
 
-        .header-logo-link {
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
+      .classroom-page {
+        padding-bottom: clamp(10px, 3vw, 20px);
+        --text-primary: #1d1d1f;
+        background: #f5f3ef;
+        min-height: 100dvh;
+      }
 
-        .brand-accent {
-            color: #0071e3;
-            text-shadow: 0 0 10px rgba(0, 113, 227, 0.3);
-        }
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 0;
+        pointer-events: none;
+        animation: float 8s ease-in-out infinite;
+      }
+      .bg-orb-1 {
+        top: -10%; right: -5%;
+        width: min(500px, 50vw); height: min(500px, 50vw);
+        background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
+      }
+      .bg-orb-2 {
+        bottom: -10%; left: -5%;
+        width: min(400px, 40vw); height: min(400px, 40vw);
+        background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+        animation-delay: -2s; animation-direction: reverse;
+      }
+      @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(20px); } }
 
-        .time-display {
-            text-align: center;
-            padding: 6px 0;
-            color: #86868b;
-            position: relative;
-            z-index: 1;
-        }
+      .site-header { text-align: center; padding: clamp(20px, 5vw, 30px) 20px 10px; color: var(--text-primary); }
+      .logo {
+        font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+      }
+      .logo i, .logo .brand-accent { color: var(--accent); }
+      .header-logo-link { text-decoration: none; color: inherit; display: block; }
 
-        .time-display .time-main {
-            font-size: 1.05rem;
-            font-weight: 400;
-            letter-spacing: 0.5px;
-        }
+      .time-display { text-align: center; padding: 6px 0 0; color: #86868b; position: relative; z-index: 1; }
+      .time-display .time-main { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.5px; }
+      .time-display .time-sync-status { font-size: 0.7rem; opacity: 0.5; margin-left: 6px; vertical-align: middle; }
 
-        .time-display .time-sync-status {
-            font-size: 0.7rem;
-            opacity: 0.5;
-            margin-left: 6px;
-            vertical-align: middle;
-        }
+      .footer { text-align: center; color: var(--accent); padding: 20px 0 20px; font-size: 0.9rem; line-height: 1.6; }
+      .footer-content { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+      .footer-link { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+      .footer-link:hover { text-decoration: underline; }
+      .separator { opacity: 0.4; }
+
+      @media (max-width: 480px) {
+        .logo { flex-direction: column; gap: 10px; }
+        .footer-content { flex-direction: column; gap: 8px; }
+        .separator { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg-orb { animation: none; }
+      }
 
         #todayNameLists .name-list-content {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             align-items: stretch;
+        }
+
+        #todayNameLists .name-list-empty {
+            grid-column: 1 / -1;
         }
 
         #todayNameLists .name-list-content > .status-dropdown {
@@ -500,6 +532,20 @@
             line-height: 1.5;
         }
 
+        .name-list-label {
+            display: inline-grid;
+            grid-template-columns: var(--name-list-number-width, 3ch) minmax(0, 1fr);
+            column-gap: 0.35em;
+            width: min(100%, 10em);
+            text-align: left;
+        }
+
+        .name-list-number {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
         .history-name-lists > .name-list-card {
             align-self: start;
         }
@@ -510,30 +556,6 @@
 
         #normalAttendanceNameList {
             align-content: start;
-        }
-
-        .attendance-view-btn {
-            background: transparent;
-            padding: 0 6px;
-        }
-
-        .attendance-view-btn span {
-            position: relative;
-        }
-
-        .attendance-view-btn span::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            right: 0;
-            bottom: -6px;
-            height: 4px;
-            background: #ef4444;
-            visibility: hidden;
-        }
-
-        .attendance-view-btn[aria-pressed="true"] span::after {
-            visibility: visible;
         }
 
         /* 切换考勤范围时保留滚动条空间，避免内容高度变化引起页面横向跳动。 */
@@ -547,49 +569,193 @@
             }
         }
 
-        /* 背景装饰 */
-        .bg-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: 0;
-            pointer-events: none;
+
+        .classroom-page {
+            --button-border: rgb(var(--accent-rgb) / 0.3);
         }
 
-        .bg-orb-1 {
-            top: -10%;
-            right: -5%;
-            width: min(500px, 50vw);
-            height: min(500px, 50vw);
-            background: radial-gradient(circle, rgba(0, 113, 227, 0.06) 0%, transparent 70%);
+        .step-number { color: #fff; }
+
+        .theme-button,
+        .theme-button-soft {
+            color: #fff;
         }
 
-        .bg-orb-2 {
-            bottom: -10%;
-            left: -5%;
-            width: min(400px, 40vw);
-            height: min(400px, 40vw);
-            background: radial-gradient(circle, rgba(0, 0, 0, 0.03) 0%, transparent 70%);
+        .theme-button,
+        .theme-button-soft[aria-pressed="true"],
+        .theme-button-soft[aria-selected="true"] {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .theme-button-soft {
+            background-color: var(--accent-soft);
+            border-color: var(--button-border);
+        }
+
+        .theme-button-soft:hover:not(:disabled) {
+            background-color: rgb(var(--accent-rgb) / 0.18);
+        }
+
+        .theme-button:hover:not(:disabled, .attendance-btn),
+        .theme-button-soft[aria-pressed="true"]:hover:not(:disabled),
+        .theme-button-soft[aria-selected="true"]:hover:not(:disabled) {
+            box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.2);
+        }
+
+        .theme-button:disabled,
+        .theme-button-soft:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .theme-button:focus-visible,
+        .theme-button-soft:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+
+        .attendance-range {
+          display: inline-grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-items: center;
+          gap: 2px;
+          max-width: 100%;
+          padding: 3px;
+          margin-bottom: 25px;
+          border: 1px solid rgba(9, 14, 22, 0.1);
+          border-radius: 9px;
+          background: #fff;
+        }
+
+        .attendance-range-option {
+          appearance: none;
+          border: 0;
+          padding: 5px 15px;
+          border-radius: 7px;
+          text-decoration: none;
+        }
+
+        .attendance-range-option,
+        .attendance-table thead th {
+          font-size: 13px;
+          font-weight: 400;
+          line-height: 1.5;
+          text-align: center;
+          white-space: nowrap;
+        }
+
+        .attendance-table thead {
+          clip-path: inset(0 round 7px);
+        }
+
+        .attendance-table thead th {
+          background: var(--accent);
+          color: #fff;
+        }
+
+        .attendance-range-option:focus-visible {
+          outline: 2px solid currentColor;
+          outline-offset: -3px;
         }
 
         @media (max-width: 480px) {
-            .logo {
-                flex-direction: column;
-                flex-wrap: wrap;
-                gap: 10px;
+          .attendance-range-option { padding-inline: 5px; }
+        }
+
+        .switch-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2px;
+            max-width: 100%;
+            padding: 3px;
+            border: 1px solid rgb(9 14 22 / 0.1);
+            border-radius: 9px;
+            background: #fff;
+        }
+
+        .switch-group .switch-option {
+            appearance: none;
+            border: 0;
+            border-radius: 7px;
+            padding: 5px 15px;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 400;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 480px) {
+            .switch-group .switch-option { padding-inline: 8px; }
+        }
+
+        .switch-option {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .switch-option:not(.attendance-btn) {
+            transition: background-color 150ms, box-shadow 150ms;
+        }
+
+        .switch-option:hover:not(:disabled, .attendance-btn) {
+            box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.2);
+        }
+
+        .switch-option:is([aria-pressed="true"], [aria-expanded="true"]) {
+            box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.65);
+        }
+
+        .switch-group .switch-option,
+        .attendance-range-option {
+            background: transparent;
+            color: #414c58;
+            box-shadow: inset 0 0 0 1px var(--button-border);
+        }
+
+        .switch-group .switch-option:is([aria-pressed="true"], [aria-selected="true"]),
+        .attendance-range-option[aria-pressed="true"] {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: none;
+        }
+
+        @media (hover: hover) {
+            .switch-group .switch-option:hover:not(:disabled),
+            .attendance-range-option:hover {
+                background: var(--accent);
+                color: #fff;
+                box-shadow: none;
             }
+        }
+
+        .switch-option:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .switch-option:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .switch-option:not(.attendance-btn) { transition: none; }
         }
     </style>
 </head>
 
-<body class="bg-gray-50 font-sans text-neutral">
+<body class="classroom-page font-sans text-neutral">
     <!-- 背景装饰 -->
     <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
     <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
-    <div class="container relative z-10 mx-auto px-4 pb-5 max-w-7xl">
+    <div class="container relative z-10 mx-auto px-4 max-w-7xl">
         <!-- 头部区域 -->
-        <header class="mb-4 text-center">
+        <header class="site-header">
             <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
                 <h1 class="logo">
                     <i class="fas fa-graduation-cap" aria-hidden="true"></i>
@@ -597,31 +763,38 @@
                 </h1>
             </a>
 
-
             <!-- 时间显示 -->
             <div class="time-display">
                 <span class="time-main">
                     <span id="currentDateTime">--</span>
-                    <span class="time-sync-status" id="timeSyncStatus"><i class="fa fa-spinner fa-spin"></i></span>
+                    <span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
                 </span>
             </div>
+            <div class="theme-switch" role="group" aria-label="页面配色">
+                <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+            </div>
+        </header>
 
+        <section class="px-5 text-center" aria-label="课堂工具设置">
             <!-- 步骤区域 - 左右并排 -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
                 <!-- 步骤卡片 - 重置统计数据 -->
                 <div class="step-card">
                     <div class="step-number">1</div>
-                    <h3 class="text-xl font-semibold mb-4">初始化</h3>
+                    <h3 class="mb-4 text-sm text-gray-500 font-normal">初始化</h3>
                     <button id="resetStatsBtn"
-                        class="w-full control-btn bg-red-500 text-white hover:bg-red-600 btn-hover">
+                        class="w-full control-btn theme-button btn-hover">
                         <i class="fa fa-refresh mr-2"></i>清除缓存并刷新
                     </button>
-                    <p class="mt-4 text-gray-500 text-sm">点击此按钮清除页面缓存并刷新页面</p>
+                    <p class="mt-4 text-sm text-gray-500 font-normal">点击此按钮清除页面缓存并刷新页面</p>
                 </div>
 
                 <!-- 新增区域，显示姓名 -->
                 <div id="nameDisplay"
-                    class="bg-blue-500 text-white font-bold text-center flex items-center justify-center text-[clamp(5rem,3vw,10rem)] rounded-xl p-6 border-2 border-dashed border-gray-200 transition-all duration-300 hover:border-primary/50 h-full cursor-pointer active:scale-95 select-none"
+                    class="theme-button text-center flex items-center justify-center text-[clamp(5rem,3vw,10rem)] rounded-xl p-6 border-2 border-dashed border-gray-200 transition-all duration-300 hover:border-primary/50 h-full cursor-pointer active:scale-95 select-none"
                     style="box-shadow:none;-webkit-tap-highlight-color:transparent;"
                     title="点击此处标记为出勤；点击区域外空白处标记为缺勤">
                     暂无考勤
@@ -630,77 +803,77 @@
                 <!-- 步骤卡片 - 导入Excel文件 -->
                 <div id="fileImportArea" class="step-card">
                     <div class="step-number">2</div>
-                    <h3 class="text-xl font-semibold mb-4">导入学生名单</h3>
+                    <h3 class="mb-4 text-sm text-gray-500 font-normal">导入学生名单</h3>
                     <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden">
                     <label for="excelFile"
-                        class="block w-full cursor-pointer bg-primary/10 hover:bg-primary/20 text-primary px-8 py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
+                        class="block w-full cursor-pointer theme-button-soft px-8 py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
                         <i class="fa fa-file-excel-o text-xl"></i>
-                        <span class="font-medium">选择或拖入Excel文件到此处</span>
+                        <span>选择或拖入Excel文件到此处</span>
                     </label>
                     <p id="fileInfo" class="mt-4 text-gray-500 text-sm">请选择或拖入Excel文件导入学生名单<br>(需包含“学号”列和“姓名”列；学号建议设为文本)</p>
                 </div>
             </div>
-        </header>
+        </section>
 
         <!-- 主内容区域 -->
-        <main class="space-y-4">
+        <main class="px-5 space-y-4">
             <!-- 考勤区域 -->
             <div id="attendanceSection" class="bg-white rounded-xl shadow-lg p-6 mb-4">
                 <div class="flex flex-col gap-3 mb-6">
                     <div class="progress-container">
-                        <div id="progressBar" class="progress-value bg-gradient-to-r from-blue-500 to-blue-700"></div>
+                        <div id="progressBar" class="progress-value bg-primary"></div>
                         <div id="progressText" class="progress-text"></div>
                     </div>
                 </div>
 
                 <div id="attendanceButtons" class="flex flex-wrap justify-center gap-2">
-                    <button id="nameBtn" class="attendance-btn bg-white text-neutral border-gray-300" disabled>
-                        <span class="font-bold">序号和姓名</span>
+                    <button id="nameBtn" class="attendance-btn theme-button border" disabled>
+                        <span>序号和姓名</span>
                     </button>
                     <button id="historyToggleBtn"
-                        class="attendance-btn bg-white text-neutral border-gray-300" aria-pressed="false" disabled>
+                        class="attendance-btn switch-option" aria-pressed="false" disabled>
                         <i class="fa fa-history mr-1"></i>历史考勤
                     </button>
                     <button id="lateBtn"
-                        class="attendance-btn bg-attendance-late/90 text-white hover:bg-attendance-late border border-attendance-late/30"
+                        class="attendance-btn theme-button border"
                         disabled>
                         <i class="fa fa-clock-o mr-1"></i>迟到
                     </button>
                     <button id="earlyLeaveBtn"
-                        class="attendance-btn bg-attendance-early/90 text-white hover:bg-attendance-early border border-attendance-early/30"
+                        class="attendance-btn theme-button border"
                         disabled>
                         <i class="fa fa-sign-out mr-1"></i>早退
                     </button>
                     <button id="absentBtn"
-                        class="attendance-btn bg-attendance-absent/90 text-white hover:bg-attendance-absent border border-attendance-absent/30"
+                        class="attendance-btn theme-button border"
                         disabled>
                         <i class="fa fa-times mr-1"></i>缺勤
                     </button>
                     <button id="presentBtn"
-                        class="attendance-btn bg-attendance-present/90 text-white hover:bg-attendance-present border border-attendance-present/30"
+                        class="attendance-btn theme-button border"
                         disabled>
                         <i class="fa fa-check mr-1"></i>出勤
                     </button>
                     <button id="visualizeBtn"
-                        class="attendance-btn bg-purple-500 text-white hover:bg-purple-600 transition-colors" disabled>
+                        class="attendance-btn theme-button" disabled>
                         <i class="fa fa-bar-chart mr-1"></i> 图示数据
                     </button>
                     <button id="exportStatsBtn"
-                        class="attendance-btn bg-blue-500 text-white hover:bg-blue-600 transition-colors" disabled>
+                        class="attendance-btn theme-button" disabled>
                         <i class="fa fa-download mr-1"></i> 导出数据
                     </button>
                     <button id="mainScreenshotBtn"
-                        class="attendance-btn bg-green-500 text-white hover:bg-green-600 transition-colors" disabled>
+                        class="attendance-btn theme-button" disabled>
                         <i class="fa fa-camera mr-1"></i> 保存截图
                     </button>
                 </div>
             </div>
 
             <!-- 当次考勤区域 -->
-            <div id="todayAttendanceSection" class="bg-white rounded-xl shadow-lg p-6 mb-4">
-                <div class="flex gap-0 mb-3" role="group" aria-label="考勤范围">
-                    <button type="button" id="currentAttendanceViewBtn" class="attendance-view-btn flex items-center justify-center h-10 min-w-0 text-sm font-medium rounded-none text-neutral" aria-pressed="true"><span>当次考勤</span></button>
-                    <button type="button" id="historicalAttendanceViewBtn" class="attendance-view-btn flex items-center justify-center h-10 min-w-0 text-sm font-medium rounded-none text-neutral" aria-pressed="false"><span>历史考勤</span></button>
+            <div id="todayAttendanceSection" class="bg-white rounded-xl shadow-lg p-6">
+                <div class="attendance-range" role="group" aria-label="考勤范围">
+                    <button type="button" id="currentAttendanceViewBtn" class="attendance-range-option" aria-pressed="true"><span>当次考勤</span></button>
+                    <button type="button" id="historicalAttendanceViewBtn" class="attendance-range-option" aria-pressed="false"><span>历史考勤</span></button>
                 </div>
                 <!-- 当次考勤汇总数据 -->
                 <div id="todaySummary" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-3">
@@ -728,7 +901,7 @@
 
                 <div id="historyDateFilterSection" class="hidden mb-4">
                     <div class="text-sm text-gray-500 mb-2">按日期查看</div>
-                    <div id="historyDateFilters" class="flex flex-wrap gap-2" role="group" aria-label="历史考勤日期筛选"></div>
+                    <div id="historyDateFilters" class="switch-group" role="group" aria-label="历史考勤日期筛选"></div>
                 </div>
 
                 <!-- 当次及历史异常人员名单 -->
@@ -814,26 +987,22 @@
                 <div class="p-6">
                     <div id="visualizeContent">
                         <!-- 统计类型切换 -->
-                        <div id="visualizeTabs" class="visualize-tabs" role="tablist"
-                            aria-label="图示数据统计类型">
-                            <button
-                                class="visualize-tab visualize-tab-active bg-attendance-absent/90 text-white hover:bg-attendance-absent border border-attendance-absent/30"
-                                data-tab="absence" role="tab" aria-selected="true">
-                                <i class="fa fa-times mr-1"></i>缺勤统计
-                            </button>
-                            <button
-                                class="visualize-tab bg-attendance-present/90 text-white hover:bg-attendance-present border border-attendance-present/30"
-                                data-tab="late" role="tab" aria-selected="false">
-                                <i class="fa fa-clock-o mr-1"></i>迟到统计
-                            </button>
-                            <button
-                                class="visualize-tab bg-purple-500/90 text-white hover:bg-purple-600 border border-purple-500/30"
-                                data-tab="early" role="tab" aria-selected="false">
-                                <i class="fa fa-sign-out mr-1"></i>早退统计
-                            </button>
-                            <button id="saveScreenshotBtn"
-                                class="visualize-tab bg-green-500 text-white hover:bg-green-600"
-                                type="button">
+                        <div class="visualize-tabs switch-group mb-4" role="group" aria-label="图示数据操作">
+                            <div id="visualizeTabs" class="visualize-tab-options" role="tablist" aria-label="图示数据统计类型">
+                                <button type="button" class="switch-option"
+                                    data-tab="absence" role="tab" aria-selected="true">
+                                    <i class="fa fa-times mr-1"></i>缺勤统计
+                                </button>
+                                <button type="button" class="switch-option"
+                                    data-tab="late" role="tab" aria-selected="false">
+                                    <i class="fa fa-clock-o mr-1"></i>迟到统计
+                                </button>
+                                <button type="button" class="switch-option"
+                                    data-tab="early" role="tab" aria-selected="false">
+                                    <i class="fa fa-sign-out mr-1"></i>早退统计
+                                </button>
+                            </div>
+                            <button id="saveScreenshotBtn" class="switch-option" type="button">
                                 <i class="fa fa-camera mr-1"></i>保存截图
                             </button>
                         </div>
@@ -855,35 +1024,13 @@
         </div>
 
         <!-- 页脚区域 -->
-        <footer class="mt-5 text-center text-gray-500">
-            <div class="footer-content"
-                style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
-                <a href="https://xuefulu.ai" class="footer-copyright" target="_blank" rel="noopener"
-                    style="text-decoration:none;"><i class="fa fa-graduation-cap" aria-hidden="true"></i> © 2026 学府路1号 xuefulu.ai</a>
-                <span style="color:rgba(124,58,237,0.4);">|</span>
-                <a href="mailto:ai@xuefulu.ai" class="footer-copyright" style="text-decoration:none;"><i class="fa fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
+        <footer class="footer">
+            <div class="footer-content">
+                <a href="https://xuefulu.ai" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span id="footerYear"></span> 学府路1号 xuefulu.ai</a>
+                <span class="separator" aria-hidden="true">|</span>
+                <a href="mailto:ai@xuefulu.ai" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
             </div>
         </footer>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
     </div>
 
     <script>
@@ -943,7 +1090,7 @@
         const historyAttendancePanel = document.getElementById('historyAttendancePanel');
         const nameDisplay = document.getElementById('nameDisplay');
         const visualizeModal = document.getElementById('visualizeModal');
-        const visualizeTabs = document.querySelectorAll('#visualizeTabs .visualize-tab[data-tab]');
+        const visualizeTabs = document.querySelectorAll('#visualizeTabs [data-tab]');
         const absencePanel = document.getElementById('absencePanel');
         const latePanel = document.getElementById('latePanel');
         const earlyPanel = document.getElementById('earlyPanel');
@@ -1054,7 +1201,10 @@
 
         // 关闭所有考勤记录下拉
         function closeAllStatusDropdowns() {
-            document.querySelectorAll('.status-dropdown.open').forEach(d => d.classList.remove('open'));
+            document.querySelectorAll('.status-dropdown.open').forEach(dropdown => {
+                dropdown.classList.remove('open');
+                dropdown.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+            });
         }
 
         // 切换考勤记录下拉
@@ -1068,6 +1218,7 @@
                 const btnRect = btn.getBoundingClientRect();
 
                 wrapper.classList.add('open');
+                btn.setAttribute('aria-expanded', 'true');
                 menu.style.position = 'fixed';
                 const menuWidth = menu.offsetWidth || Math.min(300, window.innerWidth - 16);
                 const menuHeight = menu.offsetHeight || 240;
@@ -1131,8 +1282,7 @@
             [['all','全部'], ...dates.map(date => [date, date === 'undated' ? '无日期记录' : date])].forEach(([value,label]) => {
                 const button = document.createElement('button');
                 button.type = 'button';
-                button.className = 'px-3 py-1.5 rounded-md text-sm border whitespace-nowrap ' +
-                    (historyDateFilter === value ? 'bg-blue-500 text-white border-blue-500' : 'bg-white text-neutral border-gray-300');
+                button.className = 'switch-option';
                 button.textContent = label;
                 button.setAttribute('aria-pressed', String(historyDateFilter === value));
                 button.addEventListener('click', () => {
@@ -1193,6 +1343,7 @@
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'status-dropdown-btn';
+            btn.setAttribute('aria-expanded', 'false');
             btn.title = `查看${label}历史记录`;
             btn.setAttribute('aria-label', `查看${label}历史记录`);
             btn.innerHTML = '<i class="fa fa-chevron-down" aria-hidden="true"></i>';
@@ -1330,9 +1481,9 @@
                 const y = topPad + i * (barHeight + barGap);
                 const barW = Math.max(d.count > 0 ? 4 : 2, (d.count / maxCount) * maxBarWidth);
                 const displayName = `${d.index + 1}. ${d.name}`;
-                svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="12" font-weight="500" fill="#374151">${escapeHtml(displayName)}</text>`;
+                svg += `<text x="${labelWidth - 8}" y="${y + barHeight / 2 + 4}" text-anchor="end" font-size="12" font-weight="400" fill="#374151">${escapeHtml(displayName)}</text>`;
                 svg += `<rect x="${labelWidth}" y="${y}" width="${barW}" height="${barHeight}" fill="url(#${gradientId})"><title>${escapeHtml(displayName)}：${label} ${d.count} 次</title></rect>`;
-                svg += `<text x="${labelWidth + barW + 6}" y="${y + barHeight / 2 + 4}" font-size="12" font-weight="600" fill="#111827">${d.count}</text>`;
+                svg += `<text x="${labelWidth + barW + 6}" y="${y + barHeight / 2 + 4}" font-size="12" font-weight="400" fill="#111827">${d.count}</text>`;
             });
 
             svg += '</svg>';
@@ -1377,7 +1528,6 @@
             const panels = { absence: absencePanel, late: latePanel, early: earlyPanel };
             visualizeTabs.forEach(btn => {
                 const active = btn.dataset.tab === tab;
-                btn.classList.toggle('visualize-tab-active', active);
                 btn.setAttribute('aria-selected', String(active));
             });
             Object.keys(panels).forEach(key => {
@@ -1449,7 +1599,7 @@
             tempContainer.style.paddingBottom = '24px';
             const contentClone = visualizeContent.cloneNode(true);
             // 截图内容不包含上方 4 个按钮（缺勤统计/迟到统计/早退统计/保存截图）
-            const clonedTabs = contentClone.querySelector('#visualizeTabs');
+            const clonedTabs = contentClone.querySelector('.visualize-tabs');
             if (clonedTabs) clonedTabs.remove();
             // 内联 SVG 在 html2canvas 中可能无法按正确尺寸渲染，
             // 这里把 SVG 转成带明确宽高的图片，确保图表及下方文字完整显示
@@ -2255,12 +2405,6 @@
             const isHistory = view === 'history';
             historyAttendancePanel.classList.toggle('hidden', !isHistory);
             document.getElementById('historyDateFilterSection').classList.toggle('hidden', !isHistory);
-            historyToggleBtn.classList.toggle('bg-blue-500', isHistory);
-            historyToggleBtn.classList.toggle('text-white', isHistory);
-            historyToggleBtn.classList.toggle('border-blue-500', isHistory);
-            historyToggleBtn.classList.toggle('bg-white', !isHistory);
-            historyToggleBtn.classList.toggle('text-neutral', !isHistory);
-            historyToggleBtn.classList.toggle('border-gray-300', !isHistory);
             historyToggleBtn.setAttribute('aria-pressed', String(isHistory));
             historyToggleBtn.innerHTML = isHistory
                 ? '<i class="fa fa-clock-o mr-1"></i>当次考勤'
@@ -2327,6 +2471,8 @@
             todayNameLists.classList.toggle('history-name-lists', isHistory);
             todayNameLists.classList.toggle('md:grid-cols-3', !isHistory);
             todayNameLists.classList.toggle('md:grid-cols-4', isHistory);
+            const numberWidth = String(nameData.length).length + 1;
+            todayNameLists.style.setProperty('--name-list-number-width', `${numberWidth}ch`);
             const dateText = isHistory ? (historyDateFilter === 'all' ? '（历史累计）' : historyDateFilter === 'undated' ? '（无日期记录）' : `（${historyDateFilter}）`) : `（${period.slice(0, 10)} ${String(startHour).padStart(2, '0')}:00–${String(startHour + 6).padStart(2, '0')}:00）`;
             document.querySelectorAll('.name-list-date').forEach(el => {
                 el.textContent = dateText;
@@ -2345,14 +2491,22 @@
                     const counts = isHistory ? historyCounts(name) : todayAttendance[name];
                     if (item.matches ? !item.matches(counts) : !(counts?.[item.status] > 0)) return;
                     const count = isHistory ? counts[item.status] : (attendanceStats[name]?.[item.status] || 0);
-                    const label = `${index + 1}. ${studentDetail(name)}[${count}]`;
+                    const label = document.createElement('span');
+                    label.className = 'name-list-label';
+                    const number = document.createElement('span');
+                    number.className = 'name-list-number';
+                    number.textContent = `${index + 1}.`;
+                    const student = document.createElement('span');
+                    student.textContent = ` ${studentLabel(name)}[${count}]`;
+                    label.append(number, student);
+
                     // 与表格共用记录和修改入口，按当前时段或所选历史日期定位。
                     const cell = createStatusCell(count, name, item.status, item.label || item.status, null, isHistory ? historyDateFilter : 'current');
                     const wrapper = cell.firstElementChild;
                     wrapper.querySelector('.status-count').remove();
                     const button = wrapper.querySelector('.status-dropdown-btn');
                     button.className = 'name-list-item hover:bg-blue-50 hover:border-blue-300 focus-visible:outline-blue-500';
-                    button.textContent = label;
+                    button.replaceChildren(label);
                     button.title = `查看并修改${studentDetail(name)}的${item.label || item.status}记录`;
                     button.setAttribute('aria-label', button.title);
                     const title = wrapper.querySelector('.status-dropdown-title');
@@ -2700,9 +2854,6 @@
 	        setInterval(updateDisplay, 1000);
 	        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSync); else startSync();
 	    })();
-	    </script>
-	    <script>
-		    fetch('https://api.shijian.online/timestamp/').then(function(r){return r.json();}).then(function(d){var y=new Date(d.data.timestamp).getFullYear();document.querySelectorAll('.footer-link,.footer-copyright').forEach(function(e){e.innerHTML=e.innerHTML.replace(/\d{4}/,y);});}).catch(function(){});
 	    </script>
 	</body>
 
