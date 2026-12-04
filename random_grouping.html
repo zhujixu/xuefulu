@@ -6,6 +6,55 @@
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>随机分组 学府路1号 xuefulu.ai</title>
+    <script>
+      (() => {
+        const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+        const storageKey = 'xuefulu:theme:' + window.location.pathname;
+        let previousTheme;
+        try {
+          previousTheme = window.sessionStorage.getItem(storageKey);
+        } catch {
+          // The theme can still be chosen when browser storage is unavailable.
+        }
+
+        const choices = themes.filter(theme => theme !== previousTheme);
+        const theme = choices[Math.floor(Math.random() * choices.length)];
+        document.documentElement.dataset.theme = theme;
+
+        try {
+          window.sessionStorage.setItem(storageKey, theme);
+        } catch {
+          // Keep the selected theme even when browser storage is unavailable.
+        }
+
+        function updateThemeButtons(group) {
+          const theme = document.documentElement.dataset.theme;
+          for (const button of group.querySelectorAll('[data-theme-choice]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const group = document.querySelector('.theme-switch');
+          updateThemeButtons(group);
+          document.getElementById('footerYear').textContent = new Date().getFullYear();
+        });
+
+        document.addEventListener('click', event => {
+          const button = event.target.closest('.theme-switch button[data-theme-choice]');
+          if (!button) return;
+
+          const theme = button.dataset.themeChoice;
+          document.documentElement.dataset.theme = theme;
+          updateThemeButtons(button.parentElement);
+          try {
+            window.sessionStorage.setItem(storageKey, theme);
+          } catch {
+            // The selected color still applies to the current page.
+          }
+        });
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
@@ -18,7 +67,7 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#F59E0B',
+                        primary: 'rgb(var(--accent-rgb) / <alpha-value>)',
                         secondary: '#10B981',
                         accent: '#EF4444',
                         neutral: '#1F2937',
@@ -51,7 +100,7 @@
             /* 统一统计按钮样式 */
             .stat-button {
                 @apply flex items-center justify-center
-                       rounded-xl font-bold text-white text-lg
+                       rounded-xl text-lg
                        px-6 py-4
                        shadow-md hover:shadow-lg 
                        transition-all duration-300 hover:-translate-y-0.5
@@ -92,16 +141,15 @@
             .step-number {
                 @apply inline-flex items-center justify-center
                        w-10 h-10 rounded-full
-                       bg-primary text-white
-                       font-bold text-xl mb-4;
+                       bg-primary text-xl mb-4;
             }
 
             .control-btn {
-                @apply px-6 py-3 rounded-xl font-medium
+                @apply px-6 py-3 rounded-xl
                        transition-all duration-300 ease-in-out shadow-lg;
             }
 
-            /* 优化分组结果样式 - 每行显示10个名单 */
+            /* 分组结果样式 */
             .group-card {
                 @apply bg-white rounded-xl p-5 my-4 border border-gray-100
                        shadow-md hover:shadow-lg transition-all duration-300
@@ -113,16 +161,17 @@
             }
             
             .group-title {
-                @apply font-bold text-lg flex items-center;
+                @apply text-lg flex items-center;
             }
             
             .group-count {
                 @apply text-sm px-3 py-1 rounded-full bg-gray-100 text-gray-600;
             }
             
-            /* 关键修改：使用网格布局每行显示10个项目 */
             .group-members {
-                @apply grid grid-cols-5 sm:grid-cols-10 gap-2 md:gap-3;
+                @apply grid gap-2 md:gap-3;
+                /* 为序号、内边距和四个全宽汉字留出空间。 */
+                grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
             }
             
             .member-item {
@@ -132,10 +181,15 @@
             }
             
             .member-index {
-                @apply w-5 h-5 rounded-full flex items-center justify-center
-                       text-white text-xs font-medium mr-2;
+                @apply w-5 h-5 shrink-0 rounded-full flex items-center justify-center
+                       text-white text-xs mr-2;
             }
             
+            .member-name {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
             /* 分组卡片装饰元素 */
             .group-accent {
                 @apply absolute top-0 left-0 w-1 h-full;
@@ -143,143 +197,214 @@
         }
     </style>
     <style>
-        /* ==================== 顶部品牌区（与 index.html 顶部保持一致） ==================== */
-        header {
-            text-align: center;
-            padding: clamp(20px, 5vw, 30px) 20px 10px;
-            color: #1d1d1f;
-            margin-bottom: 0;
+      :root {
+        --xiaohongshu-rgb: 255 36 66;
+        --wechat-rgb: 7 193 96;
+        --azi-rgb: 105 5 150;
+        --orange-rgb: 255 107 0;
+        --accent-rgb: var(--xiaohongshu-rgb);
+        --accent: rgb(var(--accent-rgb));
+        --accent-hover: #e91e3b;
+        --accent-soft: rgb(var(--accent-rgb) / 0.1);
+        --accent-glow: rgb(var(--accent-rgb) / 0.3);
+      }
+
+      :root[data-theme="wechat"] {
+        --accent-rgb: var(--wechat-rgb);
+        --accent-hover: #06ad56;
+      }
+
+      :root[data-theme="azi"] {
+        --accent-rgb: var(--azi-rgb);
+        --accent-hover: #590480;
+      }
+
+      :root[data-theme="orange"] {
+        --accent-rgb: var(--orange-rgb);
+        --accent-hover: #d95b00;
+      }
+
+      .theme-switch {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        margin: 2px auto 0;
+        width: fit-content;
+      }
+
+      .theme-switch button {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .theme-switch button::before {
+        content: "";
+        width: 56px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgb(var(--swatch-rgb));
+      }
+
+      .theme-switch button[aria-pressed="true"] { background: var(--accent-soft); }
+      .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+      .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+      .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+      .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+      .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
+
+      .classroom-page {
+        padding-bottom: clamp(10px, 3vw, 20px);
+        font-weight: 400;
+        --text-primary: #1d1d1f;
+        background: #f5f3ef;
+        min-height: 100dvh;
+      }
+
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 0;
+        pointer-events: none;
+        animation: float 8s ease-in-out infinite;
+      }
+      .bg-orb-1 {
+        top: -10%; right: -5%;
+        width: min(500px, 50vw); height: min(500px, 50vw);
+        background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
+      }
+      .bg-orb-2 {
+        bottom: -10%; left: -5%;
+        width: min(400px, 40vw); height: min(400px, 40vw);
+        background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+        animation-delay: -2s; animation-direction: reverse;
+      }
+      @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(20px); } }
+
+      .classroom-page h2, .classroom-page h3 { font-weight: inherit; }
+
+      .site-header { text-align: center; padding: clamp(20px, 5vw, 30px) 20px 10px; color: var(--text-primary); }
+      .logo {
+        font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+      }
+      .logo i, .logo .brand-accent { color: var(--accent); }
+      .header-logo-link { text-decoration: none; color: inherit; display: block; }
+
+      .time-display { text-align: center; padding: 6px 0 0; color: #86868b; position: relative; z-index: 1; }
+      .time-display .time-main { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.5px; }
+      .time-display .time-sync-status { font-size: 0.7rem; opacity: 0.5; margin-left: 6px; vertical-align: middle; }
+
+      .footer { text-align: center; color: var(--accent); padding: 20px 0 20px; font-size: 0.9rem; line-height: 1.6; }
+      .footer-content { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+      .footer-link { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+      .footer-link:hover { text-decoration: underline; }
+      .separator { opacity: 0.4; }
+
+      @media (max-width: 480px) {
+        .logo { flex-direction: column; gap: 10px; }
+        .footer-content { flex-direction: column; gap: 8px; }
+        .separator { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg-orb { animation: none; }
+      }
+
+        .classroom-page {
+            --button-border: rgb(var(--accent-rgb) / 0.3);
         }
 
-        .logo {
-            font-size: clamp(1.8rem, 5vw, 2.8rem);
-            font-weight: 700;
+        .step-number { color: #fff; }
+
+        .theme-button,
+        .theme-button-soft {
+            color: #fff;
+        }
+
+        .theme-button,
+        .theme-button-soft[aria-pressed="true"],
+        .theme-button-soft[aria-selected="true"] {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .theme-button-soft {
+            background-color: var(--accent-soft);
+            border-color: var(--button-border);
+        }
+
+        .theme-button-soft:hover:not(:disabled) {
+            background-color: rgb(var(--accent-rgb) / 0.18);
+        }
+
+        .theme-button:hover:not(:disabled),
+        .theme-button-soft[aria-pressed="true"]:hover:not(:disabled),
+        .theme-button-soft[aria-selected="true"]:hover:not(:disabled) {
+            box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.2);
+        }
+
+        .theme-button:disabled,
+        .theme-button-soft:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .theme-button:focus-visible,
+        .theme-button-soft:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+        .grouping-section-title {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 15px;
-            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            padding: 3px;
+            border: 1px solid rgb(9 14 22 / 0.1);
+            border-radius: 9px;
+            background: #fff;
         }
 
-        .logo i {
-            color: #0071e3;
-            filter: drop-shadow(0 0 8px rgba(0, 113, 227, 0.3));
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%,
-            100% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        .download-tip {
-            display: block;
-            text-align: center;
-            color: #86868b;
-            font-size: 0.875rem;
-            padding: 8px 20px;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .download-tip:hover {
-            color: #0071e3;
-        }
-
-        .download-tip i {
-            margin-right: 6px;
-            color: #86868b;
-        }
-
-        .download-tip .highlight {
-            background-color: #fde047;
-            color: #111827;
-            font-weight: 700;
-            padding: 0.125rem 0.375rem;
-            border-radius: 0.25rem;
-        }
-
-        .header-logo-link {
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-
-        .brand-accent {
-            color: #0071e3;
-            text-shadow: 0 0 10px rgba(0, 113, 227, 0.3);
-        }
-
-        .time-display {
-            text-align: center;
-            padding: 6px 0;
-            color: #86868b;
-            position: relative;
-            z-index: 1;
-        }
-
-        .time-display .time-main {
-            font-size: 1.05rem;
+        .grouping-section-title > span {
+            min-width: 92px;
+            padding: 5px 15px;
+            border-radius: 7px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 13px;
             font-weight: 400;
-            letter-spacing: 0.5px;
+            line-height: 1.5;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgb(var(--accent-rgb) / 0.25);
+            transition: background 150ms, color 150ms;
         }
 
-        .time-display .time-sync-status {
-            font-size: 0.7rem;
-            opacity: 0.5;
-            margin-left: 6px;
-            vertical-align: middle;
+        @media (prefers-reduced-motion: reduce) {
+            .grouping-section-title > span { transition: none; }
         }
 
-        /* 背景装饰 */
-        .bg-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .bg-orb-1 {
-            top: -10%;
-            right: -5%;
-            width: min(500px, 50vw);
-            height: min(500px, 50vw);
-            background: radial-gradient(circle, rgba(0, 113, 227, 0.06) 0%, transparent 70%);
-        }
-
-        .bg-orb-2 {
-            bottom: -10%;
-            left: -5%;
-            width: min(400px, 40vw);
-            height: min(400px, 40vw);
-            background: radial-gradient(circle, rgba(0, 0, 0, 0.03) 0%, transparent 70%);
-        }
-
-        @media (max-width: 480px) {
-            .logo {
-                flex-direction: column;
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-        }
     </style>
 </head>
 
-<body class="bg-gray-50 font-sans text-neutral">
+<body class="classroom-page font-sans text-neutral">
     <!-- 背景装饰 -->
     <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
     <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
-    <div class="container relative z-10 mx-auto px-4 pb-5 max-w-7xl">
+    <div class="container relative z-10 mx-auto px-4 max-w-7xl">
         <!-- 头部区域 -->
-        <header class="mb-8 text-center">
+        <header class="site-header">
             <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
                 <h1 class="logo">
                     <i class="fas fa-graduation-cap" aria-hidden="true"></i>
@@ -287,46 +412,53 @@
                 </h1>
             </a>
 
-
             <!-- 时间显示 -->
             <div class="time-display">
                 <span class="time-main">
                     <span id="currentDateTime">--</span>
-                    <span class="time-sync-status" id="timeSyncStatus"><i class="fa fa-spinner fa-spin"></i></span>
+                    <span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
                 </span>
             </div>
+            <div class="theme-switch" role="group" aria-label="页面配色">
+                <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+            </div>
+        </header>
 
+        <section class="px-5 text-center" aria-label="课堂工具设置">
             <!-- 步骤区域 -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <!-- 步骤卡片 - 初始化 -->
                 <div class="step-card">
                     <div class="step-number">1</div>
-                    <h3 class="text-xl font-semibold mb-4">初始化</h3>
-                    <button id="resetStatsBtn" class="w-full control-btn bg-red-500 text-white hover:bg-red-600">
+                    <h3 class="mb-4 text-base text-gray-500 font-normal">初始化</h3>
+                    <button id="resetStatsBtn" class="w-full control-btn theme-button">
                         <i class="fa fa-refresh mr-2"></i>清除缓存并刷新
                     </button>
-                    <p class="mt-4 text-gray-500 text-sm">点击此按钮清除页面缓存并刷新页面</p>
+                    <p class="mt-4 text-base text-gray-500 font-normal">点击此按钮清除页面缓存并刷新页面</p>
                 </div>
 
                 <!-- 步骤卡片 - 导入Excel文件 -->
-                <div class="step-card">
+                <div id="fileImportArea" class="step-card">
                     <div class="step-number">2</div>
-                    <h3 class="text-xl font-semibold mb-4">导入学生名单</h3>
+                    <h3 class="mb-4 text-sm text-gray-500 font-normal">导入学生名单</h3>
                     <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden">
                     <label for="excelFile"
-                        class="block w-full cursor-pointer bg-primary/10 hover:bg-primary/20 text-primary px-8 py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
+                        class="block w-full cursor-pointer theme-button-soft px-8 py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
                         <i class="fa fa-file-excel-o text-xl"></i>
-                        <span class="font-medium">选择Excel文件</span>
+                        <span>选择或拖入Excel文件到此处</span>
                     </label>
-                    <p id="fileInfo" class="mt-4 text-gray-500">请选择Excel文件导入学生名单(需包含"姓名"列)</p>
+                    <p id="fileInfo" class="mt-4 text-gray-500 text-sm">请选择或拖入Excel文件导入学生名单<br>(需包含“学号”列和“姓名”列；学号建议设为文本)</p>
                 </div>
             </div>
-        </header>
+        </section>
 
         <!-- 主内容区域 -->
-        <main class="space-y-8">
+        <main class="px-5 space-y-8">
             <!-- 分组设置区域 -->
-            <div id="groupSettingsSection" class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <div id="groupSettingsSection" class="bg-white rounded-xl shadow-lg p-6">
                 <!-- 核心控制区 -->
                 <div class="mb-8">
                     <div
@@ -334,7 +466,7 @@
 
                         <!-- 总人数按钮 -->
                         <div class="flex-none">
-                            <div class="stat-button bg-blue-500 hover:bg-blue-600">
+                            <div class="stat-button theme-button">
                                 共 <span id="totalCount">0</span> 人
                             </div>
                         </div>
@@ -349,7 +481,7 @@
 
                         <!-- 分组数量按钮 -->
                         <div class="flex-none">
-                            <div class="stat-button bg-primary hover:bg-primary/90">
+                            <div class="stat-button theme-button">
                                 <span id="groupValue">1</span> 个小组
                             </div>
                         </div>
@@ -359,7 +491,7 @@
                 <!-- 开始分组按钮 -->
                 <div class="text-center">
                     <button id="groupPeopleBtn"
-                        class="control-btn bg-primary text-white hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed inline-block">
+                        class="control-btn theme-button inline-block">
                         <i class="fa fa-random mr-2"></i>开始分组
                     </button>
                 </div>
@@ -368,16 +500,16 @@
             </div>
 
             <!-- 分组结果区域 -->
-            <div id="resultSection" class="bg-white rounded-xl shadow-lg p-6 mb-8 hidden">
-                <div class="flex flex-wrap justify-between items-center mb-6">
-                    <h2 class="text-xl font-semibold">分组结果</h2>
-                    <div class="flex gap-2 mt-4 sm:mt-0">
+            <div id="resultSection" class="bg-white rounded-xl shadow-lg p-6 hidden">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+                    <h2 class="grouping-section-title"><span>分组结果</span></h2>
+                    <div class="flex gap-2">
                         <button id="regroupBtn"
-                            class="px-4 py-2 rounded-lg font-medium bg-primary text-white hover:bg-primary/90 transition-colors">
+                            class="px-4 py-2 rounded-lg theme-button transition-colors">
                             <i class="fa fa-refresh mr-1"></i> 重新分组
                         </button>
                         <button id="exportBtn"
-                            class="px-4 py-2 rounded-lg font-medium bg-blue-500 text-white hover:bg-blue-600 transition-colors">
+                            class="px-4 py-2 rounded-lg theme-button transition-colors">
                             <i class="fa fa-download mr-1"></i> 导出结果
                         </button>
                     </div>
@@ -390,39 +522,21 @@
         </main>
 
         <!-- 页脚区域 -->
-        <footer class="mt-5 text-center text-gray-500">
-            <div class="footer-content"
-                style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
-                <a href="https://xuefulu.ai" class="footer-copyright" target="_blank" rel="noopener"
-                    style="text-decoration:none;"><i class="fa fa-graduation-cap" aria-hidden="true"></i> © 2026 学府路1号 xuefulu.ai</a>
-                <span style="color:rgba(124,58,237,0.4);">|</span>
-                <a href="mailto:ai@xuefulu.ai" class="footer-copyright" style="text-decoration:none;"><i class="fa fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
+        <footer class="footer">
+            <div class="footer-content">
+                <a href="https://xuefulu.ai" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span id="footerYear"></span> 学府路1号 xuefulu.ai</a>
+                <span class="separator" aria-hidden="true">|</span>
+                <a href="mailto:ai@xuefulu.ai" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
             </div>
         </footer>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
     </div>
 
     <script>
         // 全局变量
+        const STORAGE_KEY = 'randomGrouping.v1';
+        const LEGACY_KEYS = ['groupNameData'];
+        let storageRecoveryRequired = false;
+        let latestImport = 0;
         let nameData = [];
         let currentGroups = [];
 
@@ -447,6 +561,7 @@
 
             // 事件监听器
             excelFileInput.addEventListener('change', handleFileUpload);
+            setupFileDropImport();
             resetStatsBtn.addEventListener('click', clearCacheAndRefresh);
             groupPeopleBtn.addEventListener('click', groupPeople);
             exportBtn.addEventListener('click', exportGroups);
@@ -457,82 +572,136 @@
                 const value = Math.min(Math.max(parseInt(this.value), parseInt(this.min)), parseInt(this.max));
                 groupValue.textContent = value;
             });
+            groupSlider.addEventListener('change', saveToLocalStorage);
+        }
+
+        // 拖入文件与点击选择共用同一套导入逻辑
+        function setupFileDropImport() {
+            const area = document.getElementById('fileImportArea');
+            let dragDepth = 0;
+            const isFileDrag = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+            const resetHighlight = () => {
+                dragDepth = 0;
+                area.style.outline = '';
+                area.style.outlineOffset = '';
+            };
+            area.addEventListener('dragenter', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                dragDepth++;
+                area.style.outline = '2px dashed #7C3AED';
+                area.style.outlineOffset = '4px';
+            });
+            area.addEventListener('dragover', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+            });
+            area.addEventListener('dragleave', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                if (--dragDepth <= 0) resetHighlight();
+            });
+            area.addEventListener('drop', e => {
+                e.preventDefault();
+                resetHighlight();
+                const files = e.dataTransfer?.files;
+                if (!files || files.length === 0) return;
+                if (files.length !== 1) {
+                    fileInfo.textContent = '请每次拖入一个Excel文件';
+                    return;
+                }
+                if (!/\.xlsx?$/i.test(files[0].name)) {
+                    fileInfo.textContent = '请拖入Excel文件（.xlsx或.xls）';
+                    return;
+                }
+                importExcelFile(files[0]);
+            });
         }
 
         // 处理文件上传
         function handleFileUpload(e) {
             const file = e.target.files[0];
+            e.target.value = '';
+            importExcelFile(file);
+        }
+
+        function importExcelFile(file) {
             if (!file) return;
 
+            const importNumber = ++latestImport;
             fileInfo.textContent = `正在处理: ${file.name}`;
 
+            if (typeof XLSX === 'undefined') { fileInfo.textContent = 'Excel组件未加载，请连接网络后刷新重试'; return; }
             const reader = new FileReader();
+            reader.onerror = () => {
+                if (importNumber === latestImport) fileInfo.textContent = '读取文件失败，原数据已保留';
+            };
             reader.onload = function (e) {
+                if (importNumber !== latestImport) return;
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    const headers = (rows[0] || []).map(header => String(header ?? '').trim());
+                    const students = readStudents(rows, headers);
 
-                    // 检查是否包含所需的列
-                    const headers = jsonData[0] || [];
-                    const nameColumnIndex = findNameColumnIndex(headers);
-                    if (nameColumnIndex === -1) {
-                        fileInfo.textContent = '错误: 未找到"姓名"列';
-                        return;
+                    const nameCounts = new Map();
+                    for (const { name } of students) {
+                        nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
                     }
+                    nameData = students.map(({ id, name }) => nameCounts.get(name) > 1 ? `${name}（${id}）` : name);
+                    currentGroups = [];
+                    resultSection.classList.add('hidden');
+                    resultDiv.replaceChildren();
 
-                    // 提取姓名数据
-                    nameData = [];
-                    jsonData.slice(1).forEach(row => {
-                        const name = row[nameColumnIndex];
-                        if (name) {
-                            nameData.push(name);
-                        }
-                    });
-
-                    if (nameData.length === 0) {
-                        fileInfo.textContent = '错误: 未找到有效姓名数据';
-                        groupPeopleBtn.disabled = true;
-                        groupSlider.disabled = true;
-                        return;
-                    }
-
-                    // 启用分组功能
-                    groupPeopleBtn.disabled = false;
-                    groupSlider.disabled = false;
-
-                    // 更新滑动条
-                    const total = nameData.length;
-                    groupSlider.max = total;
-                    groupSlider.value = 1;
-                    groupValue.textContent = 1;
-
-                    // 更新显示
-                    totalCountElement.textContent = total;
-                    fileInfo.textContent = `已成功导入 ${total} 个姓名`;
-
-                    // 保存到本地存储
+                    storageRecoveryRequired = false;
+                    syncGroupingControls(1);
+                    fileInfo.textContent = `已成功导入 ${nameData.length} 名学生`;
                     saveToLocalStorage();
-
-                    // 滚动到分组设置区域
                     document.getElementById('groupSettingsSection').scrollIntoView({ behavior: 'smooth' });
                 } catch (error) {
-                    fileInfo.textContent = '错误: 文件处理失败';
+                    fileInfo.textContent = `错误: ${error.message || '文件处理失败'}`;
                     console.error('文件处理错误:', error);
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
-        // 查找姓名列索引
         function findNameColumnIndex(headers) {
             if (!headers || headers.length === 0) return -1;
 
             return headers.findIndex(header =>
-                header.includes('姓名') || header.includes('名字') || header.toLowerCase().includes('name')
+                String(header ?? '').includes('姓名') || String(header ?? '').includes('名字') || String(header ?? '').toLowerCase().includes('name')
             );
+        }
+
+        function readStudents(rows, headers) {
+            const nameColumn = findNameColumnIndex(headers);
+            const idColumn = headers.indexOf('学号');
+            if (nameColumn < 0 || idColumn < 0) throw new Error('文件必须包含“学号”和“姓名”列');
+
+            const students = [];
+            const ids = new Set();
+            rows.slice(1).forEach((row, index) => {
+                if (!row.some(value => String(value ?? '').trim())) return;
+
+                const rawId = row[idColumn];
+                if (typeof rawId === 'number' && !Number.isSafeInteger(rawId)) {
+                    throw new Error(`第${index + 2}行学号精度不安全，请将Excel学号列设为文本`);
+                }
+                const id = String(rawId ?? '').trim();
+                const name = String(row[nameColumn] ?? '').trim();
+                if (id.startsWith('legacy:')) throw new Error('学号不能以内部保留前缀legacy:开头');
+                if (!id || !name) throw new Error(`第${index + 2}行缺少学号或姓名`);
+                if (ids.has(id)) throw new Error(`学号重复：${id}`);
+
+                ids.add(id);
+                students.push({ id, name, row });
+            });
+            if (!students.length) throw new Error('未找到有效学生数据');
+            return students;
         }
 
         // 执行分组操作
@@ -570,12 +739,13 @@
 
             // 显示结果区域
             resultSection.classList.remove('hidden');
+            saveToLocalStorage();
 
             // 滚动到结果区域
             resultSection.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // 显示结果 - 每行显示10个名单
+        // 显示分组结果
         function displayResult(groups) {
             resultDiv.innerHTML = '';
 
@@ -602,7 +772,7 @@
                         </div>
                     </div>
                     
-                    <!-- 成员列表 - 每行显示10个 -->
+                    <!-- 成员列表 -->
                     <div class="group-members" id="group-${index}-members"></div>
                 `;
 
@@ -615,8 +785,9 @@
                     memberElement.className = 'member-item';
                     memberElement.innerHTML = `
                         <span class="member-index bg-${groupColor}">${memberIndex + 1}</span>
-                        <span>${member}</span>
+                        <span class="member-name"></span>
                     `;
+                    memberElement.lastElementChild.textContent = member;
                     membersContainer.appendChild(memberElement);
                 });
             });
@@ -696,14 +867,11 @@
         function clearCacheAndRefresh() {
             if (confirm('确定要清除页面缓存并刷新吗？')) {
                 try {
-                    localStorage.removeItem('groupNameData');
+                    // 清除本地存储
+                    LEGACY_KEYS.forEach(key => localStorage.removeItem(key));
+                    localStorage.removeItem(STORAGE_KEY);
 
-                    if (caches) {
-                        caches.keys().then(names => {
-                            names.forEach(name => caches.delete(name));
-                        });
-                    }
-
+                    // 强制刷新页面（不使用缓存）
                     window.location.reload(true);
                 } catch (error) {
                     console.error('清除缓存时出错:', error);
@@ -717,29 +885,91 @@
             return num < 10 ? '0' + num : num;
         }
 
+        function syncGroupingControls(groupCount) {
+            const total = nameData.length;
+            totalCountElement.textContent = total;
+            groupSlider.max = Math.max(total, 1);
+            groupSlider.value = groupCount;
+            groupValue.textContent = groupSlider.value;
+            groupSlider.disabled = total === 0;
+            groupPeopleBtn.disabled = total === 0;
+        }
+
         // 保存到本地存储
         function saveToLocalStorage() {
-            localStorage.setItem('groupNameData', JSON.stringify(nameData));
+            if (storageRecoveryRequired || !nameData.length) return;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    version: 1,
+                    nameData,
+                    groupCount: Number(groupSlider.value),
+                    currentGroups
+                }));
+            } catch (error) {
+                fileInfo.textContent = '本机保存失败，请及时导出数据，避免刷新后丢失。';
+                console.error('本机保存失败', error);
+            }
+        }
+
+        function validateStoredGroups(names, groups) {
+            if (!Array.isArray(groups)) throw new Error('缓存分组结果异常');
+            if (!groups.length) return;
+
+            const counts = new Map();
+            for (const name of names) counts.set(name, (counts.get(name) || 0) + 1);
+            for (const group of groups) {
+                if (!Array.isArray(group) || !group.length) throw new Error('缓存分组结果异常');
+                for (const name of group) {
+                    const remaining = counts.get(name) || 0;
+                    if (!remaining) throw new Error('缓存分组结果与名单不一致');
+                    if (remaining === 1) counts.delete(name);
+                    else counts.set(name, remaining - 1);
+                }
+            }
+            if (counts.size) throw new Error('缓存分组结果与名单不一致');
         }
 
         // 从本地存储加载
         function loadFromLocalStorage() {
-            const savedNameData = localStorage.getItem('groupNameData');
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const legacyRaw = raw === null ? localStorage.getItem(LEGACY_KEYS[0]) : null;
+                if (raw === null && legacyRaw === null) return;
 
-            if (savedNameData) {
-                nameData = JSON.parse(savedNameData);
+                const snapshot = raw === null ? {
+                    version: 1,
+                    nameData: JSON.parse(legacyRaw),
+                    groupCount: 1,
+                    currentGroups: []
+                } : JSON.parse(raw);
 
-                if (nameData.length > 0) {
-                    const total = nameData.length;
-                    totalCountElement.textContent = total;
-                    fileInfo.textContent = `已加载 ${total} 个姓名`;
-                    groupPeopleBtn.disabled = false;
-
-                    groupSlider.max = total;
-                    groupSlider.value = 1;
-                    groupValue.textContent = 1;
-                    groupSlider.disabled = false;
+                if (snapshot?.version !== 1) throw new Error('缓存版本异常');
+                if (!Array.isArray(snapshot.nameData) || snapshot.nameData.some(name =>
+                    typeof name !== 'string' && !(legacyRaw !== null && Number.isFinite(name)))) {
+                    throw new Error('缓存学生名单异常');
                 }
+                if (!Number.isInteger(snapshot.groupCount) || snapshot.groupCount < 1 ||
+                    snapshot.groupCount > Math.max(snapshot.nameData.length, 1)) {
+                    throw new Error('缓存分组数量异常');
+                }
+
+                const names = snapshot.nameData.map(String);
+                validateStoredGroups(names, snapshot.currentGroups);
+
+                nameData = names;
+                currentGroups = snapshot.currentGroups;
+                syncGroupingControls(snapshot.groupCount);
+                if (currentGroups.length) {
+                    displayResult(currentGroups);
+                    resultSection.classList.remove('hidden');
+                }
+                if (names.length) fileInfo.textContent = `已加载 ${names.length} 名学生`;
+                if (legacyRaw !== null) saveToLocalStorage();
+            } catch (error) {
+                storageRecoveryRequired = true;
+                fileInfo.textContent = `缓存读取失败，原缓存已保留：${error.message}`;
+                console.error(error);
             }
         }
 
@@ -798,9 +1028,6 @@
 	        setInterval(updateDisplay, 1000);
 	        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSync); else startSync();
 	    })();
-	    </script>
-	    <script>
-		    fetch('https://api.shijian.online/timestamp/').then(function(r){return r.json();}).then(function(d){var y=new Date(d.data.timestamp).getFullYear();document.querySelectorAll('.footer-link,.footer-copyright').forEach(function(e){e.innerHTML=e.innerHTML.replace(/\d{4}/,y);});}).catch(function(){});
 	    </script>
 	</body>
 

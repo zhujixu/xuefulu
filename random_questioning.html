@@ -6,6 +6,55 @@
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>随机问答 学府路1号 xuefulu.ai</title>
+    <script>
+      (() => {
+        const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+        const storageKey = 'xuefulu:theme:' + window.location.pathname;
+        let previousTheme;
+        try {
+          previousTheme = window.sessionStorage.getItem(storageKey);
+        } catch {
+          // The theme can still be chosen when browser storage is unavailable.
+        }
+
+        const choices = themes.filter(theme => theme !== previousTheme);
+        const theme = choices[Math.floor(Math.random() * choices.length)];
+        document.documentElement.dataset.theme = theme;
+
+        try {
+          window.sessionStorage.setItem(storageKey, theme);
+        } catch {
+          // Keep the selected theme even when browser storage is unavailable.
+        }
+
+        function updateThemeButtons(group) {
+          const theme = document.documentElement.dataset.theme;
+          for (const button of group.querySelectorAll('[data-theme-choice]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          const group = document.querySelector('.theme-switch');
+          updateThemeButtons(group);
+          document.getElementById('footerYear').textContent = new Date().getFullYear();
+        });
+
+        document.addEventListener('click', event => {
+          const button = event.target.closest('.theme-switch button[data-theme-choice]');
+          if (!button) return;
+
+          const theme = button.dataset.themeChoice;
+          document.documentElement.dataset.theme = theme;
+          updateThemeButtons(button.parentElement);
+          try {
+            window.sessionStorage.setItem(storageKey, theme);
+          } catch {
+            // The selected color still applies to the current page.
+          }
+        });
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
@@ -18,7 +67,7 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#F59E0B',
+                        primary: 'rgb(var(--accent-rgb) / <alpha-value>)',
                         secondary: '#10B981',
                         accent: '#EF4444',
                         neutral: '#1F2937',
@@ -49,38 +98,19 @@
             }
 
             .name-btn {
-                @apply flex items-center justify-center rounded-lg font-medium transition-all duration-300 ease-in-out;
+                @apply flex items-center justify-center rounded-lg transition-all duration-300 ease-in-out;
             }
 
             .control-btn {
-                @apply px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-in-out shadow-lg;
+                @apply px-6 py-3 rounded-lg transition-all duration-300 ease-in-out shadow-lg;
             }
 
             .rating-btn {
-                @apply px-3 py-1 rounded-md font-medium transition-all duration-200 ease-in-out;
+                @apply px-3 py-1 rounded-md;
             }
 
             .stats-card {
-                @apply bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow;
-            }
-
-            /* 闪烁动画 */
-            @keyframes blink {
-                0% {
-                    background-color: #d1fae5;
-                }
-
-                50% {
-                    background-color: #a7f3d0;
-                }
-
-                100% {
-                    background-color: #d1fae5;
-                }
-            }
-
-            .blink {
-                animation: blink 1s infinite;
+                @apply rounded-lg p-4;
             }
 
             .step-card {
@@ -88,13 +118,13 @@
             }
 
             .step-number {
-                @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white font-bold text-xl mb-4;
+                @apply inline-flex items-center justify-center w-10 h-10 rounded-full bg-primary text-xl mb-4;
             }
 
             /* 新增：随机名单控制区样式，借鉴随机分组 */
             .stat-button {
                 @apply flex items-center justify-center
-                       rounded-xl font-bold text-white text-lg
+                       rounded-xl text-lg
                        px-6 py-4
                        shadow-md hover:shadow-lg 
                        transition-all duration-300 hover:-translate-y-0.5
@@ -129,148 +159,244 @@
             }
 
             .action-btn {
-                @apply px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-in-out shadow-lg min-w-[140px];
+                @apply px-6 py-3 rounded-lg transition-all duration-300 ease-in-out shadow-lg min-w-[140px];
             }
         }
     </style>
     <style>
-        /* ==================== 顶部品牌区（与 index.html 顶部保持一致） ==================== */
-        header {
-            text-align: center;
-            padding: clamp(20px, 5vw, 30px) 20px 10px;
-            color: #1d1d1f;
-            margin-bottom: 0;
+      :root {
+        --xiaohongshu-rgb: 255 36 66;
+        --wechat-rgb: 7 193 96;
+        --azi-rgb: 105 5 150;
+        --orange-rgb: 255 107 0;
+        --accent-rgb: var(--xiaohongshu-rgb);
+        --accent: rgb(var(--accent-rgb));
+        --accent-hover: #e91e3b;
+        --accent-soft: rgb(var(--accent-rgb) / 0.1);
+        --accent-glow: rgb(var(--accent-rgb) / 0.3);
+      }
+
+      :root[data-theme="wechat"] {
+        --accent-rgb: var(--wechat-rgb);
+        --accent-hover: #06ad56;
+      }
+
+      :root[data-theme="azi"] {
+        --accent-rgb: var(--azi-rgb);
+        --accent-hover: #590480;
+      }
+
+      :root[data-theme="orange"] {
+        --accent-rgb: var(--orange-rgb);
+        --accent-hover: #d95b00;
+      }
+
+      .theme-switch {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        margin: 2px auto 0;
+        width: fit-content;
+      }
+
+      .theme-switch button {
+        appearance: none;
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .theme-switch button::before {
+        content: "";
+        width: 56px;
+        height: 3px;
+        border-radius: 999px;
+        background: rgb(var(--swatch-rgb));
+      }
+
+      .theme-switch button[aria-pressed="true"] { background: var(--accent-soft); }
+      .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+      .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+      .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+      .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+      .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
+
+      .classroom-page {
+        padding-bottom: clamp(10px, 3vw, 20px);
+        --text-primary: #1d1d1f;
+        background: #f5f3ef;
+        min-height: 100dvh;
+      }
+
+      .bg-orb {
+        position: fixed;
+        border-radius: 50%;
+        filter: blur(80px);
+        z-index: 0;
+        pointer-events: none;
+        animation: float 8s ease-in-out infinite;
+      }
+      .bg-orb-1 {
+        top: -10%; right: -5%;
+        width: min(500px, 50vw); height: min(500px, 50vw);
+        background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
+      }
+      .bg-orb-2 {
+        bottom: -10%; left: -5%;
+        width: min(400px, 40vw); height: min(400px, 40vw);
+        background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+        animation-delay: -2s; animation-direction: reverse;
+      }
+      @keyframes float { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-30px) translateX(20px); } }
+
+      .site-header { text-align: center; padding: clamp(20px, 5vw, 30px) 20px 10px; color: var(--text-primary); }
+      .logo {
+        font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700;
+        display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+      }
+      .logo i, .logo .brand-accent { color: var(--accent); }
+      .header-logo-link { text-decoration: none; color: inherit; display: block; }
+
+      .time-display { text-align: center; padding: 6px 0 0; color: #86868b; position: relative; z-index: 1; }
+      .time-display .time-main { font-size: 1.05rem; font-weight: 400; letter-spacing: 0.5px; }
+      .time-display .time-sync-status { font-size: 0.7rem; opacity: 0.5; margin-left: 6px; vertical-align: middle; }
+
+      .footer { text-align: center; color: var(--accent); padding: 20px 0 20px; font-size: 0.9rem; line-height: 1.6; }
+      .footer-content { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+      .footer-link { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+      .footer-link:hover { text-decoration: underline; }
+      .separator { opacity: 0.4; }
+
+      @media (max-width: 480px) {
+        .logo { flex-direction: column; gap: 10px; }
+        .footer-content { flex-direction: column; gap: 8px; }
+        .separator { display: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .bg-orb { animation: none; }
+      }
+
+        .classroom-page {
+            --button-border: rgb(var(--accent-rgb) / 0.3);
         }
 
-        .logo {
-            font-size: clamp(1.8rem, 5vw, 2.8rem);
-            font-weight: 700;
+        .step-number { color: #fff; }
+
+        .theme-button,
+        .theme-button-soft {
+            color: #fff;
+        }
+
+        .theme-button,
+        .theme-button-soft[aria-pressed="true"],
+        .theme-button-soft[aria-selected="true"] {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .theme-button-soft {
+            background-color: var(--accent-soft);
+            border-color: var(--button-border);
+        }
+
+        .theme-button-soft:hover:not(:disabled) {
+            background-color: rgb(var(--accent-rgb) / 0.18);
+        }
+
+        .theme-button:hover:not(:disabled),
+        .theme-button-soft[aria-pressed="true"]:hover:not(:disabled),
+        .theme-button-soft[aria-selected="true"]:hover:not(:disabled) {
+            box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.2);
+        }
+
+        .theme-button[aria-pressed="true"] {
+            box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.65);
+        }
+
+        .theme-button:disabled,
+        .theme-button-soft:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .theme-button:focus-visible,
+        .theme-button-soft:focus-visible,
+        .name-candidate:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .name-candidate {
+            background-color: #fff;
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .stats-card {
+            background-color: var(--accent);
+            color: #fff;
+        }
+
+        .stats-card .rating-btn {
+            background-color: transparent;
+            border: 1px solid rgb(255 255 255 / 0.65);
+            color: inherit;
+        }
+
+        .stats-card .rating-btn:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: 2px;
+        }
+
+        .questioning-section-title {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
-            gap: 15px;
-            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            padding: 3px;
+            border: 1px solid rgb(9 14 22 / 0.1);
+            border-radius: 9px;
+            background: #fff;
         }
 
-        .logo i {
-            color: #0071e3;
-            filter: drop-shadow(0 0 8px rgba(0, 113, 227, 0.3));
-            animation: pulse 2s ease-in-out infinite;
-        }
-
-        @keyframes pulse {
-            0%,
-            100% {
-                transform: scale(1);
-            }
-
-            50% {
-                transform: scale(1.05);
-            }
-        }
-
-        .download-tip {
-            display: block;
-            text-align: center;
-            color: #86868b;
-            font-size: 0.875rem;
-            padding: 8px 20px;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .download-tip:hover {
-            color: #0071e3;
-        }
-
-        .download-tip i {
-            margin-right: 6px;
-            color: #86868b;
-        }
-
-        .download-tip .highlight {
-            background-color: #fde047;
-            color: #111827;
-            font-weight: 700;
-            padding: 0.125rem 0.375rem;
-            border-radius: 0.25rem;
-        }
-
-        .header-logo-link {
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-
-        .brand-accent {
-            color: #0071e3;
-            text-shadow: 0 0 10px rgba(0, 113, 227, 0.3);
-        }
-
-        .time-display {
-            text-align: center;
-            padding: 6px 0;
-            color: #86868b;
-            position: relative;
-            z-index: 1;
-        }
-
-        .time-display .time-main {
-            font-size: 1.05rem;
+        .questioning-section-title > span {
+            min-width: 92px;
+            padding: 5px 15px;
+            border-radius: 7px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 13px;
             font-weight: 400;
-            letter-spacing: 0.5px;
+            line-height: 1.5;
+            text-align: center;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgb(var(--accent-rgb) / 0.25);
+            transition: background 150ms, color 150ms;
         }
 
-        .time-display .time-sync-status {
-            font-size: 0.7rem;
-            opacity: 0.5;
-            margin-left: 6px;
-            vertical-align: middle;
+        @media (prefers-reduced-motion: reduce) {
+            .questioning-section-title > span { transition: none; }
         }
 
-        /* 背景装饰 */
-        .bg-orb {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(80px);
-            z-index: 0;
-            pointer-events: none;
-        }
-
-        .bg-orb-1 {
-            top: -10%;
-            right: -5%;
-            width: min(500px, 50vw);
-            height: min(500px, 50vw);
-            background: radial-gradient(circle, rgba(0, 113, 227, 0.06) 0%, transparent 70%);
-        }
-
-        .bg-orb-2 {
-            bottom: -10%;
-            left: -5%;
-            width: min(400px, 40vw);
-            height: min(400px, 40vw);
-            background: radial-gradient(circle, rgba(0, 0, 0, 0.03) 0%, transparent 70%);
-        }
-
-        @media (max-width: 480px) {
-            .logo {
-                flex-direction: column;
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-        }
     </style>
 </head>
 
-<body class="bg-gray-50 font-sans text-neutral">
+<body class="classroom-page font-sans text-neutral">
     <!-- 背景装饰 -->
     <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
     <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
-    <div class="container relative z-10 mx-auto px-4 pb-5 max-w-7xl">
+    <div class="container relative z-10 mx-auto px-4 max-w-7xl">
         <!-- 头部区域 -->
-        <header class="mb-8 text-center">
+        <header class="site-header">
             <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
                 <h1 class="logo">
                     <i class="fas fa-graduation-cap" aria-hidden="true"></i>
@@ -278,48 +404,55 @@
                 </h1>
             </a>
 
-
             <!-- 时间显示 -->
             <div class="time-display">
                 <span class="time-main">
                     <span id="currentDateTime">--</span>
-                    <span class="time-sync-status" id="timeSyncStatus"><i class="fa fa-spinner fa-spin"></i></span>
+                    <span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin" aria-hidden="true"></i></span>
                 </span>
             </div>
+            <div class="theme-switch" role="group" aria-label="页面配色">
+                <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
+                <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+            </div>
+        </header>
 
+        <section class="px-5 text-center" aria-label="课堂工具设置">
             <!-- 步骤区域 - 左右并排 -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
                 <!-- 步骤卡片 - 重置统计数据 -->
                 <div class="step-card">
                     <div class="step-number">1</div>
-                    <h3 class="text-xl font-semibold mb-4">初始化</h3>
+                    <h3 class="mb-4 text-base text-gray-500 font-normal">初始化</h3>
                     <button id="resetStatsBtn"
-                        class="w-full control-btn bg-red-500 text-white hover:bg-red-600 btn-hover">
+                        class="w-full control-btn theme-button btn-hover">
                         <i class="fa fa-trash-o mr-2"></i>清除缓存并刷新
                     </button>
-                    <p class="mt-4 text-gray-500 text-sm">点击此按钮清除页面缓存并刷新页面</p>
+                    <p class="mt-4 text-base text-gray-500 font-normal">点击此按钮清除页面缓存并刷新页面</p>
                 </div>
 
                 <!-- 步骤卡片 - 导入Excel文件 -->
-                <div class="step-card">
+                <div id="fileImportArea" class="step-card">
                     <div class="step-number">2</div>
-                    <h3 class="text-xl font-semibold mb-4">导入学生名单</h3>
+                    <h3 class="mb-4 text-sm text-gray-500 font-normal">导入学生名单</h3>
                     <input type="file" id="excelFile" accept=".xlsx,.xls" class="hidden">
                     <label for="excelFile"
-                        class="block w-full cursor-pointer bg-primary/10 hover:bg-primary/20 text-primary px-8 py-4 rounded-lg inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
+                        class="block w-full cursor-pointer theme-button-soft px-8 py-4 rounded-xl inline-flex items-center justify-center gap-2 transition-all duration-300 ease-in-out">
                         <i class="fa fa-file-excel-o text-xl"></i>
-                        <span class="font-medium">选择Excel文件</span>
+                        <span>选择或拖入Excel文件到此处</span>
                     </label>
-                    <p id="fileInfo" class="mt-4 text-gray-500">请选择Excel文件导入学生名单(需包含"姓名"列)</p>
+                    <p id="fileInfo" class="mt-4 text-gray-500 text-sm">请选择或拖入Excel文件导入学生名单<br>(需包含“学号”列和“姓名”列；学号建议设为文本)</p>
                 </div>
             </div>
-        </header>
+        </section>
 
         <!-- 主内容区域 -->
-        <main class="space-y-8">
-            <!-- 随机名单区域 - 修改为随机分组风格 -->
-            <div id="randomListSection" class="bg-white rounded-xl shadow-lg p-6 mb-8">
-                <h2 class="text-xl font-semibold mb-6">随机名单</h2>
+        <main class="px-5 space-y-8">
+            <!-- 随机名单区域 -->
+            <section id="randomListSection" class="bg-white rounded-xl shadow-lg p-6 mb-8" aria-labelledby="randomListTitle">
+                <h2 id="randomListTitle" class="questioning-section-title mb-6"><span>随机名单</span></h2>
 
                 <!-- 核心控制区 - 左侧按钮、中间滑动条、右侧按钮 -->
                 <div class="mb-8">
@@ -328,7 +461,7 @@
 
                         <!-- 左侧按钮：显示总人数 -->
                         <div class="flex-none">
-                            <div class="stat-button bg-blue-500 hover:bg-blue-600">
+                            <div class="stat-button theme-button">
                                 共 <span id="totalCount">0</span> 人
                             </div>
                         </div>
@@ -343,7 +476,7 @@
 
                         <!-- 右侧按钮：显示随机数量 -->
                         <div class="flex-none">
-                            <div class="stat-button bg-primary hover:bg-primary/90">
+                            <div class="stat-button theme-button">
                                 选 <span id="randomCountValue">1</span> 人
                             </div>
                         </div>
@@ -353,11 +486,12 @@
                 <!-- 下方操作按钮 -->
                 <div class="text-center mb-6">
                     <div class="control-buttons-container">
-                        <button id="randomBtn" class="action-btn bg-accent text-white hover:bg-accent/90 btn-hover"
+                        <button id="randomBtn" class="action-btn theme-button btn-hover"
+                            aria-label="随机抽取" aria-pressed="false"
                             disabled>
                             <i class="fa fa-random mr-2"></i>随机
                         </button>
-                        <button id="resetBtn" class="action-btn bg-gray-200 text-gray-800 hover:bg-gray-300 btn-hover"
+                        <button id="resetBtn" class="action-btn theme-button btn-hover"
                             disabled>
                             <i class="fa fa-refresh mr-2"></i>重置名单
                         </button>
@@ -367,19 +501,19 @@
                 <!-- 名单显示区域 -->
                 <div id="nameContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-10 gap-3">
                 </div>
-            </div>
+            </section>
 
             <!-- 数据统计区域 -->
-            <div id="statsSection" class="bg-white rounded-xl shadow-lg p-6 mb-8">
-                <div class="flex flex-wrap justify-between items-center mb-6">
-                    <h2 class="text-xl font-semibold">数据统计</h2>
+            <section id="statsSection" class="bg-white rounded-xl shadow-lg p-6" aria-labelledby="statsTitle">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+                    <h2 id="statsTitle" class="questioning-section-title"><span>数据统计</span></h2>
                     <div class="flex gap-3">
                         <button id="backToListBtn"
-                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            class="px-4 py-2 theme-button rounded-lg transition-colors">
                             <i class="fa fa-arrow-up mr-1"></i> 返回随机名单
                         </button>
                         <button id="exportStatsBtn"
-                            class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                            class="px-4 py-2 theme-button rounded-lg transition-colors"
                             disabled>
                             <i class="fa fa-download mr-1"></i> 导出统计数据
                         </button>
@@ -387,54 +521,38 @@
                 </div>
 
                 <div id="recordContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-6"></div>
-            </div>
+            </section>
         </main>
 
         <!-- 页脚区域 -->
-        <footer class="mt-5 text-center text-gray-500">
-            <div class="footer-content"
-                style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
-                <a href="https://xuefulu.ai" class="footer-copyright" target="_blank" rel="noopener"
-                    style="text-decoration:none;"><i class="fa fa-graduation-cap" aria-hidden="true"></i> © 2026 学府路1号 xuefulu.ai</a>
-                <span style="color:rgba(124,58,237,0.4);">|</span>
-                <a href="mailto:ai@xuefulu.ai" class="footer-copyright" style="text-decoration:none;"><i class="fa fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
+        <footer class="footer">
+            <div class="footer-content">
+                <a href="https://xuefulu.ai" target="_blank" rel="noopener" class="footer-link"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span id="footerYear"></span> 学府路1号 xuefulu.ai</a>
+                <span class="separator" aria-hidden="true">|</span>
+                <a href="mailto:ai@xuefulu.ai" class="footer-link"><i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai</a>
             </div>
         </footer>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
-        <style>
-            .footer-copyright {
-                color: #7C3AED;
-                transition: color 0.3s ease;
-            }
-
-            .footer-copyright:hover {
-                color: #EC4899;
-            }
-        </style>
     </div>
 
     <script>
         // 全局变量
-        let nameData = [];
+        const STORAGE_KEY = 'randomQuestioning.v1';
+        const LEGACY_KEYS = [
+            'nameDrawingRecord', 'nameDrawingStudents', 'nameDrawingStats', 'lastRandomTime', 'latestRandomNames'
+        ];
+        let storageRecoveryRequired = false;
+        let latestImport = 0;
+        let studentKeys = [];
+        let studentDirectory = Object.create(null);
+        let studentNameCounts = new Map();
         let nameElements = [];
         let randomInterval = null;
         let isRandomizing = false;
         let selectedCount = 1;
-        let recordData = {};
-        let statsData = {};
-        let lastRandomTime = {}; // 保存每个名字的最后随机时间
+        let recordData = Object.create(null);
+        let statsData = Object.create(null);
+        let lastRandomTime = Object.create(null); // 保存每个名字的最后随机时间
         let latestRandomNames = []; // 保存最新随机的名字数组
-        let originalExcelData = null; // 保存原始Excel数据
-        let originalExcelName = ''; // 保存原始Excel文件名
         const RATING_SCORES = { A: 5, B: 3, C: 1 }; // 评分对应的分数
         const REQUIRED_COLUMNS = ['A次数', 'B次数', 'C次数', '回答次数', '总分']; // 必需的列名
 
@@ -461,10 +579,12 @@
 
             // 事件监听器
             excelFileInput.addEventListener('change', handleFileUpload);
+            setupFileDropImport();
             randomBtn.addEventListener('click', toggleRandom);
             resetBtn.addEventListener('click', resetAll);
             randomCount.addEventListener('input', updateRandomCount);
-            resetStatsBtn.addEventListener('click', resetStats);
+            randomCount.addEventListener('change', saveToLocalStorage);
+            resetStatsBtn.addEventListener('click', clearCacheAndRefresh);
             exportStatsBtn.addEventListener('click', exportStatsData);
             backToListBtn.addEventListener('click', scrollToRandomList);
 
@@ -472,137 +592,191 @@
             updateRecordDisplay();
         }
 
+        // 拖入文件与点击选择共用同一套导入逻辑
+        function setupFileDropImport() {
+            const area = document.getElementById('fileImportArea');
+            let dragDepth = 0;
+            const isFileDrag = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+            const resetHighlight = () => {
+                dragDepth = 0;
+                area.style.outline = '';
+                area.style.outlineOffset = '';
+            };
+            area.addEventListener('dragenter', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                dragDepth++;
+                area.style.outline = '2px dashed #7C3AED';
+                area.style.outlineOffset = '4px';
+            });
+            area.addEventListener('dragover', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'copy';
+            });
+            area.addEventListener('dragleave', e => {
+                if (!isFileDrag(e)) return;
+                e.preventDefault();
+                if (--dragDepth <= 0) resetHighlight();
+            });
+            area.addEventListener('drop', e => {
+                e.preventDefault();
+                resetHighlight();
+                const files = e.dataTransfer?.files;
+                if (!files || files.length === 0) return;
+                if (files.length !== 1) {
+                    fileInfo.textContent = '请每次拖入一个Excel文件';
+                    return;
+                }
+                if (!/\.xlsx?$/i.test(files[0].name)) {
+                    fileInfo.textContent = '请拖入Excel文件（.xlsx或.xls）';
+                    return;
+                }
+                importExcelFile(files[0]);
+            });
+        }
+
         // 处理文件上传
         function handleFileUpload(e) {
             const file = e.target.files[0];
+            e.target.value = '';
+            importExcelFile(file);
+        }
+
+        function importExcelFile(file) {
             if (!file) return;
 
-            originalExcelName = file.name.replace(/\.[^/.]+$/, ''); // 保存文件名（不含扩展名）
+            const importNumber = ++latestImport;
             fileInfo.textContent = `正在处理: ${file.name}`;
 
+            if (typeof XLSX === 'undefined') { fileInfo.textContent = 'Excel组件未加载，请连接网络后刷新重试'; return; }
             const reader = new FileReader();
+            reader.onerror = () => {
+                if (importNumber === latestImport) fileInfo.textContent = '读取文件失败，原数据已保留';
+            };
             reader.onload = function (e) {
+                if (importNumber !== latestImport) return;
                 try {
                     const data = new Uint8Array(e.target.result);
                     const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }); // 使用header:1获取原始表头
+                    const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    const headers = (rows[0] || []).map(header => String(header ?? '').trim());
+                    const students = readStudents(rows, headers);
 
-                    // 保存原始Excel数据
-                    originalExcelData = jsonData;
-
-                    // 检查是否包含所需的列
-                    const headers = jsonData[0] || [];
-                    const hasRequiredColumns = REQUIRED_COLUMNS.every(col => headers.includes(col));
-
-                    // 提取姓名列
-                    const nameColumnIndex = findNameColumnIndex(headers);
-                    if (nameColumnIndex === -1) {
-                        fileInfo.textContent = '错误: 未找到"姓名"列';
-                        return;
+                    const hasRequiredColumns = REQUIRED_COLUMNS.every(column => headers.includes(column));
+                    const nameCounts = new Map();
+                    for (const { name } of students) {
+                        nameCounts.set(name, (nameCounts.get(name) || 0) + 1);
                     }
 
-                    // 从第2行开始提取姓名数据
-                    nameData = jsonData.slice(1).map(row => row[nameColumnIndex]).filter(name => name);
+                    if (isRandomizing) stopRandomDrawing();
+                    studentKeys = students.map(({ id, name }) => {
+                        const key = `id:${id}`;
+                        studentDirectory[key] = { id, name };
+                        if (nameCounts.get(name) === 1) migrateLegacyStudent(name, key);
+                        return key;
+                    });
+                    updateStudentNameCounts();
+                    initializeRecords();
+                    if (hasRequiredColumns) importStatsFromExcel(students, headers);
 
-                    if (nameData.length === 0) {
-                        fileInfo.textContent = '错误: 未找到有效姓名数据';
-                        return;
-                    }
-
-                    // 更新滑块最大值和总人数显示
-                    const total = nameData.length;
-                    randomCount.max = total;
-                    randomCount.value = Math.min(1, total);
-                    totalCountElement.textContent = total; // 更新总人数显示
-                    updateRandomCount();
-
-                    // 初始化记录数据
-                    initRecordData(hasRequiredColumns);
-
-                    // 渲染姓名按钮
-                    renderNameButtons();
-
-                    fileInfo.textContent = `已成功导入 ${nameData.length} 个姓名`;
-
-                    if (hasRequiredColumns) {
-                        fileInfo.textContent += '，并检测到统计数据列';
-                        // 从Excel中导入统计数据
-                        importStatsFromExcel(jsonData, nameColumnIndex);
-                    } else {
-                        fileInfo.textContent += '，未检测到统计数据列，将使用默认统计';
-                    }
-
-                    // 启用随机按钮和导出按钮
-                    randomBtn.disabled = false;
-                    resetBtn.disabled = false;
-                    exportStatsBtn.disabled = false;
-                    randomCount.disabled = false; // 启用滑块
-
-                    // 更新统计数据
+                    storageRecoveryRequired = false;
+                    syncQuestioningControls(1);
                     updateRecordDisplay();
-
-                    // 保存到本地存储
+                    fileInfo.textContent = `已成功导入 ${studentKeys.length} 名学生`;
                     saveToLocalStorage();
-
-                    // 滚动到随机名单区域
                     scrollToRandomList();
                 } catch (error) {
-                    fileInfo.textContent = '错误: 文件处理失败';
+                    fileInfo.textContent = `错误: ${error.message || '文件处理失败'}`;
                     console.error('文件处理错误:', error);
                 }
             };
             reader.readAsArrayBuffer(file);
         }
 
-        // 查找姓名列索引
         function findNameColumnIndex(headers) {
             if (!headers || headers.length === 0) return -1;
 
             return headers.findIndex(header =>
-                header.includes('姓名') || header.includes('名字') || header.toLowerCase().includes('name')
+                String(header ?? '').includes('姓名') || String(header ?? '').includes('名字') || String(header ?? '').toLowerCase().includes('name')
             );
         }
 
-        // 初始化记录数据
-        function initRecordData(hasRequiredColumns) {
-            nameData.forEach(name => {
-                if (!recordData[name]) {
-                    recordData[name] = {
-                        answered: 0,
-                        ratings: { A: 0, B: 0, C: 0 }
-                    };
+        function readStudents(rows, headers) {
+            const nameColumn = findNameColumnIndex(headers);
+            const idColumn = headers.indexOf('学号');
+            if (nameColumn < 0 || idColumn < 0) throw new Error('文件必须包含“学号”和“姓名”列');
+
+            const students = [];
+            const ids = new Set();
+            rows.slice(1).forEach((row, index) => {
+                if (!row.some(value => String(value ?? '').trim())) return;
+
+                const rawId = row[idColumn];
+                if (typeof rawId === 'number' && !Number.isSafeInteger(rawId)) {
+                    throw new Error(`第${index + 2}行学号精度不安全，请将Excel学号列设为文本`);
+                }
+                const id = String(rawId ?? '').trim();
+                const name = String(row[nameColumn] ?? '').trim();
+                if (id.startsWith('legacy:')) throw new Error('学号不能以内部保留前缀legacy:开头');
+                if (!id || !name) throw new Error(`第${index + 2}行缺少学号或姓名`);
+                if (ids.has(id)) throw new Error(`学号重复：${id}`);
+
+                ids.add(id);
+                students.push({ id, name, row });
+            });
+            if (!students.length) throw new Error('未找到有效学生数据');
+            return students;
+        }
+
+        function migrateLegacyStudent(name, key) {
+            if (name === key || Object.hasOwn(studentDirectory, name) || !Object.hasOwn(recordData, name)) return;
+
+            for (const store of [recordData, statsData, lastRandomTime]) {
+                if (!Object.hasOwn(store, name)) continue;
+                if (!Object.hasOwn(store, key)) store[key] = store[name];
+                delete store[name];
+            }
+            latestRandomNames = latestRandomNames.map(previous => previous === name ? key : previous);
+        }
+
+        function updateStudentNameCounts() {
+            studentNameCounts = new Map();
+            for (const { name } of Object.values(studentDirectory)) {
+                studentNameCounts.set(name, (studentNameCounts.get(name) || 0) + 1);
+            }
+        }
+
+        function studentName(key) {
+            return studentDirectory[key]?.name ?? key;
+        }
+
+        function studentLabel(key) {
+            const student = studentDirectory[key];
+            if (!student) return key;
+
+            return studentNameCounts.get(student.name) > 1 ? `${student.name}（${student.id}）` : student.name;
+        }
+
+        function initializeRecords() {
+            studentKeys.forEach(key => {
+                if (!Object.hasOwn(recordData, key)) {
+                    recordData[key] = { answered: 0, ratings: { A: 0, B: 0, C: 0 } };
                 }
             });
         }
 
-        // 从Excel导入统计数据
-        function importStatsFromExcel(excelData, nameColumnIndex) {
-            const headers = excelData[0];
+        function importStatsFromExcel(students, headers) {
+            const answerColumn = headers.indexOf('回答次数');
+            const ratingColumns = ['A', 'B', 'C'].map(rating => [rating, headers.indexOf(`${rating}次数`)]);
+            const count = value => Math.max(0, parseInt(value, 10) || 0);
 
-            // 查找统计列的索引
-            const colIndices = {
-                A: headers.indexOf('A次数'),
-                B: headers.indexOf('B次数'),
-                C: headers.indexOf('C次数'),
-                total: headers.indexOf('回答次数'),
-                score: headers.indexOf('总分')
-            };
-
-            // 从第2行开始导入数据
-            excelData.slice(1).forEach(row => {
-                const name = row[nameColumnIndex];
-                if (name && nameData.includes(name)) {
-                    recordData[name] = {
-                        answered: parseInt(row[colIndices.total] || 0),
-                        ratings: {
-                            A: parseInt(row[colIndices.A] || 0),
-                            B: parseInt(row[colIndices.B] || 0),
-                            C: parseInt(row[colIndices.C] || 0)
-                        }
-                    };
-                }
+            students.forEach(({ id, row }) => {
+                recordData[`id:${id}`] = {
+                    answered: count(row[answerColumn]),
+                    ratings: Object.fromEntries(ratingColumns.map(([rating, column]) => [rating, count(row[column])]))
+                };
             });
         }
 
@@ -611,18 +785,18 @@
             nameContainer.innerHTML = '';
             nameElements = [];
 
-            nameData.forEach((name, index) => {
+            studentKeys.forEach((name, index) => {
                 const nameBtn = document.createElement('button');
 
-                // 设置默认背景色为白色
-                nameBtn.className = 'name-btn bg-white text-neutral h-16 btn-shadow hover:bg-gray-100 border border-gray-200';
+                // 设置默认按钮样式
+                nameBtn.className = 'name-btn name-candidate h-16 btn-shadow border';
 
-                // 如果已被选中过，设置为黄色
+                // 恢复已抽中状态
                 if (statsData[name] && statsData[name].status === 'yellow') {
-                    nameBtn.className = 'name-btn bg-yellow-300 text-neutral h-16 btn-shadow hover:bg-yellow-400';
+                    nameBtn.className = 'name-btn theme-button name-answered h-16 btn-shadow border';
                 }
 
-                nameBtn.textContent = `${index + 1}. ${name}`;
+                nameBtn.textContent = `${index + 1}. ${studentLabel(name)}`;
                 nameBtn.dataset.index = index;
                 nameBtn.dataset.name = name;
 
@@ -643,12 +817,12 @@
             // 重置所有按钮颜色
             nameElements.forEach(el => {
                 if (!statsData[el.dataset.name] || statsData[el.dataset.name].status !== 'yellow') {
-                    el.className = 'name-btn bg-white text-neutral h-16 btn-shadow hover:bg-gray-100 border border-gray-200';
+                    el.className = 'name-btn name-candidate h-16 btn-shadow border';
                 }
             });
 
-            // 设置选中的名字为黄色
-            btn.className = 'name-btn bg-yellow-300 text-neutral h-16 btn-shadow hover:bg-yellow-400';
+            // 标记为已抽中
+            btn.className = 'name-btn theme-button name-answered h-16 btn-shadow border';
 
             // 更新统计数据
             const now = Date.now();
@@ -664,21 +838,26 @@
             saveToLocalStorage();
         }
 
+        function stopRandomDrawing() {
+            clearInterval(randomInterval);
+            isRandomizing = false;
+            randomBtn.setAttribute('aria-pressed', 'false');
+            randomBtn.innerHTML = '<i class="fa fa-random mr-2"></i>随机';
+        }
+
         // 开始/停止随机
         function toggleRandom() {
             if (isRandomizing) {
                 // 停止随机
-                clearInterval(randomInterval);
-                isRandomizing = false;
-                randomBtn.innerHTML = '<i class="fa fa-random mr-2"></i>随机';
+                stopRandomDrawing();
 
                 const now = Date.now();
                 latestRandomNames = []; // 重置最新随机名字数组
 
-                // 将最后选中的变为黄色
+                // 将最后选中的名单标记为已抽中
                 nameElements.forEach(el => {
-                    if (el.classList.contains('bg-accent')) {
-                        el.className = 'name-btn bg-yellow-300 text-neutral h-16 btn-shadow hover:bg-yellow-400';
+                    if (el.classList.contains('name-drawing')) {
+                        el.className = 'name-btn theme-button name-answered h-16 btn-shadow border';
 
                         // 更新统计数据
                         const name = el.dataset.name;
@@ -711,6 +890,7 @@
                 }
 
                 isRandomizing = true;
+                randomBtn.setAttribute('aria-pressed', 'true');
                 randomBtn.innerHTML = '<i class="fa fa-pause mr-2"></i>停止';
 
                 // 随机选择
@@ -718,7 +898,7 @@
                     // 重置所有未选中按钮颜色
                     nameElements.forEach(el => {
                         if (!(statsData[el.dataset.name] && statsData[el.dataset.name].status === 'yellow')) {
-                            el.className = 'name-btn bg-white text-neutral h-16 btn-shadow hover:bg-gray-100 border border-gray-200';
+                            el.className = 'name-btn name-candidate h-16 btn-shadow border';
                         }
                     });
 
@@ -729,9 +909,9 @@
                         selectedIndices.add(randomIndex);
                     }
 
-                    // 设置选中的名字为红色
+                    // 突出显示正在抽取的名单
                     selectedIndices.forEach(index => {
-                        availableNames[index].className = 'name-btn bg-accent text-white h-16 btn-shadow hover:bg-accent/90';
+                        availableNames[index].className = 'name-btn theme-button name-drawing h-16 btn-shadow';
                     });
                 }, 100);
 
@@ -743,19 +923,17 @@
         // 重置所有
         function resetAll() {
             if (isRandomizing) {
-                clearInterval(randomInterval);
-                isRandomizing = false;
-                randomBtn.innerHTML = '<i class="fa fa-random mr-2"></i>随机';
+                stopRandomDrawing();
             }
 
             // 重置按钮状态
             nameElements.forEach(el => {
-                el.className = 'name-btn bg-white text-neutral h-16 btn-shadow hover:bg-gray-100 border border-gray-200';
+                el.className = 'name-btn name-candidate h-16 btn-shadow border';
             });
 
             // 重置状态数据
-            statsData = {};
-            lastRandomTime = {}; // 重置随机时间
+            statsData = Object.create(null);
+            lastRandomTime = Object.create(null); // 重置随机时间
             latestRandomNames = []; // 重置最新随机名字数组
 
             // 更新UI
@@ -791,26 +969,25 @@
                 } else if (lastRandomTime[b]) {
                     return 1;
                 } else {
-                    const indexA = nameData.indexOf(a);
-                    const indexB = nameData.indexOf(b);
+                    const indexA = studentKeys.indexOf(a);
+                    const indexB = studentKeys.indexOf(b);
                     return indexA - indexB;
                 }
             });
 
             if (sortedNames.length === 0) {
-                recordContainer.innerHTML = '<div class="col-span-full text-center text-gray-500 py-6">暂无答题记录</div>';
+                recordContainer.innerHTML = `
+                    <div class="col-span-full text-center py-6">
+                        <p class="questioning-section-title"><span>暂无答题记录</span></p>
+                    </div>
+                `;
                 return;
             }
 
             sortedNames.forEach(name => {
-                const index = nameData.indexOf(name);
+                const index = studentKeys.indexOf(name);
                 const recordCard = document.createElement('div');
-                recordCard.className = 'stats-card bg-green-50 border-green-200';
-
-                // 高亮最新随机的内容（多个）
-                if (latestRandomNames.includes(name)) {
-                    recordCard.classList.add('blink');
-                }
+                recordCard.className = 'stats-card';
 
                 const ratings = recordData[name].ratings;
                 const totalScore = getTotalScore(recordData[name]);
@@ -818,8 +995,7 @@
 
                 ['A', 'B', 'C'].forEach(rating => {
                     ratingBtnsHTML += `
-                        <button class="rating-btn ml-1 ${getRatingColor(rating)}" 
-                                data-name="${name}" 
+                        <button class="rating-btn ml-1" 
                                 data-rating="${rating}">
                             ${rating} (${ratings[rating]})
                         </button>
@@ -828,8 +1004,8 @@
 
                 recordCard.innerHTML = `
                     <div class="flex justify-between items-center mb-2">
-                        <h3 class="font-medium">${index + 1}. ${name}</h3>
-                        <span class="text-sm font-semibold bg-green-100 text-green-800 px-2 py-1 rounded">
+                        <h3></h3>
+                        <span class="text-sm px-2 py-1 rounded border border-white/50">
                             总分: ${totalScore}
                         </span>
                     </div>
@@ -837,7 +1013,7 @@
                         <span class="mr-2">评价:</span>
                         ${ratingBtnsHTML}
                     </div>
-                    <div class="mt-3 text-sm text-gray-600">
+                    <div class="mt-3 text-sm">
                         <div class="flex justify-between">
                             <span>A次数: ${ratings.A}</span>
                             <span>B次数: ${ratings.B}</span>
@@ -850,9 +1026,12 @@
                     </div>
                 `;
 
+                const label = studentLabel(name);
+                recordCard.querySelector('h3').textContent = index < 0 ? label : `${index + 1}. ${label}`;
+
                 // 添加评分按钮事件
                 ['A', 'B', 'C'].forEach(rating => {
-                    const btn = recordCard.querySelector(`[data-name="${name}"][data-rating="${rating}"]`);
+                    const btn = recordCard.querySelector(`[data-rating="${rating}"]`);
                     btn.addEventListener('click', () => addRating(name, rating));
                 });
 
@@ -865,16 +1044,6 @@
             return record.ratings.A * RATING_SCORES.A +
                 record.ratings.B * RATING_SCORES.B +
                 record.ratings.C * RATING_SCORES.C;
-        }
-
-        // 获取评价等级的颜色
-        function getRatingColor(rating) {
-            switch (rating) {
-                case 'A': return 'bg-green-100 text-green-800 hover:bg-green-200';
-                case 'B': return 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200';
-                case 'C': return 'bg-red-100 text-red-800 hover:bg-red-200';
-                default: return 'bg-gray-100 text-gray-800';
-            }
         }
 
         // 添加评价
@@ -891,17 +1060,20 @@
             saveToLocalStorage();
         }
 
-        // 重置统计数据 - 优化版本：清除缓存并刷新网页
-        function resetStats() {
-            if (confirm('确定要重置所有统计数据、清除缓存并刷新网页吗？此操作不可恢复！')) {
-                // 清除本地存储数据
-                localStorage.removeItem('nameDrawingRecord');
-                localStorage.removeItem('nameDrawingStats');
-                localStorage.removeItem('lastRandomTime');
-                localStorage.removeItem('latestRandomNames');
+        // 清除缓存并刷新页面
+        function clearCacheAndRefresh() {
+            if (confirm('确定要清除页面缓存并刷新吗？')) {
+                try {
+                    // 清除本地存储
+                    LEGACY_KEYS.forEach(key => localStorage.removeItem(key));
+                    localStorage.removeItem(STORAGE_KEY);
 
-                // 强制刷新页面，清除缓存
-                location.reload(true);
+                    // 强制刷新页面（不使用缓存）
+                    window.location.reload(true);
+                } catch (error) {
+                    console.error('清除缓存时出错:', error);
+                    alert('清除缓存时出错，请手动刷新页面');
+                }
             }
         }
 
@@ -909,15 +1081,16 @@
         function exportStatsData() {
             try {
                 // 创建导出数据
-                const exportData = [['姓名', '回答次数', 'A次数', 'B次数', 'C次数', '总分']];
+                const exportData = [['学号', '姓名', '回答次数', 'A次数', 'B次数', 'C次数', '总分']];
 
                 // 添加每个学生的数据
-                nameData.forEach(name => {
+                studentKeys.forEach(name => {
                     const record = recordData[name] || { answered: 0, ratings: { A: 0, B: 0, C: 0 } };
                     const totalScore = getTotalScore(record);
 
                     exportData.push([
-                        name,
+                        studentDirectory[name].id,
+                        studentName(name),
                         record.answered,
                         record.ratings.A,
                         record.ratings.B,
@@ -953,50 +1126,115 @@
             return num < 10 ? '0' + num : num;
         }
 
+
+        function syncQuestioningControls(count) {
+            const total = studentKeys.length;
+            totalCountElement.textContent = total;
+            randomCount.max = Math.max(total, 1);
+            randomCount.value = count;
+            updateRandomCount();
+            renderNameButtons();
+            randomBtn.disabled = total === 0;
+            resetBtn.disabled = total === 0;
+            exportStatsBtn.disabled = total === 0;
+            randomCount.disabled = total === 0;
+        }
+
         // 保存到本地存储
         function saveToLocalStorage() {
-            localStorage.setItem('nameDrawingRecord', JSON.stringify(recordData));
-            localStorage.setItem('nameDrawingStats', JSON.stringify(statsData));
-            localStorage.setItem('lastRandomTime', JSON.stringify(lastRandomTime));
-            localStorage.setItem('latestRandomNames', JSON.stringify(latestRandomNames)); // 保存最新随机的名字数组
+            if (storageRecoveryRequired) return;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    version: 1,
+                    studentKeys,
+                    studentDirectory,
+                    selectedCount,
+                    recordData,
+                    statsData,
+                    lastRandomTime,
+                    latestRandomNames
+                }));
+            } catch (error) {
+                fileInfo.textContent = '本机保存失败，请及时导出数据，避免刷新后丢失。';
+                console.error('本机保存失败', error);
+            }
+        }
+
+        function readLegacyQuestioningData() {
+            const values = LEGACY_KEYS.map(key => localStorage.getItem(key));
+            if (values.every(value => value === null)) return null;
+            const [records, students, stats, times, latest] = values;
+            // 旧缓存只有历史记录和学生信息，没有保存最后一次导入的名单顺序。
+            return {
+                version: 1,
+                studentKeys: [],
+                studentDirectory: JSON.parse(students ?? '{}'),
+                selectedCount: 1,
+                recordData: JSON.parse(records ?? '{}'),
+                statsData: JSON.parse(stats ?? '{}'),
+                lastRandomTime: JSON.parse(times ?? '{}'),
+                latestRandomNames: JSON.parse(latest ?? '[]')
+            };
+        }
+
+        function validateQuestioningSnapshot(snapshot) {
+            if (snapshot?.version !== 1) throw new Error('缓存版本异常');
+            const { studentKeys: keys, studentDirectory: students, selectedCount: count,
+                recordData: records, statsData: stats, lastRandomTime: times, latestRandomNames: latest } = snapshot;
+            const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+            if (![students, records, stats, times].every(isObject)) throw new Error('缓存答题数据异常');
+            if (Object.values(students).some(student => !student ||
+                typeof student.id !== 'string' || typeof student.name !== 'string')) {
+                throw new Error('缓存学生信息异常');
+            }
+            if (!Array.isArray(keys) || new Set(keys).size !== keys.length ||
+                keys.some(key => typeof key !== 'string' || !Object.hasOwn(students, key) || !Object.hasOwn(records, key))) {
+                throw new Error('缓存学生名单异常');
+            }
+            const isCount = value => Number.isSafeInteger(value) && value >= 0;
+            if (Object.values(records).some(record => !record || !isCount(record.answered) ||
+                !record.ratings || ['A', 'B', 'C'].some(rating => !isCount(record.ratings[rating])))) {
+                throw new Error('缓存评分记录异常');
+            }
+            if (!Number.isInteger(count) || count < 1 || count > Math.max(keys.length, 1) ||
+                !Array.isArray(latest) || latest.some(key => typeof key !== 'string')) {
+                throw new Error('缓存抽取状态异常');
+            }
         }
 
         // 从本地存储加载
         function loadFromLocalStorage() {
-            const savedRecord = localStorage.getItem('nameDrawingRecord');
-            const savedStats = localStorage.getItem('nameDrawingStats');
-            const savedLastRandomTime = localStorage.getItem('lastRandomTime');
-            const savedLatestRandomNames = localStorage.getItem('latestRandomNames');
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const snapshot = raw === null ? readLegacyQuestioningData() : JSON.parse(raw);
+                if (raw === null && snapshot === null) return;
 
-            if (savedRecord) {
-                recordData = JSON.parse(savedRecord);
-            }
+                validateQuestioningSnapshot(snapshot);
 
-            if (savedStats) {
-                statsData = JSON.parse(savedStats);
-            }
-
-            if (savedLastRandomTime) {
-                lastRandomTime = JSON.parse(savedLastRandomTime);
-            }
-
-            if (savedLatestRandomNames) {
-                latestRandomNames = JSON.parse(savedLatestRandomNames);
+                studentKeys = snapshot.studentKeys;
+                studentDirectory = Object.assign(Object.create(null), snapshot.studentDirectory);
+                recordData = Object.assign(Object.create(null), snapshot.recordData);
+                statsData = Object.assign(Object.create(null), snapshot.statsData);
+                lastRandomTime = Object.assign(Object.create(null), snapshot.lastRandomTime);
+                latestRandomNames = snapshot.latestRandomNames;
+                updateStudentNameCounts();
+                syncQuestioningControls(snapshot.selectedCount);
+                if (studentKeys.length) fileInfo.textContent = `已加载 ${studentKeys.length} 名学生`;
+                if (raw === null) saveToLocalStorage();
+            } catch (error) {
+                storageRecoveryRequired = true;
+                fileInfo.textContent = `缓存读取失败，原缓存已保留：${error.message}`;
+                console.error(error);
             }
         }
 
-        // 滚动到随机名单区域
         function scrollToRandomList() {
-            if (randomListSection) {
-                randomListSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            randomListSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        // 滚动到数据统计区域
         function scrollToStatsSection() {
-            if (statsSection) {
-                statsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
+            statsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
         // 初始化应用
@@ -1054,9 +1292,6 @@
 	        setInterval(updateDisplay, 1000);
 	        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startSync); else startSync();
 	    })();
-	    </script>
-	    <script>
-		    fetch('https://api.shijian.online/timestamp/').then(function(r){return r.json();}).then(function(d){var y=new Date(d.data.timestamp).getFullYear();document.querySelectorAll('.footer-link,.footer-copyright').forEach(function(e){e.innerHTML=e.innerHTML.replace(/\d{4}/,y);});}).catch(function(){});
 	    </script>
 	
 	</body>
