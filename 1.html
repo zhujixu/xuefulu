@@ -6,6 +6,31 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>上传下载 学府路1号 xuefulu.ai</title>
+  <script>
+    (() => {
+      const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
+      document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
+      document.addEventListener('DOMContentLoaded', () => {
+        updateThemeButtons(document.querySelector('.theme-switch'));
+      });
+
+      function updateThemeButtons(group) {
+        const theme = document.documentElement.dataset.theme;
+        for (const button of group.querySelectorAll('[data-theme-choice]')) {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
+        }
+      }
+
+      document.addEventListener('click', event => {
+        const button = event.target.closest('.theme-switch button[data-theme-choice]');
+        if (!button) return;
+
+        const theme = button.dataset.themeChoice;
+        document.documentElement.dataset.theme = theme;
+        updateThemeButtons(button.parentElement);
+      });
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
   <style>
     :root {
@@ -14,10 +39,15 @@
       --text-secondary: #86868b;
       --glass-bg: rgba(255, 255, 255, 0.85);
       --glass-hover: rgba(255, 255, 255, 0.95);
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --accent-soft: rgba(0, 113, 227, 0.1);
-      --accent-glow: rgba(0, 113, 227, 0.3);
+      --xiaohongshu-rgb: 255 36 66;
+      --wechat-rgb: 7 193 96;
+      --azi-rgb: 105 5 150;
+      --orange-rgb: 255 107 0;
+      --accent-rgb: var(--xiaohongshu-rgb);
+      --accent: rgb(var(--accent-rgb));
+      --accent-hover: #e91e3b;
+      --accent-soft: rgb(var(--accent-rgb) / 0.1);
+      --accent-glow: rgb(var(--accent-rgb) / 0.3);
       --border-subtle: rgba(0, 0, 0, 0.06);
       --glass-border: var(--border-subtle);
       --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.06);
@@ -65,7 +95,7 @@
       right: -5%;
       width: min(500px, 50vw);
       height: min(500px, 50vw);
-      background: radial-gradient(circle, rgba(0,113,227,0.06) 0%, transparent 70%);
+      background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.06) 0%, transparent 70%);
     }
 
     .bg-orb-2 {
@@ -147,7 +177,6 @@
     }
 
     .links-header {
-      --wechat-green: #07c160;
       display: inline-grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: center;
@@ -173,16 +202,15 @@
     }
 
     @media (hover: hover) {
-      .other-links-link:not(.wechat-link):hover {
-        background: var(--wechat-green);
+      .other-links-link:hover {
+        background: var(--accent);
         color: #fff;
       }
     }
 
-    .wechat-link {
-      background: var(--wechat-green);
+    .other-links-link[aria-current="page"] {
+      background: var(--accent);
       color: #fff;
-      box-shadow: 0 1px 2px rgba(7, 193, 96, 0.25);
     }
 
     .other-links-link:focus-visible {
@@ -468,6 +496,58 @@
         break-inside: avoid;
       }
     }
+    :root[data-theme="wechat"] {
+      --accent-rgb: var(--wechat-rgb);
+      --accent-hover: #06ad56;
+    }
+
+    :root[data-theme="azi"] {
+      --accent-rgb: var(--azi-rgb);
+      --accent-hover: #590480;
+    }
+
+    :root[data-theme="orange"] {
+      --accent-rgb: var(--orange-rgb);
+      --accent-hover: #d95b00;
+    }
+
+    .theme-switch {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      margin: 2px auto 0;
+      width: fit-content;
+    }
+
+    .theme-switch button {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 26px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .theme-switch button::before {
+      content: "";
+      width: 56px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgb(var(--swatch-rgb));
+    }
+
+    .theme-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+    .theme-switch [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+    .theme-switch [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+    .theme-switch [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+    .theme-switch [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
   </style>
 </head>
 
@@ -490,14 +570,20 @@
           <span class="time-sync-status" id="timeSyncStatus"></span>
         </span>
       </div>
+      <div class="theme-switch" role="group" aria-label="页面配色">
+        <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="false"></button>
+        <button type="button" data-theme-choice="wechat" aria-label="微绿" title="微绿" aria-pressed="false"></button>
+        <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
+        <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+      </div>
     </header>
 
     <main class="main-content">
       <section class="links-container">
         <nav class="links-header" aria-label="快捷链接">
-          <a href="https://filehelper.weixin.qq.com/" target="_blank" rel="noopener noreferrer" class="other-links-link wechat-link">微信传输</a>
           <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="other-links-link"
             title="学府路1号首页">学府路 1 号</a>
+          <a href="https://filehelper.weixin.qq.com/" target="_blank" rel="noopener noreferrer" class="other-links-link wechat-link">微信传输</a>
           <a href="https://xuefulu.ai/0.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
             title="其他链接">其他链接</a>
           <a href="https://xuefulu.ai/1.html" target="_blank" rel="noopener noreferrer" class="other-links-link"
