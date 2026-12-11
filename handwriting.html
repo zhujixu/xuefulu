@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Handwriting Whiteboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Patrick+Hand&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --dock-bg: rgba(255, 255, 255, 0.92);
+      --dock-border: rgba(44, 42, 38, 0.12);
+      --dock-shadow: 0 10px 30px rgba(20, 24, 31, 0.12);
+      --text: #22201d;
+      --muted: #6e6a63;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: #e9e6de;
+    }
+
+    /* 电子白板主画布区域 */
+    .board-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      transition: background 0.2s ease;
+    }
+
+    .board-surface {
+      --board-inline-padding: clamp(48px, 7vw, 120px);
+      position: relative;
+      min-height: 100vh;
+      width: 100%;
+      padding: 92px var(--board-inline-padding) 120px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #paperLinesLayer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      pointer-events: none;
+      background-repeat: repeat;
+      z-index: 0;
+    }
+
+    #drawCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+      touch-action: none;
+    }
+
+    #drawCanvas.active-draw {
+      pointer-events: auto;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l3.6-0.9L20.2 6.5a2.1 2.1 0 0 0-3-3L3.6 17.1Z' fill='%23ffffff' stroke='%231d1d1f' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M15.2 5.5l3.3 3.3' stroke='%231d1d1f' stroke-width='1.5'/%3E%3Cpath d='M3 21l2.2-0.6-1.6-1.6Z' fill='%231d1d1f'/%3E%3C/svg%3E") 3 21, auto;
+    }
+
+    #drawCanvas.active-erase {
+      pointer-events: auto;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cpath d='M16.2 3.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9.8 20.2H4.2L2.8 18.8a2 2 0 0 1 0-2.8Z' fill='%23ffffff' stroke='%23222222' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M16.2 3.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L17.5 12.5 12.5 7.5Z' fill='%23ff8fa3' stroke='%23222222' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 26, auto;
+    }
+
+    /* 四种纸张背景 */
+    .paper-white {
+      background-color: #ffffff;
+    }
+
+    .paper-cream {
+      background-color: #fbf6e9;
+    }
+
+    .paper-lined {
+      background-color: #fffef9;
+      background-repeat: repeat;
+    }
+
+    .paper-fourline {
+      background-color: #fffef9;
+      background-repeat: repeat;
+    }
+
+    /* 直接在白板上书写的输入区 */
+    #boardInput {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      flex: 1;
+      min-height: calc(100vh - 220px);
+      border: none;
+      outline: none;
+      resize: none;
+      background: transparent;
+      font-family: "Patrick Hand", "Segoe Print", cursive;
+      font-style: oblique 7deg;
+      font-size: 32px;
+      line-height: 1.7;
+      letter-spacing: 0.5px;
+      color: var(--ink-color, #1d1d1f);
+      overflow: hidden;
+      overflow-wrap: break-word;
+      caret-color: var(--accent);
+    }
+
+    #boardInput::placeholder {
+      color: rgba(110, 106, 99, 0.38);
+    }
+
+    #boardInput.has-text-colors {
+      color: transparent;
+    }
+
+    #boardInput.has-text-colors::selection {
+      background: rgb(37 99 235 / 25%);
+      color: transparent;
+    }
+
+    #lineControls {
+      --line-controls-gutter: 44px;
+      position: absolute;
+      inset-inline: calc(var(--board-inline-padding) - var(--line-controls-gutter));
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .line-control {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+    }
+
+    .line-control:has(input:checked)::before {
+      content: "";
+      position: absolute;
+      inset: 4px 0;
+      z-index: -1;
+      border-radius: 6px;
+      background: rgb(37 99 235 / 12%);
+    }
+
+    .line-control input,
+    .line-control button {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .line-control input {
+      width: 18px;
+      height: 18px;
+      margin-inline: 12px;
+      accent-color: var(--accent);
+    }
+
+    .line-control button {
+      position: absolute;
+      left: clamp(38px, calc(var(--line-controls-gutter) + var(--line-end)), calc(100% - 28px));
+      bottom: calc((var(--text-line-height) - 28px) / 2);
+      visibility: hidden;
+      width: 28px;
+      height: 28px;
+      border: 1px solid #f5d5d1;
+      border-radius: 8px;
+      background: #fff5f4;
+      color: #b42318;
+    }
+
+    .line-control button::before,
+    .line-control button::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .line-control button::before {
+      top: 6px;
+      width: 14px;
+      height: 5px;
+      border-bottom: 1.5px solid currentColor;
+      background: linear-gradient(currentColor, currentColor) center top / 6px 1.5px no-repeat;
+    }
+
+    .line-control button::after {
+      top: 12px;
+      width: 11px;
+      height: 9px;
+      border: 1.5px solid currentColor;
+      border-top: 0;
+      border-radius: 0 0 3px 3px;
+      background: linear-gradient(currentColor, currentColor) center 1px / 1px 4px no-repeat;
+    }
+
+    .line-control:has(input:checked) button {
+      visibility: visible;
+    }
+
+    .line-control button:hover {
+      background: #ffe5e1;
+    }
+
+    /* 顶部 & 底部悬浮工具栏（单行紧凑设计） */
+    .top-dock,
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 8px;
+      padding: 6px 12px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--dock-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--dock-border);
+      border-radius: 14px;
+      box-shadow: var(--dock-shadow);
+      white-space: nowrap;
+    }
+
+    .top-dock::-webkit-scrollbar,
+    .bottom-dock::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-dock {
+      top: 14px;
+    }
+
+    .bottom-dock {
+      bottom: 14px;
+    }
+
+    .brand {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      padding-right: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .divider {
+      width: 1px;
+      height: 18px;
+      background: var(--dock-border);
+      flex-shrink: 0;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.045);
+      padding: 2px;
+      border-radius: 9px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--accent);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      opacity: 0.72;
+    }
+
+    .swatch:hover {
+      transform: scale(1.12);
+      opacity: 0.95;
+    }
+
+    .swatch.active {
+      transform: scale(1.18);
+      opacity: 1;
+    }
+
+    .text-sliders {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .slider-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .slider-chip input[type="range"] {
+      width: 56px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 30px;
+      text-align: right;
+      color: var(--text);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--dock-border);
+      background: #ffffff;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f5f4f0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      background: rgba(24, 24, 27, 0.9);
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .board-surface {
+        --board-inline-padding: 48px;
+        padding-block: 80px 92px;
+      }
+    }
+
+    @media print {
+      html,
+      body,
+      .board-viewport {
+        height: auto;
+        overflow: visible;
+      }
+      .top-dock,
+      .bottom-dock,
+      .toast,
+      #lineControls {
+        display: none !important;
+      }
+      .board-surface {
+        padding: 24px 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 顶部悬浮工具栏：字体 / 颜色 / 纸张 -->
+  <header class="top-dock">
+    <button class="btn" id="languageBtn" data-i18n-label="switchLanguage" data-i18n-title="switchLanguage"
+      aria-label="Switch to Chinese" title="Switch to Chinese" type="button">
+      <span lang="zh-CN">中文</span>
+    </button>
+
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span data-i18n="pageTitle">Handwriting Whiteboard</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 字体选择：标准、衡水体、自然随笔（默认衡水体） -->
+    <div class="seg-group" id="fontGroup" data-i18n-label="fontGroup" aria-label="Font">
+      <button
+        class="seg-btn"
+        data-font="Georgia, 'Times New Roman', serif"
+        data-slant="0"
+        data-i18n="standard"
+        type="button"
+      >
+        Standard
+      </button>
+      <button
+        class="seg-btn active"
+        data-font="'Patrick Hand', 'Segoe Print', cursive"
+        data-slant="7"
+        data-i18n="hengshui"
+        type="button"
+      >
+        Hengshui
+      </button>
+      <button
+        class="seg-btn"
+        data-font="'Caveat', 'Segoe Script', cursive"
+        data-slant="0"
+        data-i18n="casual"
+        type="button"
+      >
+        Casual
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 墨水颜色：黑色 & xuefulu.ai 第一种主题色 -->
+    <div class="swatch-row" id="swatchRow" data-i18n-label="inkColor" aria-label="Ink color">
+      <button class="swatch active" data-color="#1d1d1f" style="background: #1d1d1f;" data-i18n-label="black" data-i18n-title="black" aria-label="Black" title="Black" type="button"></button>
+      <button class="swatch" data-color="#ff2442" style="background: #ff2442;" data-i18n-label="red" data-i18n-title="red" aria-label="Red" title="Red" type="button"></button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- 保留四个纸张背景 -->
+    <div class="seg-group" id="paperGroup" data-i18n-label="paperGroup" aria-label="Paper background">
+      <button class="seg-btn active" data-paper="paper-white" data-i18n="white" type="button">White</button>
+      <button class="seg-btn" data-paper="paper-cream" data-i18n="cream" type="button">Cream</button>
+      <button class="seg-btn" data-paper="paper-lined" data-i18n="lined" type="button">Ruled</button>
+      <button class="seg-btn" data-paper="paper-fourline" data-i18n="fourLine" type="button">Four-line</button>
+    </div>
+  </header>
+
+  <!-- 全屏电子白板画布 -->
+  <main class="board-viewport paper-white" id="boardViewport">
+    <div class="board-surface" id="boardSurface">
+      <div id="paperLinesLayer" aria-hidden="true"></div>
+      <textarea
+        id="boardInput"
+        data-i18n-label="boardText"
+        aria-label="Whiteboard text"
+        spellcheck="false"
+      ></textarea>
+      <canvas id="drawCanvas"></canvas>
+      <div id="lineControls" role="group" data-i18n-label="lineControls" aria-label="Text line controls"></div>
+    </div>
+  </main>
+
+  <!-- 底部悬浮控制栏：模式 / 排版微调 / 操作 -->
+  <footer class="bottom-dock">
+    <!-- 模式切换：输入 / 画笔 / 橡皮 -->
+    <div class="seg-group" id="toolGroup" data-i18n-label="toolGroup" aria-label="Whiteboard mode">
+      <button class="seg-btn active" data-tool="text" data-i18n="text" type="button">Text</button>
+      <button class="seg-btn" data-tool="pen" data-i18n="pen" type="button">Pen</button>
+      <button class="seg-btn" data-tool="eraser" data-i18n="eraser" data-i18n-title="eraserHelp" type="button"
+        title="Drag to erase strokes. Click Eraser again to clear all ink.">Eraser</button>
+    </div>
+    <button class="btn" id="clearDrawBtn" data-i18n="clearInk" type="button">Clear ink</button>
+
+    <div class="divider"></div>
+
+    <div class="text-sliders" id="textSliders">
+      <label class="slider-chip">
+        <span data-i18n="fontSize">Font size</span>
+        <input id="fontSize" type="range" min="32" max="68" value="32" />
+        <span class="slider-val" id="fontSizeVal">32px</span>
+      </label>
+
+      <label class="slider-chip">
+        <span data-i18n="slant">Slant</span>
+        <input id="slantAngle" type="range" min="0" max="15" step="1" value="7" />
+        <span class="slider-val" id="slantAngleVal">7°</span>
+      </label>
+
+      <label class="slider-chip">
+        <span data-i18n="lineHeight">Line spacing</span>
+        <input id="lineHeight" type="range" min="1.2" max="2.3" step="0.05" value="1.7" />
+        <span class="slider-val" id="lineHeightVal">1.70</span>
+      </label>
+    </div>
+
+    <label class="slider-chip" id="penSizeChip" style="display: none;">
+      <span data-i18n="penSize">Pen width</span>
+      <input id="penSize" type="range" min="2" max="16" step="1" value="4" />
+      <span class="slider-val" id="penSizeVal">4px</span>
+    </label>
+
+    <div class="divider"></div>
+
+    <div class="actions">
+      <button class="btn" id="sampleBtn" data-i18n="sample" type="button">Sample</button>
+      <button class="btn" id="clearBtn" data-i18n="clearText" type="button">Clear text</button>
+      <button class="btn" id="copyBtn" data-i18n="copy" type="button">Copy</button>
+      <button class="btn" id="printBtn" data-i18n="print" type="button">Print</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const boardViewport = document.getElementById("boardViewport");
+    const boardSurface = document.getElementById("boardSurface");
+    const paperLinesLayer = document.getElementById("paperLinesLayer");
+    const drawCanvas = document.getElementById("drawCanvas");
+    const drawCtx = drawCanvas.getContext("2d");
+    const boardInput = document.getElementById("boardInput");
+    const lineControls = document.getElementById("lineControls");
+    const toastEl = document.getElementById("toast");
+
+    const fontSizeInput = document.getElementById("fontSize");
+    const slantAngleInput = document.getElementById("slantAngle");
+    const lineHeightInput = document.getElementById("lineHeight");
+    const penSizeInput = document.getElementById("penSize");
+    const penSizeChip = document.getElementById("penSizeChip");
+    const textSliders = document.getElementById("textSliders");
+    const fontSizeVal = document.getElementById("fontSizeVal");
+    const slantAngleVal = document.getElementById("slantAngleVal");
+    const lineHeightVal = document.getElementById("lineHeightVal");
+    const penSizeVal = document.getElementById("penSizeVal");
+
+    const translations = {
+      en: {
+        pageTitle: "Handwriting Whiteboard",
+        switchLanguage: "Switch to Chinese",
+        fontGroup: "Font",
+        standard: "Standard",
+        hengshui: "Hengshui",
+        casual: "Casual",
+        inkColor: "Ink color",
+        black: "Black",
+        red: "Red",
+        paperGroup: "Paper background",
+        white: "White",
+        cream: "Cream",
+        lined: "Ruled",
+        fourLine: "Four-line",
+        boardText: "Whiteboard text",
+        lineControls: "Text line controls",
+        selectLine: (number) => `Select line ${number}`,
+        deleteLine: (number) => `Delete line ${number}`,
+        deleteLineHelp: "Delete entire line",
+        toolGroup: "Whiteboard mode",
+        text: "Text",
+        pen: "Pen",
+        eraser: "Eraser",
+        eraserHelp: "Drag to erase strokes. Click Eraser again to clear all ink.",
+        clearInk: "Clear ink",
+        fontSize: "Font size",
+        slant: "Slant",
+        lineHeight: "Line spacing",
+        penSize: "Pen width",
+        sample: "Sample",
+        clearText: "Clear text",
+        copy: "Copy",
+        print: "Print",
+        inkCleared: "All ink cleared",
+        boardEmpty: "The whiteboard is empty",
+        copied: "Copied to clipboard",
+        copyFailed: "Couldn't copy. Please copy the text manually."
+      },
+      "zh-CN": {
+        pageTitle: "手写白板",
+        switchLanguage: "切换到英文",
+        fontGroup: "选择字体",
+        standard: "标准",
+        hengshui: "衡水体",
+        casual: "自然随笔",
+        inkColor: "墨水颜色",
+        black: "黑色",
+        red: "主题红",
+        paperGroup: "纸张背景",
+        white: "纯白",
+        cream: "米黄信纸",
+        lined: "横线本",
+        fourLine: "四线三格",
+        boardText: "白板文字",
+        lineControls: "文字行操作",
+        selectLine: (number) => `选中第 ${number} 行`,
+        deleteLine: (number) => `删除第 ${number} 行`,
+        deleteLineHelp: "删除整行",
+        toolGroup: "白板模式",
+        text: "输入",
+        pen: "画笔",
+        eraser: "橡皮",
+        eraserHelp: "拖动擦除笔迹，再点橡皮可清除全部笔迹",
+        clearInk: "清除笔迹",
+        fontSize: "字号",
+        slant: "右倾",
+        lineHeight: "行距",
+        penSize: "笔粗",
+        sample: "示例",
+        clearText: "清空文字",
+        copy: "复制",
+        print: "打印",
+        inkCleared: "已清除全部笔迹",
+        boardEmpty: "白板当前为空",
+        copied: "已复制到剪贴板",
+        copyFailed: "复制失败，请手动复制"
+      }
+    };
+    const languageKey = "handwriting-whiteboard-language";
+    const languageBtn = document.getElementById("languageBtn");
+    let language = "en";
+    let activeToast;
+
+    function labelLineActions(row, index) {
+      const labels = translations[language];
+      row.firstElementChild.setAttribute("aria-label", labels.selectLine(index + 1));
+      row.lastElementChild.setAttribute("aria-label", labels.deleteLine(index + 1));
+      row.lastElementChild.title = labels.deleteLineHelp;
+    }
+
+    function setLanguage(nextLanguage) {
+      language = nextLanguage;
+      const labels = translations[language];
+      document.documentElement.lang = language;
+      document.title = labels.pageTitle;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = labels[node.dataset.i18n];
+      });
+      document.querySelectorAll("[data-i18n-label]").forEach((node) => {
+        node.setAttribute("aria-label", labels[node.dataset.i18nLabel]);
+      });
+      document.querySelectorAll("[data-i18n-title]").forEach((node) => {
+        node.title = labels[node.dataset.i18nTitle];
+      });
+
+      const switchLabel = languageBtn.firstElementChild;
+      switchLabel.lang = language === "en" ? "zh-CN" : "en";
+      switchLabel.textContent = language === "en" ? "中文" : "English";
+      Array.from(lineControls.children).forEach(labelLineActions);
+      if (activeToast) toastEl.textContent = labels[activeToast];
+    }
+
+    languageBtn.addEventListener("click", () => {
+      setLanguage(language === "en" ? "zh-CN" : "en");
+      updateBoardLayout();
+      try {
+        localStorage.setItem(languageKey, language);
+      } catch {
+        // The toggle still works when storage is unavailable.
+      }
+    });
+
+    const samples = [
+      "Hello World!\nThe quick brown fox jumps over the lazy dog.\nPractice makes perfect.",
+      "Dear teacher,\nThank you for your patience and encouragement.\nBest wishes,\nLi Hua",
+      "Where there is a will, there is a way.\nEvery day is a new beginning.",
+      "Stay hungry, stay foolish.\nKeep calm and carry on."
+    ];
+    let sampleIdx = -1;
+
+    const state = {
+      fontFamily: "'Patrick Hand', 'Segoe Print', cursive",
+      fontSize: 32,
+      lineHeight: 1.7,
+      slant: 7,
+      color: "#1d1d1f",
+      paper: "paper-white",
+      tool: "text",
+      penSize: 4
+    };
+
+    function showToast(key) {
+      activeToast = key;
+      toastEl.textContent = translations[language][key];
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        activeToast = undefined;
+        toastEl.classList.remove("show");
+      }, 2000);
+    }
+
+    const measureCanvas = document.createElement("canvas");
+    const measureCtx = measureCanvas.getContext("2d");
+
+    function getLineMetrics(ctx, linePx) {
+      const ref = ctx.measureText("Hxgyp");
+      const fontAscent = ref.fontBoundingBoxAscent ?? state.fontSize * 0.85;
+      const fontDescent = ref.fontBoundingBoxDescent ?? state.fontSize * 0.25;
+      const halfLeading = (linePx - (fontAscent + fontDescent)) / 2;
+      const baselineY = halfLeading + fontAscent;
+
+      const capAscent = ctx.measureText("Hbdhkl").actualBoundingBoxAscent || state.fontSize * 0.68;
+      const xAscent = ctx.measureText("xacemos").actualBoundingBoxAscent || state.fontSize * 0.45;
+      const descender = ctx.measureText("gjpqy").actualBoundingBoxDescent || state.fontSize * 0.22;
+
+      // 标准四线三格为等距三格（上格 = 中格 = 下格 = h），同时保持第3线为字体基线
+      const h = Math.max(xAscent, capAscent * 0.52, descender * 1.05);
+
+      return {
+        y1: baselineY - 2 * h,
+        y2: baselineY - h,
+        y3: baselineY,
+        y4: baselineY + h
+      };
+    }
+
+    const mirror = document.createElement("div");
+    mirror.style.cssText =
+      "position:absolute;z-index:1;left:var(--board-inline-padding);visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none;";
+    mirror.setAttribute("aria-hidden", "true");
+    boardInput.before(mirror);
+
+    let renderedText;
+    let renderedColors;
+    let textColors = [];
+    let editStart;
+
+    function renderTextColors() {
+      let offset = 0;
+      const lines = boardInput.value.split("\n");
+      Array.from(mirror.children).forEach((line, index) => {
+        const text = lines[index];
+        if (!text) {
+          line.textContent = "\u200b";
+        } else {
+          const content = document.createDocumentFragment();
+          let start = 0;
+          while (start < text.length) {
+            const color = textColors[offset + start];
+            let end = start + 1;
+            while (end < text.length && textColors[offset + end] === color) end++;
+            const segment = text.slice(start, end);
+            if (color) {
+              const span = document.createElement("span");
+              span.style.color = color;
+              span.textContent = segment;
+              content.appendChild(span);
+            } else {
+              content.append(segment);
+            }
+            start = end;
+          }
+          line.replaceChildren(content);
+        }
+        offset += text.length + 1;
+      });
+      const hasColors = textColors.some(Boolean);
+      boardInput.classList.toggle("has-text-colors", hasColors);
+      mirror.style.visibility = hasColors ? "visible" : "hidden";
+      renderedColors = textColors;
+    }
+
+    function updateTextColors() {
+      const previous = renderedText;
+      const next = boardInput.value;
+      const selectionStart = editStart;
+      editStart = undefined;
+      if (!textColors.length || previous === next) return;
+
+      let nextEnd = boardInput.selectionEnd;
+      let previousEnd = nextEnd + previous.length - next.length;
+      if (previousEnd < 0 || previous.slice(previousEnd) !== next.slice(nextEnd)) {
+        previousEnd = previous.length;
+        nextEnd = next.length;
+        while (previousEnd > 0 && nextEnd > 0 && previous[previousEnd - 1] === next[nextEnd - 1]) {
+          previousEnd--;
+          nextEnd--;
+        }
+      }
+
+      const prefixLimit = Math.min(previousEnd, nextEnd);
+      let start = Math.min(selectionStart ?? prefixLimit, prefixLimit);
+      if (previous.slice(0, start) !== next.slice(0, start)) {
+        start = 0;
+        while (start < prefixLimit && previous[start] === next[start]) start++;
+      }
+
+      const inherited = previousEnd > start ? textColors[start] :
+        previous[start - 1] === "\n" ? undefined : textColors[start - 1];
+      textColors = textColors.slice(0, start).concat(
+        Array(nextEnd - start).fill(inherited),
+        textColors.slice(previousEnd)
+      );
+    }
+
+    function updateLineControls(checkedLines = []) {
+      const text = boardInput.value;
+      const textChanged = text !== renderedText;
+      if (textChanged) {
+        const measurements = document.createDocumentFragment();
+        const controls = document.createDocumentFragment();
+        const lines = text ? text.split("\n") : [];
+        lines.forEach((_, index) => {
+          measurements.appendChild(document.createElement("div"));
+
+          const row = document.createElement("div");
+          row.className = "line-control";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = checkedLines[index] ?? false;
+          const removeButton = document.createElement("button");
+          removeButton.type = "button";
+          row.append(checkbox, removeButton);
+          labelLineActions(row, index);
+          controls.appendChild(row);
+        });
+        mirror.replaceChildren(measurements);
+        lineControls.replaceChildren(controls);
+        renderedText = text;
+      }
+      if (textChanged || textColors !== renderedColors) renderTextColors();
+
+      mirror.style.width = getComputedStyle(boardInput).width;
+      mirror.style.fontFamily = state.fontFamily;
+      mirror.style.fontSize = state.fontSize + "px";
+      mirror.style.lineHeight = state.lineHeight;
+      mirror.style.letterSpacing = "0.5px";
+      mirror.style.fontStyle = boardInput.style.fontStyle;
+      mirror.style.color = state.color;
+      mirror.style.top = boardInput.offsetTop + "px";
+      lineControls.style.top = boardInput.offsetTop + "px";
+      lineControls.style.setProperty("--text-line-height", state.fontSize * state.lineHeight + "px");
+
+      const caret = document.createRange();
+      const mirrorLeft = mirror.getBoundingClientRect().left;
+      const positions = Array.from(mirror.children, (line) => {
+        const last = line.lastChild;
+        const content = last.firstChild ?? last;
+        caret.setStart(content, content.length);
+        caret.collapse(true);
+        return {
+          height: line.getBoundingClientRect().height,
+          end: caret.getBoundingClientRect().right - mirrorLeft + 8
+        };
+      });
+      positions.forEach(({ height, end }, index) => {
+        const row = lineControls.children[index];
+        row.style.height = height + "px";
+        row.style.setProperty("--line-end", end + "px");
+      });
+    }
+
+    function countVisualLines() {
+      const text = boardInput.value;
+      if (!text) return 0;
+      const linePx = state.fontSize * state.lineHeight;
+      const trailingLine = text.endsWith("\n") ? 1 : 0;
+      return Math.max(1, Math.round(mirror.scrollHeight / linePx) - trailingLine);
+    }
+
+    function updatePaperLines() {
+      if (state.paper !== "paper-lined" && state.paper !== "paper-fourline") {
+        boardSurface.style.backgroundImage = "";
+        boardSurface.style.backgroundSize = "";
+        boardSurface.style.backgroundPosition = "";
+        paperLinesLayer.style.height = "0px";
+        paperLinesLayer.style.backgroundImage = "";
+        return;
+      }
+
+      const linePx = state.fontSize * state.lineHeight;
+      measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
+      const { y1, y2, y3, y4 } = getLineMetrics(measureCtx, linePx);
+      const padTop = parseFloat(getComputedStyle(boardSurface).paddingTop) || 0;
+      const tileW = 14;
+
+      if (state.paper === "paper-lined") {
+        paperLinesLayer.style.height = "0px";
+        paperLinesLayer.style.backgroundImage = "";
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="#d6e4f0" stroke-width="1"/></svg>`;
+        boardSurface.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+        boardSurface.style.backgroundSize = `${tileW}px ${linePx}px`;
+        boardSurface.style.backgroundPosition = `0 ${padTop}px`;
+        return;
+      }
+
+      // 四线三格：仅出现在有文字的行
+      boardSurface.style.backgroundImage = "";
+      boardSurface.style.backgroundSize = "";
+      boardSurface.style.backgroundPosition = "";
+
+      const lineCount = countVisualLines();
+      if (lineCount === 0) {
+        paperLinesLayer.style.height = "0px";
+        paperLinesLayer.style.backgroundImage = "";
+        return;
+      }
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke="rgba(100,145,190,0.55)" stroke-width="1"/><line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke="rgba(100,145,190,0.55)" stroke-width="1"/></svg>`;
+      paperLinesLayer.style.top = padTop + "px";
+      paperLinesLayer.style.height = (lineCount * linePx) + "px";
+      paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+      paperLinesLayer.style.backgroundSize = `${tileW}px ${linePx}px`;
+    }
+
+    function syncDrawCanvasSize() {
+      const w = boardSurface.clientWidth;
+      const h = boardSurface.scrollHeight;
+      const dpr = window.devicePixelRatio || 1;
+      const targetW = Math.round(w * dpr);
+      const targetH = Math.round(h * dpr);
+      if (drawCanvas.width === targetW && drawCanvas.height === targetH) return;
+
+      let backup = null;
+      if (drawCanvas.width > 0 && drawCanvas.height > 0) {
+        backup = document.createElement("canvas");
+        backup.width = drawCanvas.width;
+        backup.height = drawCanvas.height;
+        backup.getContext("2d").drawImage(drawCanvas, 0, 0);
+      }
+
+      drawCanvas.width = targetW;
+      drawCanvas.height = targetH;
+      drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (backup) {
+        drawCtx.drawImage(backup, 0, 0, backup.width / dpr, backup.height / dpr);
+      }
+    }
+
+    function autoResize() {
+      boardInput.style.height = "auto";
+      const minH = Math.max(window.innerHeight - 220, 300);
+      boardInput.style.height = Math.max(boardInput.scrollHeight, minH) + "px";
+      syncDrawCanvasSize();
+    }
+
+    function render() {
+      boardInput.style.fontFamily = state.fontFamily;
+      boardInput.style.fontSize = state.fontSize + "px";
+      boardInput.style.lineHeight = state.lineHeight;
+      boardInput.style.setProperty("--ink-color", state.color);
+      boardInput.style.fontStyle = state.slant ? `oblique ${state.slant}deg` : "normal";
+      updateBoardLayout();
+    }
+
+    function updateBoardLayout(checkedLines) {
+      autoResize();
+      updateLineControls(checkedLines);
+      updatePaperLines();
+    }
+
+    lineControls.addEventListener("click", (e) => {
+      const row = e.target.closest(".line-control");
+      if (!row || e.target.tagName !== "BUTTON" || !row.firstElementChild.checked) return;
+
+      const rows = Array.from(lineControls.children);
+      const index = rows.indexOf(row);
+      const lines = boardInput.value.split("\n");
+      const checkedLines = rows.map((item) => item.firstElementChild.checked);
+      const lineStart = lines.slice(0, index).reduce((offset, line) => offset + line.length + 1, 0);
+      const start = index === lines.length - 1 && index > 0 ? lineStart - 1 : lineStart;
+      const end = lineStart + lines[index].length + (index < lines.length - 1 ? 1 : 0);
+      textColors = textColors.slice(0, start).concat(textColors.slice(end));
+      lines.splice(index, 1);
+      checkedLines.splice(index, 1);
+      boardInput.value = lines.join("\n");
+      updateBoardLayout(checkedLines);
+
+      const nextRow = lineControls.children[index] ?? lineControls.lastElementChild;
+      (nextRow?.firstElementChild ?? boardInput).focus({ preventScroll: true });
+    });
+
+    // 点击白板空白区域时自动聚焦输入框
+    boardSurface.addEventListener("click", (e) => {
+      if (e.target !== boardInput && !lineControls.contains(e.target) && state.tool === "text") {
+        boardInput.focus();
+      }
+    });
+
+    boardInput.addEventListener("beforeinput", () => {
+      editStart = boardInput.selectionStart;
+    });
+    boardInput.addEventListener("input", () => {
+      updateTextColors();
+      updateBoardLayout();
+    });
+    window.addEventListener("resize", () => updateBoardLayout());
+
+    // 字体切换（标准 / 衡水体 / 自然随笔）
+    document.getElementById("fontGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      document.querySelectorAll("#fontGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.fontFamily = btn.dataset.font;
+      state.slant = Number(btn.dataset.slant ?? 0);
+      slantAngleInput.value = state.slant;
+      slantAngleVal.textContent = state.slant + "°";
+      render();
+      document.fonts.ready.then(render);
+    });
+
+    // 纸张背景切换（四项保留）
+    document.getElementById("paperGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      document.querySelectorAll("#paperGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      boardViewport.classList.remove("paper-white", "paper-cream", "paper-lined", "paper-fourline");
+      boardSurface.classList.remove("paper-white", "paper-cream", "paper-lined", "paper-fourline");
+      state.paper = btn.dataset.paper;
+      boardViewport.classList.add(state.paper);
+      boardSurface.classList.add(state.paper);
+      updatePaperLines();
+    });
+
+    // 墨水颜色
+    document.getElementById("swatchRow").addEventListener("click", (e) => {
+      const swatch = e.target.closest(".swatch");
+      if (!swatch) return;
+      const { selectionStart, selectionEnd, selectionDirection } = boardInput;
+      if (state.tool === "text" && selectionStart !== selectionEnd) {
+        textColors = Array.from({ length: boardInput.value.length }, (_, index) => textColors[index]);
+        textColors.fill(swatch.dataset.color, selectionStart, selectionEnd);
+        updateLineControls();
+        boardInput.focus({ preventScroll: true });
+        boardInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
+        return;
+      }
+      document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+      swatch.classList.add("active");
+      state.color = swatch.dataset.color;
+      render();
+    });
+
+    // 滑块控制
+    fontSizeInput.addEventListener("input", () => {
+      state.fontSize = Number(fontSizeInput.value);
+      fontSizeVal.textContent = state.fontSize + "px";
+      render();
+    document.fonts.ready.then(render);
+    });
+
+    slantAngleInput.addEventListener("input", () => {
+      state.slant = Number(slantAngleInput.value);
+      slantAngleVal.textContent = state.slant + "°";
+      render();
+    document.fonts.ready.then(render);
+    });
+
+    lineHeightInput.addEventListener("input", () => {
+      state.lineHeight = Number(lineHeightInput.value);
+      lineHeightVal.textContent = state.lineHeight.toFixed(2);
+      render();
+    document.fonts.ready.then(render);
+    });
+
+    // 操作按钮
+    document.getElementById("sampleBtn").addEventListener("click", () => {
+      sampleIdx = (sampleIdx + 1) % samples.length;
+      textColors = [];
+      boardInput.value = samples[sampleIdx];
+      render();
+    document.fonts.ready.then(render);
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      textColors = [];
+      boardInput.value = "";
+      boardInput.focus();
+      render();
+    document.fonts.ready.then(render);
+    });
+
+    // 模式切换（输入 / 画笔 / 橡皮）
+    document.getElementById("toolGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      const nextTool = btn.dataset.tool;
+
+      // 已经在橡皮模式下再次点击“橡皮”，一键清除全部笔迹
+      if (nextTool === "eraser" && state.tool === "eraser") {
+        clearDrawing();
+        return;
+      }
+
+      document.querySelectorAll("#toolGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      state.tool = nextTool;
+      lineControls.hidden = state.tool !== "text";
+      drawCanvas.classList.remove("active-draw", "active-erase");
+      if (state.tool === "pen") {
+        drawCanvas.classList.add("active-draw");
+        boardInput.blur();
+      } else if (state.tool === "eraser") {
+        drawCanvas.classList.add("active-erase");
+        boardInput.blur();
+      } else {
+        boardInput.focus();
+      }
+      penSizeChip.style.display = state.tool === "text" ? "none" : "inline-flex";
+      textSliders.style.display = state.tool === "text" ? "inline-flex" : "none";
+    });
+
+    penSizeInput.addEventListener("input", () => {
+      state.penSize = Number(penSizeInput.value);
+      penSizeVal.textContent = state.penSize + "px";
+    });
+
+    // 画笔 / 橡皮自由绘制
+    let isDrawing = false;
+    let lastPt = null;
+    let midPt = null;
+
+    function getCanvasPoint(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (state.tool === "text") return;
+      isDrawing = true;
+      drawCanvas.setPointerCapture(e.pointerId);
+      const pt = getCanvasPoint(e);
+      lastPt = pt;
+      midPt = pt;
+
+      drawCtx.save();
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      if (state.tool === "eraser") {
+        drawCtx.globalCompositeOperation = "destination-out";
+        drawCtx.strokeStyle = "rgba(0,0,0,1)";
+        drawCtx.lineWidth = Math.max(56, state.penSize * 14);
+      } else {
+        drawCtx.globalCompositeOperation = "source-over";
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = state.penSize;
+      }
+      drawCtx.beginPath();
+      drawCtx.moveTo(pt.x, pt.y);
+      drawCtx.lineTo(pt.x + 0.01, pt.y + 0.01);
+      drawCtx.stroke();
+      drawCtx.restore();
+    });
+
+    drawCanvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      const pt = getCanvasPoint(e);
+      const newMid = {
+        x: (lastPt.x + pt.x) / 2,
+        y: (lastPt.y + pt.y) / 2
+      };
+
+      drawCtx.save();
+      drawCtx.lineCap = "round";
+      drawCtx.lineJoin = "round";
+      if (state.tool === "eraser") {
+        drawCtx.globalCompositeOperation = "destination-out";
+        drawCtx.strokeStyle = "rgba(0,0,0,1)";
+        drawCtx.lineWidth = Math.max(56, state.penSize * 14);
+      } else {
+        drawCtx.globalCompositeOperation = "source-over";
+        drawCtx.strokeStyle = state.color;
+        drawCtx.lineWidth = state.penSize;
+      }
+      drawCtx.beginPath();
+      drawCtx.moveTo(midPt.x, midPt.y);
+      drawCtx.quadraticCurveTo(lastPt.x, lastPt.y, newMid.x, newMid.y);
+      drawCtx.stroke();
+      drawCtx.restore();
+
+      lastPt = pt;
+      midPt = newMid;
+    });
+
+    function endDraw() {
+      isDrawing = false;
+      lastPt = null;
+      midPt = null;
+    }
+
+    drawCanvas.addEventListener("pointerup", endDraw);
+    drawCanvas.addEventListener("pointercancel", endDraw);
+
+    function clearDrawing() {
+      endDraw();
+      drawCtx.save();
+      drawCtx.resetTransform();
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.restore();
+      showToast("inkCleared");
+    }
+
+    document.getElementById("clearDrawBtn").addEventListener("click", clearDrawing);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = boardInput.value;
+      if (!text) {
+        showToast("boardEmpty");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("copied");
+      } catch {
+        showToast("copyFailed");
+      }
+    });
+
+    document.getElementById("printBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    try {
+      if (localStorage.getItem(languageKey) === "zh-CN") language = "zh-CN";
+    } catch {
+      // English is the default when storage is unavailable.
+    }
+    setLanguage(language);
+    render();
+    document.fonts.ready.then(render);
+  </script>
+</body>
+</html>
