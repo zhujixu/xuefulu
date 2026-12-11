@@ -17,14 +17,18 @@
       --dock-shadow: 0 10px 30px rgba(20, 24, 31, 0.12);
       --text: #22201d;
       --muted: #6e6a63;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
+      --accent: #ff2442;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     html,
@@ -137,8 +141,12 @@
       color: transparent;
     }
 
+    #boardInput::selection {
+      background: color-mix(in srgb, var(--accent) 25%, transparent);
+      color: var(--ink-color, #1d1d1f);
+    }
+
     #boardInput.has-text-colors::selection {
-      background: rgb(37 99 235 / 25%);
       color: transparent;
     }
 
@@ -163,7 +171,7 @@
       inset: 4px 0;
       z-index: -1;
       border-radius: 6px;
-      background: rgb(37 99 235 / 12%);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
     }
 
     .line-control input,
@@ -429,8 +437,8 @@
     }
 
     .btn-primary:hover {
-      background: #1d4ed8;
-      border-color: #1d4ed8;
+      background: color-mix(in srgb, var(--accent) 85%, black);
+      border-color: color-mix(in srgb, var(--accent) 85%, black);
     }
 
     .toast {
@@ -485,7 +493,7 @@
   <header class="top-dock">
     <button class="btn" id="languageBtn" data-i18n-label="switchLanguage" data-i18n-title="switchLanguage"
       aria-label="Switch to Chinese" title="Switch to Chinese" type="button">
-      <span lang="zh-CN">中文</span>
+      <span lang="en">Chinese</span>
     </button>
 
     <div class="brand">
@@ -749,8 +757,7 @@
       });
 
       const switchLabel = languageBtn.firstElementChild;
-      switchLabel.lang = language === "en" ? "zh-CN" : "en";
-      switchLabel.textContent = language === "en" ? "中文" : "English";
+      switchLabel.textContent = language === "en" ? "Chinese" : "English";
       updatePenSwatch();
       Array.from(lineControls.children).forEach(labelLineActions);
       if (activeToast) toastEl.textContent = labels[activeToast];
@@ -1008,7 +1015,7 @@
       if (state.paper === "paper-lined") {
         paperLinesLayer.style.height = "0px";
         paperLinesLayer.style.backgroundImage = "";
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="#d6e4f0" stroke-width="1"/></svg>`;
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.18" stroke-width="1"/></svg>`;
         boardSurface.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
         boardSurface.style.backgroundSize = `${tileW}px ${linePx}px`;
         boardSurface.style.backgroundPosition = `0 ${padTop}px`;
@@ -1027,7 +1034,7 @@
         return;
       }
 
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke="rgba(100,145,190,0.55)" stroke-width="1"/><line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke="rgba(100,145,190,0.55)" stroke-width="1"/></svg>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.34" stroke-width="1"/><line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.34" stroke-width="1"/></svg>`;
       paperLinesLayer.style.top = padTop + "px";
       paperLinesLayer.style.height = (lineCount * linePx) + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
