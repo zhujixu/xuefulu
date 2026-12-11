@@ -15,6 +15,8 @@
       --dock-bg: rgba(255, 255, 255, 0.92);
       --dock-border: rgba(44, 42, 38, 0.12);
       --dock-shadow: 0 10px 30px rgba(20, 24, 31, 0.12);
+      --dock-inset: 14px;
+      --board-gap: 28px;
       --text: #22201d;
       --muted: #6e6a63;
       --accent: #ff2442;
@@ -56,7 +58,7 @@
       position: relative;
       min-height: 100vh;
       width: 100%;
-      padding: 92px var(--board-inline-padding) 120px;
+      padding: var(--board-start, 78px) var(--board-inline-padding) var(--board-end, 78px);
       display: flex;
       flex-direction: column;
     }
@@ -107,12 +109,11 @@
       z-index: 1;
       width: 100%;
       flex: 1;
-      min-height: calc(100vh - 220px);
       border: none;
       outline: none;
       resize: none;
       background: transparent;
-      font-family: "Patrick Hand", "Segoe Print", cursive;
+      font-family: "Caveat", "Segoe Script", cursive;
       font-style: oblique 8deg;
       font-size: 32px;
       line-height: 1.8;
@@ -254,11 +255,11 @@
     }
 
     .top-dock {
-      top: 14px;
+      top: var(--dock-inset);
     }
 
     .bottom-dock {
-      bottom: 14px;
+      bottom: var(--dock-inset);
     }
 
     .brand {
@@ -455,7 +456,6 @@
     @media (max-width: 760px) {
       .board-surface {
         --board-inline-padding: 48px;
-        padding-block: 80px 92px;
       }
     }
 
@@ -493,19 +493,19 @@
 
     <div class="divider"></div>
 
-    <!-- 字体选择：标准、衡水体、自然随笔（默认衡水体） -->
+    <!-- 字体选择：自然随笔、衡水体、标准 -->
     <div class="seg-group" id="fontGroup" data-i18n-label="fontGroup" aria-label="Font">
       <button
-        class="seg-btn"
-        data-font="Georgia, 'Times New Roman', serif"
-        data-slant="0"
-        data-i18n="standard"
+        class="seg-btn active"
+        data-font="'Caveat', 'Segoe Script', cursive"
+        data-slant="8"
+        data-i18n="casual"
         type="button"
       >
-        Standard
+        Casual
       </button>
       <button
-        class="seg-btn active"
+        class="seg-btn"
         data-font="'Patrick Hand', 'Segoe Print', cursive"
         data-slant="8"
         data-i18n="hengshui"
@@ -515,12 +515,12 @@
       </button>
       <button
         class="seg-btn"
-        data-font="'Caveat', 'Segoe Script', cursive"
+        data-font="Georgia, 'Times New Roman', serif"
         data-slant="0"
-        data-i18n="casual"
+        data-i18n="standard"
         type="button"
       >
-        Casual
+        Standard
       </button>
     </div>
 
@@ -619,6 +619,8 @@
   <script>
     const boardViewport = document.getElementById("boardViewport");
     const boardSurface = document.getElementById("boardSurface");
+    const topDock = document.querySelector(".top-dock");
+    const bottomDock = document.querySelector(".bottom-dock");
     const paperLinesLayer = document.getElementById("paperLinesLayer");
     const drawCanvas = document.getElementById("drawCanvas");
     const drawCtx = drawCanvas.getContext("2d");
@@ -781,7 +783,7 @@
     const inkColors = { black: "#1d1d1f", red: "#ff2442" };
 
     const state = {
-      fontFamily: "'Patrick Hand', 'Segoe Print', cursive",
+      fontFamily: "'Caveat', 'Segoe Script', cursive",
       fontSize: 32,
       lineHeight: 1.8,
       slant: 8,
@@ -963,8 +965,9 @@
       mirror.style.letterSpacing = "0.5px";
       mirror.style.fontStyle = boardInput.style.fontStyle;
       mirror.style.color = state.textColor;
-      mirror.style.top = boardInput.offsetTop + "px";
-      lineControls.style.top = boardInput.offsetTop + "px";
+      const writingTop = getWritingTop();
+      mirror.style.top = writingTop + "px";
+      lineControls.style.top = writingTop + "px";
       lineControls.style.setProperty("--text-line-height", state.fontSize * state.lineHeight + "px");
 
       const caret = document.createRange();
@@ -984,6 +987,10 @@
         row.style.height = height + "px";
         row.style.setProperty("--line-end", end + "px");
       });
+    }
+
+    function getWritingTop() {
+      return boardInput.getBoundingClientRect().top - boardSurface.getBoundingClientRect().top;
     }
 
     function updatePaperLines() {
@@ -1007,7 +1014,7 @@
         <line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
         <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>`;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">${guides}</svg>`;
-      const writingTop = boardInput.offsetTop;
+      const writingTop = getWritingTop();
       const writingHeight = boardInput.clientHeight;
       const completeRows = Math.floor((writingHeight + 0.5) / linePx);
       paperLinesLayer.style.top = writingTop + "px";
@@ -1042,9 +1049,21 @@
     }
 
     function autoResize() {
+      const gap = parseFloat(getComputedStyle(boardSurface).getPropertyValue("--board-gap"));
+      const viewport = boardViewport.getBoundingClientRect();
+      const start = topDock.getBoundingClientRect().bottom - viewport.top + gap;
+      const end = viewport.bottom - bottomDock.getBoundingClientRect().top + gap;
+      const linePx = state.fontSize * state.lineHeight;
+      const ruled = state.paper !== "paper-plain";
+      const available = viewport.height - start - end;
+      const spare = ruled && available >= linePx ? (available % linePx) / 2 : 0;
+      boardSurface.style.setProperty("--board-start", (start + spare) + "px");
+      boardSurface.style.setProperty("--board-end", (end + spare) + "px");
+
       boardInput.style.height = "auto";
-      const minH = Math.max(window.innerHeight - 220, 300);
-      boardInput.style.height = Math.max(boardInput.scrollHeight, minH) + "px";
+      const textHeight = boardInput.scrollHeight;
+      const height = ruled ? Math.max(1, Math.ceil((textHeight - 0.5) / linePx)) * linePx : textHeight;
+      boardInput.style.height = height + "px";
       syncDrawCanvasSize();
     }
 
@@ -1099,6 +1118,9 @@
       updateBoardLayout();
     });
     window.addEventListener("resize", () => updateBoardLayout());
+    const dockObserver = new ResizeObserver(() => updateBoardLayout());
+    dockObserver.observe(topDock);
+    dockObserver.observe(bottomDock);
 
     // 字体切换（标准 / 衡水体 / 自然随笔）
     document.getElementById("fontGroup").addEventListener("click", (e) => {
@@ -1136,7 +1158,7 @@
       btn.classList.add("active");
       btn.setAttribute("aria-pressed", "true");
       state.paper = btn.dataset.paper;
-      updatePaperLines();
+      updateBoardLayout();
     });
 
     textPalette.addEventListener("click", (e) => {
