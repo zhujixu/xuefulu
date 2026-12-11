@@ -113,9 +113,9 @@
       resize: none;
       background: transparent;
       font-family: "Patrick Hand", "Segoe Print", cursive;
-      font-style: oblique 7deg;
+      font-style: oblique 8deg;
       font-size: 32px;
-      line-height: 1.7;
+      line-height: 1.8;
       letter-spacing: 0.5px;
       color: var(--ink-color, #1d1d1f);
       overflow: hidden;
@@ -507,7 +507,7 @@
       <button
         class="seg-btn active"
         data-font="'Patrick Hand', 'Segoe Print', cursive"
-        data-slant="7"
+        data-slant="8"
         data-i18n="hengshui"
         type="button"
       >
@@ -587,14 +587,14 @@
 
       <label class="slider-chip">
         <span data-i18n="slant">Slant</span>
-        <input id="slantAngle" type="range" min="0" max="15" step="1" value="7" />
-        <span class="slider-val" id="slantAngleVal">7°</span>
+        <input id="slantAngle" type="range" min="0" max="15" step="1" value="8" />
+        <span class="slider-val" id="slantAngleVal">8°</span>
       </label>
 
       <label class="slider-chip">
         <span data-i18n="lineHeight">Line spacing</span>
-        <input id="lineHeight" type="range" min="1.2" max="2.3" step="0.05" value="1.7" />
-        <span class="slider-val" id="lineHeightVal">1.70</span>
+        <input id="lineHeight" type="range" min="1.2" max="2.3" step="0.05" value="1.8" />
+        <span class="slider-val" id="lineHeightVal">1.80</span>
       </label>
     </div>
 
@@ -783,8 +783,8 @@
     const state = {
       fontFamily: "'Patrick Hand', 'Segoe Print', cursive",
       fontSize: 32,
-      lineHeight: 1.7,
-      slant: 7,
+      lineHeight: 1.8,
+      slant: 8,
       textColor: inkColors.black,
       paper: "paper-fourline",
       tool: "text",
@@ -839,7 +839,8 @@
       const descender = ctx.measureText("gjpqy").actualBoundingBoxDescent || state.fontSize * 0.22;
 
       // 标准四线三格为等距三格（上格 = 中格 = 下格 = h），同时保持第3线为字体基线
-      const h = Math.max(xAscent, capAscent * 0.52, descender * 1.05);
+      const preferredGap = Math.max(xAscent, capAscent * 0.52, descender * 1.05);
+      const h = Math.min(preferredGap, (baselineY - 0.5) / 2, linePx - baselineY - 0.5);
 
       return {
         y1: baselineY - 2 * h,
@@ -987,9 +988,6 @@
 
     function updatePaperLines() {
       if (state.paper !== "paper-lined" && state.paper !== "paper-fourline") {
-        boardSurface.style.backgroundImage = "";
-        boardSurface.style.backgroundSize = "";
-        boardSurface.style.backgroundPosition = "";
         paperLinesLayer.style.height = "0px";
         paperLinesLayer.style.backgroundImage = "";
         return;
@@ -998,32 +996,22 @@
       const linePx = state.fontSize * state.lineHeight;
       measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
       const { y1, y2, y3, y4 } = getLineMetrics(measureCtx, linePx);
-      const padTop = parseFloat(getComputedStyle(boardSurface).paddingTop) || 0;
       const tileW = 14;
-
-      if (state.paper === "paper-lined") {
-        paperLinesLayer.style.height = "0px";
-        paperLinesLayer.style.backgroundImage = "";
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.18" stroke-width="1"/></svg>`;
-        boardSurface.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-        boardSurface.style.backgroundSize = `${tileW}px ${linePx}px`;
-        boardSurface.style.backgroundPosition = `0 ${padTop}px`;
-        return;
-      }
-
-      boardSurface.style.backgroundImage = "";
-      boardSurface.style.backgroundSize = "";
-      boardSurface.style.backgroundPosition = "";
-
-      const guideColor = inkColors[getContrastingInkColorName()];
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">
+      const ruled = state.paper === "paper-lined";
+      const guideColor = ruled ? inkColors.red : inkColors[getContrastingInkColorName()];
+      const guides = ruled
+        ? `<line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.18"/>`
+        : `
         <line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke-opacity="0.34"/>
         <line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
         <line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
-        <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>
-      </svg>`;
-      paperLinesLayer.style.top = padTop + "px";
-      paperLinesLayer.style.height = boardInput.clientHeight + "px";
+        <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>`;
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">${guides}</svg>`;
+      const writingTop = boardInput.offsetTop;
+      const writingHeight = boardInput.clientHeight;
+      const completeRows = Math.floor((writingHeight + 0.5) / linePx);
+      paperLinesLayer.style.top = writingTop + "px";
+      paperLinesLayer.style.height = (completeRows * linePx) + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       paperLinesLayer.style.backgroundSize = `${tileW}px ${linePx}px`;
     }
