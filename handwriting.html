@@ -329,24 +329,41 @@
       flex-shrink: 0;
     }
 
-    .swatch {
+    .swatch-row[hidden] {
+      display: none;
+    }
+
+    .swatch,
+    #penSwatch {
+      flex: none;
       width: 20px;
       height: 20px;
       border-radius: 50%;
+    }
+
+    .swatch {
+      display: grid;
+      place-items: center;
       border: none;
       cursor: pointer;
-      transition: transform 0.15s, opacity 0.15s;
+      transition: opacity 0.15s;
       opacity: 0.72;
     }
 
     .swatch:hover {
-      transform: scale(1.12);
       opacity: 0.95;
     }
 
     .swatch.active {
-      transform: scale(1.18);
       opacity: 1;
+    }
+
+    .swatch.active::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: white;
     }
 
     .text-sliders {
@@ -511,10 +528,14 @@
 
     <div class="divider"></div>
 
-    <!-- 墨水颜色：黑色 & xuefulu.ai 第一种主题色 -->
-    <div class="swatch-row" id="swatchRow" data-i18n-label="inkColor" aria-label="Ink color">
-      <button class="swatch active" data-color="#1d1d1f" style="background: #1d1d1f;" data-i18n-label="black" data-i18n-title="black" aria-label="Black" title="Black" type="button"></button>
-      <button class="swatch" data-color="#ff2442" style="background: #ff2442;" data-i18n-label="red" data-i18n-title="red" aria-label="Red" title="Red" type="button"></button>
+    <div>
+      <div class="swatch-row" id="textPalette" role="group" data-i18n-label="textColor" aria-label="Text color">
+        <button class="swatch active" data-color="#1d1d1f" style="background: #1d1d1f;" data-i18n-label="black" data-i18n-title="black" aria-label="Black" title="Black" type="button"></button>
+        <button class="swatch" data-color="#ff2442" style="background: #ff2442;" data-i18n-label="red" data-i18n-title="red" aria-label="Red" title="Red" type="button"></button>
+      </div>
+      <div class="swatch-row" id="penPalette" hidden>
+        <span id="penSwatch" role="img"></span>
+      </div>
     </div>
 
     <div class="divider"></div>
@@ -603,6 +624,9 @@
     const boardInput = document.getElementById("boardInput");
     const lineControls = document.getElementById("lineControls");
     const toastEl = document.getElementById("toast");
+    const textPalette = document.getElementById("textPalette");
+    const penPalette = document.getElementById("penPalette");
+    const penSwatch = document.getElementById("penSwatch");
 
     const fontSizeInput = document.getElementById("fontSize");
     const slantAngleInput = document.getElementById("slantAngle");
@@ -623,7 +647,8 @@
         standard: "Standard",
         hengshui: "Hengshui",
         casual: "Casual",
-        inkColor: "Ink color",
+        textColor: "Text color",
+        automaticPenColor: (color) => `Automatic pen color (${color})`,
         black: "Black",
         red: "Red",
         paperGroup: "Paper background",
@@ -662,7 +687,8 @@
         standard: "标准",
         hengshui: "衡水体",
         casual: "自然随笔",
-        inkColor: "墨水颜色",
+        textColor: "文字颜色",
+        automaticPenColor: (color) => `画笔自动使用${color}`,
         black: "黑色",
         red: "主题红",
         paperGroup: "纸张背景",
@@ -725,6 +751,7 @@
       const switchLabel = languageBtn.firstElementChild;
       switchLabel.lang = language === "en" ? "zh-CN" : "en";
       switchLabel.textContent = language === "en" ? "中文" : "English";
+      updatePenSwatch();
       Array.from(lineControls.children).forEach(labelLineActions);
       if (activeToast) toastEl.textContent = labels[activeToast];
     }
@@ -747,16 +774,40 @@
     ];
     let sampleIdx = -1;
 
+    const inkColors = { black: "#1d1d1f", red: "#ff2442" };
+
     const state = {
       fontFamily: "'Patrick Hand', 'Segoe Print', cursive",
       fontSize: 32,
       lineHeight: 1.7,
       slant: 7,
-      color: "#1d1d1f",
+      textColor: inkColors.black,
       paper: "paper-white",
       tool: "text",
       penSize: 4
     };
+
+    function getPenColorName() {
+      return state.textColor === inkColors.black ? "red" : "black";
+    }
+
+    function updatePenSwatch() {
+      const color = getPenColorName();
+      const labels = translations[language];
+      const label = labels.automaticPenColor(labels[color]);
+      penSwatch.style.backgroundColor = inkColors[color];
+      penSwatch.title = label;
+      penSwatch.setAttribute("aria-label", label);
+    }
+
+    function recolorDrawing() {
+      drawCtx.save();
+      drawCtx.resetTransform();
+      drawCtx.globalCompositeOperation = "source-in";
+      drawCtx.fillStyle = inkColors[getPenColorName()];
+      drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.restore();
+    }
 
     function showToast(key) {
       activeToast = key;
@@ -906,7 +957,7 @@
       mirror.style.lineHeight = state.lineHeight;
       mirror.style.letterSpacing = "0.5px";
       mirror.style.fontStyle = boardInput.style.fontStyle;
-      mirror.style.color = state.color;
+      mirror.style.color = state.textColor;
       mirror.style.top = boardInput.offsetTop + "px";
       lineControls.style.top = boardInput.offsetTop + "px";
       lineControls.style.setProperty("--text-line-height", state.fontSize * state.lineHeight + "px");
@@ -1019,7 +1070,7 @@
       boardInput.style.fontFamily = state.fontFamily;
       boardInput.style.fontSize = state.fontSize + "px";
       boardInput.style.lineHeight = state.lineHeight;
-      boardInput.style.setProperty("--ink-color", state.color);
+      boardInput.style.setProperty("--ink-color", state.textColor);
       boardInput.style.fontStyle = state.slant ? `oblique ${state.slant}deg` : "normal";
       updateBoardLayout();
     }
@@ -1095,22 +1146,26 @@
       updatePaperLines();
     });
 
-    // 墨水颜色
-    document.getElementById("swatchRow").addEventListener("click", (e) => {
+    textPalette.addEventListener("click", (e) => {
       const swatch = e.target.closest(".swatch");
-      if (!swatch) return;
+      if (!swatch || textPalette.hidden) return;
+
+      const color = swatch.dataset.color;
       const { selectionStart, selectionEnd, selectionDirection } = boardInput;
-      if (state.tool === "text" && selectionStart !== selectionEnd) {
+      if (selectionStart !== selectionEnd) {
         textColors = Array.from({ length: boardInput.value.length }, (_, index) => textColors[index]);
-        textColors.fill(swatch.dataset.color, selectionStart, selectionEnd);
+        textColors.fill(color, selectionStart, selectionEnd);
         updateLineControls();
         boardInput.focus({ preventScroll: true });
         boardInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
         return;
       }
-      document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("active"));
+      if (state.textColor === color) return;
+      textPalette.querySelector(".active").classList.remove("active");
       swatch.classList.add("active");
-      state.color = swatch.dataset.color;
+      state.textColor = color;
+      recolorDrawing();
+      updatePenSwatch();
       render();
     });
 
@@ -1169,6 +1224,8 @@
       btn.classList.add("active");
       state.tool = nextTool;
       lineControls.hidden = state.tool !== "text";
+      textPalette.hidden = state.tool !== "text";
+      penPalette.hidden = state.tool === "text";
       drawCanvas.classList.remove("active-draw", "active-erase");
       if (state.tool === "pen") {
         drawCanvas.classList.add("active-draw");
@@ -1218,7 +1275,7 @@
         drawCtx.lineWidth = Math.max(56, state.penSize * 14);
       } else {
         drawCtx.globalCompositeOperation = "source-over";
-        drawCtx.strokeStyle = state.color;
+        drawCtx.strokeStyle = inkColors[getPenColorName()];
         drawCtx.lineWidth = state.penSize;
       }
       drawCtx.beginPath();
@@ -1245,7 +1302,7 @@
         drawCtx.lineWidth = Math.max(56, state.penSize * 14);
       } else {
         drawCtx.globalCompositeOperation = "source-over";
-        drawCtx.strokeStyle = state.color;
+        drawCtx.strokeStyle = inkColors[getPenColorName()];
         drawCtx.lineWidth = state.penSize;
       }
       drawCtx.beginPath();
