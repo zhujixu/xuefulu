@@ -92,23 +92,13 @@
       cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24'%3E%3Cpath d='M16.2 3.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9.8 20.2H4.2L2.8 18.8a2 2 0 0 1 0-2.8Z' fill='%23ffffff' stroke='%23222222' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M16.2 3.8a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L17.5 12.5 12.5 7.5Z' fill='%23ff8fa3' stroke='%23222222' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 6 26, auto;
     }
 
-    /* 四种纸张背景 */
+    /* 纸张底色 */
     .paper-white {
       background-color: #ffffff;
     }
 
     .paper-cream {
       background-color: #fbf6e9;
-    }
-
-    .paper-lined {
-      background-color: #fffef9;
-      background-repeat: repeat;
-    }
-
-    .paper-fourline {
-      background-color: #fffef9;
-      background-repeat: repeat;
     }
 
     /* 直接在白板上书写的输入区 */
@@ -548,12 +538,15 @@
 
     <div class="divider"></div>
 
-    <!-- 保留四个纸张背景 -->
-    <div class="seg-group" id="paperGroup" data-i18n-label="paperGroup" aria-label="Paper background">
-      <button class="seg-btn active" data-paper="paper-white" data-i18n="white" type="button">White</button>
-      <button class="seg-btn" data-paper="paper-cream" data-i18n="cream" type="button">Cream</button>
-      <button class="seg-btn" data-paper="paper-lined" data-i18n="lined" type="button">Ruled</button>
-      <button class="seg-btn" data-paper="paper-fourline" data-i18n="fourLine" type="button">Four-line</button>
+    <div class="seg-group" id="paperColorGroup" role="group" data-i18n-label="paperColorGroup" aria-label="Paper color">
+      <button class="seg-btn active" data-paper-color="paper-white" data-i18n="white" aria-pressed="true" type="button">White</button>
+      <button class="seg-btn" data-paper-color="paper-cream" data-i18n="cream" aria-pressed="false" type="button">Cream</button>
+    </div>
+
+    <div class="seg-group" id="paperGroup" role="group" data-i18n-label="paperGroup" aria-label="Paper ruling">
+      <button class="seg-btn" data-paper="paper-plain" data-i18n="plain" aria-pressed="false" type="button">Blank page</button>
+      <button class="seg-btn" data-paper="paper-lined" data-i18n="lined" aria-pressed="false" type="button">Ruled</button>
+      <button class="seg-btn active" data-paper="paper-fourline" data-i18n="fourLine" aria-pressed="true" type="button">Four-line</button>
     </div>
   </header>
 
@@ -659,9 +652,11 @@
         automaticPenColor: (color) => `Automatic pen color (${color})`,
         black: "Black",
         red: "Red",
-        paperGroup: "Paper background",
+        paperColorGroup: "Paper color",
+        paperGroup: "Paper ruling",
         white: "White",
         cream: "Cream",
+        plain: "Blank page",
         lined: "Ruled",
         fourLine: "Four-line",
         boardText: "Whiteboard text",
@@ -699,9 +694,11 @@
         automaticPenColor: (color) => `画笔自动使用${color}`,
         black: "黑色",
         red: "主题红",
-        paperGroup: "纸张背景",
+        paperColorGroup: "纸张底色",
+        paperGroup: "纸张线型",
         white: "纯白",
         cream: "米黄信纸",
+        plain: "空白页",
         lined: "横线本",
         fourLine: "四线三格",
         boardText: "白板文字",
@@ -789,7 +786,7 @@
       lineHeight: 1.7,
       slant: 7,
       textColor: inkColors.black,
-      paper: "paper-white",
+      paper: "paper-fourline",
       tool: "text",
       penSize: 4
     };
@@ -988,14 +985,6 @@
       });
     }
 
-    function countVisualLines() {
-      const text = boardInput.value;
-      if (!text) return 0;
-      const linePx = state.fontSize * state.lineHeight;
-      const trailingLine = text.endsWith("\n") ? 1 : 0;
-      return Math.max(1, Math.round(mirror.scrollHeight / linePx) - trailingLine);
-    }
-
     function updatePaperLines() {
       if (state.paper !== "paper-lined" && state.paper !== "paper-fourline") {
         boardSurface.style.backgroundImage = "";
@@ -1022,17 +1011,9 @@
         return;
       }
 
-      // 四线三格：仅出现在有文字的行
       boardSurface.style.backgroundImage = "";
       boardSurface.style.backgroundSize = "";
       boardSurface.style.backgroundPosition = "";
-
-      const lineCount = countVisualLines();
-      if (lineCount === 0) {
-        paperLinesLayer.style.height = "0px";
-        paperLinesLayer.style.backgroundImage = "";
-        return;
-      }
 
       const guideColor = inkColors[getContrastingInkColorName()];
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">
@@ -1042,7 +1023,7 @@
         <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>
       </svg>`;
       paperLinesLayer.style.top = padTop + "px";
-      paperLinesLayer.style.height = (lineCount * linePx) + "px";
+      paperLinesLayer.style.height = boardInput.clientHeight + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       paperLinesLayer.style.backgroundSize = `${tileW}px ${linePx}px`;
     }
@@ -1145,17 +1126,28 @@
       document.fonts.ready.then(render);
     });
 
-    // 纸张背景切换（四项保留）
-    document.getElementById("paperGroup").addEventListener("click", (e) => {
-      const btn = e.target.closest(".seg-btn");
-      if (!btn) return;
-      document.querySelectorAll("#paperGroup .seg-btn").forEach((b) => b.classList.remove("active"));
+    document.getElementById("paperColorGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-paper-color]");
+      const selected = e.currentTarget.querySelector(".active");
+      if (!btn || btn === selected) return;
+
+      selected.classList.remove("active");
+      selected.setAttribute("aria-pressed", "false");
       btn.classList.add("active");
-      boardViewport.classList.remove("paper-white", "paper-cream", "paper-lined", "paper-fourline");
-      boardSurface.classList.remove("paper-white", "paper-cream", "paper-lined", "paper-fourline");
+      btn.setAttribute("aria-pressed", "true");
+      boardViewport.classList.replace(selected.dataset.paperColor, btn.dataset.paperColor);
+    });
+
+    document.getElementById("paperGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-paper]");
+      const selected = e.currentTarget.querySelector(".active");
+      if (!btn || btn === selected) return;
+
+      selected.classList.remove("active");
+      selected.setAttribute("aria-pressed", "false");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
       state.paper = btn.dataset.paper;
-      boardViewport.classList.add(state.paper);
-      boardSurface.classList.add(state.paper);
       updatePaperLines();
     });
 
