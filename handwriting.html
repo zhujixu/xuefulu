@@ -794,12 +794,12 @@
       penSize: 4
     };
 
-    function getPenColorName() {
+    function getContrastingInkColorName() {
       return state.textColor === inkColors.black ? "red" : "black";
     }
 
     function updatePenSwatch() {
-      const color = getPenColorName();
+      const color = getContrastingInkColorName();
       const labels = translations[language];
       const label = labels.automaticPenColor(labels[color]);
       penSwatch.style.backgroundColor = inkColors[color];
@@ -811,7 +811,7 @@
       drawCtx.save();
       drawCtx.resetTransform();
       drawCtx.globalCompositeOperation = "source-in";
-      drawCtx.fillStyle = inkColors[getPenColorName()];
+      drawCtx.fillStyle = inkColors[getContrastingInkColorName()];
       drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
       drawCtx.restore();
     }
@@ -1034,7 +1034,13 @@
         return;
       }
 
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}"><line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.34" stroke-width="1"/><line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke="rgba(210,75,75,0.75)" stroke-width="1" stroke-dasharray="8 6"/><line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke="${inkColors.red}" stroke-opacity="0.34" stroke-width="1"/></svg>`;
+      const guideColor = inkColors[getContrastingInkColorName()];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">
+        <line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke-opacity="0.34"/>
+        <line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
+        <line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
+        <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>
+      </svg>`;
       paperLinesLayer.style.top = padTop + "px";
       paperLinesLayer.style.height = (lineCount * linePx) + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
@@ -1282,7 +1288,7 @@
         drawCtx.lineWidth = Math.max(56, state.penSize * 14);
       } else {
         drawCtx.globalCompositeOperation = "source-over";
-        drawCtx.strokeStyle = inkColors[getPenColorName()];
+        drawCtx.strokeStyle = inkColors[getContrastingInkColorName()];
         drawCtx.lineWidth = state.penSize;
       }
       drawCtx.beginPath();
@@ -1309,7 +1315,7 @@
         drawCtx.lineWidth = Math.max(56, state.penSize * 14);
       } else {
         drawCtx.globalCompositeOperation = "source-over";
-        drawCtx.strokeStyle = inkColors[getPenColorName()];
+        drawCtx.strokeStyle = inkColors[getContrastingInkColorName()];
         drawCtx.lineWidth = state.penSize;
       }
       drawCtx.beginPath();
