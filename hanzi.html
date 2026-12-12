@@ -339,6 +339,7 @@
     let currentCandidates = [];
     let showAllCandidates = false;
     const CANDIDATE_LIMIT = 36;
+    const charDataCache = new Map();
 
     const inputEl = document.getElementById("pinyin-input");
     const clearBtn = document.getElementById("clear-btn");
@@ -381,47 +382,89 @@
       }
     }
 
+    function mountWriter(char, { showCharacter = true, showOutline = true } = {}, onReady) {
+      const target = document.getElementById("hanzi-target");
+      target.innerHTML = "";
+
+      if (typeof HanziWriter === "undefined") {
+        target.innerHTML = `<div class="fallback-char">${char}</div>`;
+        quizTipEl.textContent = "笔顺组件未加载（离线状态），当前显示静态楷体字";
+        return;
+      }
+
+      const opts = {
+        width: 280,
+        height: 280,
+        padding: 20,
+        showCharacter,
+        showOutline,
+        strokeAnimationSpeed: 1.1,
+        delayBetweenStrokes: 260,
+        strokeColor: "#22201e",
+        outlineColor: "#ddd5c7",
+        drawingColor: "#b83b32",
+        radicalColor: "#b83b32",
+        drawingWidth: 16,
+        onLoadCharDataSuccess: (data) => {
+          if (data) charDataCache.set(char, data);
+          if (typeof onReady === "function") onReady();
+        },
+        onLoadCharDataError: () => {
+          target.innerHTML = `<div class="fallback-char">${char}</div>`;
+          quizTipEl.textContent = "暂无该字在线笔顺数据，当前显示静态楷体字";
+        }
+      };
+
+      if (charDataCache.has(char)) {
+        opts.charDataLoader = (c, onLoad) => onLoad(charDataCache.get(c));
+      }
+
+      writer = HanziWriter.create("hanzi-target", char, opts);
+    }
+
     function playStrokeAnimation() {
-      if (!writer) return;
       clearAutoPlay();
       isAnimating = true;
       isQuizMode = false;
       isTextVisible = true;
       updateTextToggleBtn();
       document.getElementById("btn-quiz").classList.remove("btn-active");
-      writer.showOutline();
-      writer.showCharacter();
-      quizTipEl.textContent = "正在演示标准笔顺...";
-      writer.animateCharacter({
-        onComplete: () => {
-          isAnimating = false;
-          if (!isQuizMode && isTextVisible) {
-            quizTipEl.textContent = "笔顺演示完成（无操作 3 秒后自动重播）";
-            scheduleAutoPlay();
+
+      mountWriter(currentChar, { showCharacter: true, showOutline: true }, () => {
+        quizTipEl.textContent = "正在演示标准笔顺...";
+        writer.animateCharacter({
+          onComplete: () => {
+            isAnimating = false;
+            if (!isQuizMode && isTextVisible) {
+              quizTipEl.textContent = "笔顺演示完成（无操作 3 秒后自动重播）";
+              scheduleAutoPlay();
+            }
           }
-        }
+        });
       });
     }
 
-    function startQuiz() {
-      if (!writer) return;
+    function startQuiz(highlightQuizBtn = true) {
       clearAutoPlay();
       isAnimating = false;
       isQuizMode = true;
-      document.getElementById("btn-quiz").classList.add("btn-active");
-      quizTipEl.textContent = isTextVisible
-        ? "请在田字格内按笔顺描红书写"
-        : "已隐藏文字，请在田字格内默写练习";
-      writer.quiz({
-        onMistake: () => {
-          quizTipEl.textContent = "笔画顺序或方向不对哦，再试一次！";
-        },
-        onCorrectStroke: (data) => {
-          quizTipEl.textContent = `写得不错！已完成第 ${data.strokeNum + 1} 笔，还剩 ${data.strokesRemaining} 笔`;
-        },
-        onComplete: (summary) => {
-          quizTipEl.textContent = `太棒了！「${currentChar}」书写完成，共失误 ${summary.totalMistakes} 次`;
-        }
+      document.getElementById("btn-quiz").classList.toggle("btn-active", highlightQuizBtn);
+
+      mountWriter(currentChar, { showCharacter: false, showOutline: isTextVisible }, () => {
+        quizTipEl.textContent = isTextVisible
+          ? "请在田字格内按笔顺描红书写"
+          : "已隐藏文字，请在田字格内默写练习";
+        writer.quiz({
+          onMistake: () => {
+            quizTipEl.textContent = "笔画顺序或方向不对哦，再试一次！";
+          },
+          onCorrectStroke: (data) => {
+            quizTipEl.textContent = `写得不错！已完成第 ${data.strokeNum + 1} 笔，还剩 ${data.strokesRemaining} 笔`;
+          },
+          onComplete: (summary) => {
+            quizTipEl.textContent = `太棒了！「${currentChar}」书写完成，共失误 ${summary.totalMistakes} 次`;
+          }
+        });
       });
     }
 
@@ -434,36 +477,7 @@
       updateTextToggleBtn();
       document.getElementById("btn-quiz").classList.remove("btn-active");
       quizTipEl.textContent = "正在加载田字格笔顺...";
-
-      const target = document.getElementById("hanzi-target");
-      target.innerHTML = "";
-
-      if (typeof HanziWriter === "undefined") {
-        target.innerHTML = `<div class="fallback-char">${char}</div>`;
-        quizTipEl.textContent = "笔顺组件未加载（离线状态），当前显示静态楷体字";
-        return;
-      }
-
-      writer = HanziWriter.create("hanzi-target", char, {
-        width: 280,
-        height: 280,
-        padding: 20,
-        showOutline: isTextVisible,
-        strokeAnimationSpeed: 1.1,
-        delayBetweenStrokes: 260,
-        strokeColor: "#22201e",
-        outlineColor: "#ddd5c7",
-        drawingColor: "#b83b32",
-        radicalColor: "#b83b32",
-        drawingWidth: 16,
-        onLoadCharDataSuccess: () => {
-          playStrokeAnimation();
-        },
-        onLoadCharDataError: () => {
-          target.innerHTML = `<div class="fallback-char">${char}</div>`;
-          quizTipEl.textContent = "暂无该字在线笔顺数据，当前显示静态楷体字";
-        }
-      });
+      playStrokeAnimation();
     }
 
     function renderCandidates(list, resetLimit = true) {
@@ -591,37 +605,22 @@
     });
 
     document.getElementById("btn-quiz").addEventListener("click", () => {
-      if (!writer) return;
       isTextVisible = true;
       updateTextToggleBtn();
-      writer.showOutline();
-      startQuiz();
+      startQuiz(true);
     });
 
     const btnOutline = document.getElementById("btn-outline");
     btnOutline.addEventListener("click", () => {
       isTextVisible = !isTextVisible;
       updateTextToggleBtn();
-      if (!writer) return;
 
       if (!isTextVisible) {
-        // 隐藏文字：隐藏字形和轮廓，并确保可以直接在田字格内默写练习
-        writer.hideCharacter();
-        writer.hideOutline();
-        if (!isQuizMode) {
-          startQuiz();
-        } else {
-          quizTipEl.textContent = "已隐藏文字，请在田字格内默写练习";
-        }
+        // 隐藏文字：以无文字无轮廓的干净状态进入默写练习
+        startQuiz(false);
       } else {
-        // 显示文字：练习模式下显示轮廓描红，非练习模式下显示标准字形
-        writer.showOutline();
-        if (isQuizMode) {
-          quizTipEl.textContent = "已显示文字轮廓，可按笔顺描红书写";
-        } else {
-          writer.showCharacter();
-          quizTipEl.textContent = "已显示文字";
-        }
+        // 显示文字：回到播放笔顺状态
+        playStrokeAnimation();
       }
     });
 
