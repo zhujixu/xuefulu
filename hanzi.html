@@ -455,8 +455,11 @@
           ? "请在田字格内按笔顺描红书写"
           : "已隐藏文字，请在田字格内默写练习";
         writer.quiz({
+          leniency: isTextVisible ? 1.5 : 2.3,
+          showHintAfterMisses: isTextVisible ? 2 : 1,
+          highlightOnComplete: true,
           onMistake: () => {
-            quizTipEl.textContent = "笔画顺序或方向不对哦，再试一次！";
+            quizTipEl.textContent = "笔画方向或位置有点偏，注意提示的笔画位置哦！";
           },
           onCorrectStroke: (data) => {
             quizTipEl.textContent = `写得不错！已完成第 ${data.strokeNum + 1} 笔，还剩 ${data.strokesRemaining} 笔`;
