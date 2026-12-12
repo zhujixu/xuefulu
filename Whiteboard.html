@@ -1616,11 +1616,23 @@
       }
     });
 
-    try {
-      if (localStorage.getItem(languageKey) === "zh-CN") language = "zh-CN";
-    } catch {
-      // English is the default when storage is unavailable.
+    function detectSystemLanguage() {
+      const candidates = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || ""];
+      const primary = candidates.find(Boolean) || "";
+      return primary.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
     }
+
+    let savedLanguage = null;
+    try {
+      savedLanguage = localStorage.getItem(languageKey);
+    } catch {
+      // Ignore storage errors and fall back to system language.
+    }
+    language = savedLanguage === "zh-CN" || savedLanguage === "en"
+      ? savedLanguage
+      : detectSystemLanguage();
     setLanguage(language);
     render();
     document.fonts.addEventListener("loadingdone", render);
