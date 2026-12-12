@@ -108,7 +108,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      flex: 1;
+      flex: 1 0 auto;
       border: none;
       outline: none;
       resize: none;
@@ -644,6 +644,7 @@
       <button class="btn" id="clearBtn" data-i18n="clearText" type="button">Clear text</button>
       <button class="btn" id="copyBtn" data-i18n="copy" type="button">Copy</button>
       <button class="btn" id="printBtn" data-i18n="print" type="button">Print</button>
+      <button class="btn" id="savePngBtn" data-i18n="savePng" type="button">Save PNG</button>
     </div>
   </footer>
 
@@ -713,6 +714,8 @@
         clearText: "Clear text",
         copy: "Copy",
         print: "Print",
+        savePng: "Save PNG",
+        pngFailed: "Couldn't save the PNG image.",
         inkCleared: "All ink cleared",
         boardEmpty: "The whiteboard is empty",
         copied: "Copied to clipboard",
@@ -755,6 +758,8 @@
         clearText: "清空文字",
         copy: "复制",
         print: "打印",
+        savePng: "保存 PNG",
+        pngFailed: "无法保存 PNG 图片。",
         inkCleared: "已清除全部笔迹",
         boardEmpty: "白板当前为空",
         copied: "已复制到剪贴板",
@@ -1026,40 +1031,56 @@
       return boardInput.getBoundingClientRect().top - boardSurface.getBoundingClientRect().top;
     }
 
-    function updatePaperLines() {
+    function getPaperGuides() {
       const writtenText = boardInput.value.trimEnd();
-      if (state.paper === "paper-plain" || !writtenText) {
+      if (state.paper === "paper-plain" || !writtenText) return null;
+
+      const linePx = state.fontSize * state.lineHeight;
+      measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
+      const { y1, y2, y3, y4 } = getLineMetrics(measureCtx, linePx);
+      const ruled = state.paper === "paper-lined";
+      const lastWrittenLine = mirror.children[writtenText.split("\n").length - 1];
+      const writtenHeight = lastWrittenLine.getBoundingClientRect().bottom - mirror.getBoundingClientRect().top;
+
+      return {
+        top: getWritingTop(),
+        linePx,
+        rows: Math.round(writtenHeight / linePx),
+        color: ruled ? inkColors.red : inkColors[getContrastingInkColorName()],
+        lines: ruled ? [{ y: y3, opacity: 0.18 }] : [
+          { y: y1, opacity: 0.34 },
+          { y: y2, opacity: 0.55, dashed: true },
+          { y: y3, opacity: 0.55, dashed: true },
+          { y: y4, opacity: 0.34 }
+        ]
+      };
+    }
+
+    function updatePaperLines() {
+      const paper = getPaperGuides();
+      if (!paper) {
         paperLinesLayer.style.height = "0px";
         paperLinesLayer.style.backgroundImage = "";
         return;
       }
 
-      const linePx = state.fontSize * state.lineHeight;
-      measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
-      const { y1, y2, y3, y4 } = getLineMetrics(measureCtx, linePx);
       const tileW = 14;
-      const ruled = state.paper === "paper-lined";
-      const guideColor = ruled ? inkColors.red : inkColors[getContrastingInkColorName()];
-      const guides = ruled
-        ? `<line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.18"/>`
-        : `
-        <line x1="0" y1="${y1.toFixed(2)}" x2="${tileW}" y2="${y1.toFixed(2)}" stroke-opacity="0.34"/>
-        <line x1="0" y1="${y2.toFixed(2)}" x2="${tileW}" y2="${y2.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
-        <line x1="0" y1="${y3.toFixed(2)}" x2="${tileW}" y2="${y3.toFixed(2)}" stroke-opacity="0.55" stroke-dasharray="8 6"/>
-        <line x1="0" y1="${y4.toFixed(2)}" x2="${tileW}" y2="${y4.toFixed(2)}" stroke-opacity="0.34"/>`;
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${guideColor}" stroke-width="1">${guides}</svg>`;
-      const lastWrittenLine = mirror.children[writtenText.split("\n").length - 1];
-      const writtenHeight = lastWrittenLine.getBoundingClientRect().bottom - mirror.getBoundingClientRect().top;
-      const completeRows = Math.round(writtenHeight / linePx);
-      paperLinesLayer.style.top = getWritingTop() + "px";
-      paperLinesLayer.style.height = (completeRows * linePx) + "px";
+      const { top, linePx, rows, color, lines } = paper;
+      const guides = lines.map(({ y, opacity, dashed }) => {
+        const offset = y.toFixed(2);
+        const dashes = dashed ? ' stroke-dasharray="8 6"' : "";
+        return `<line x1="0" y1="${offset}" x2="${tileW}" y2="${offset}" stroke-opacity="${opacity}"${dashes}/>`;
+      }).join("");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${color}" stroke-width="1">${guides}</svg>`;
+      paperLinesLayer.style.top = top + "px";
+      paperLinesLayer.style.height = (rows * linePx) + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
       paperLinesLayer.style.backgroundSize = `${tileW}px ${linePx}px`;
     }
 
     function syncDrawCanvasSize() {
       const w = boardSurface.clientWidth;
-      const h = boardSurface.scrollHeight;
+      const h = boardSurface.clientHeight;
       const dpr = window.devicePixelRatio || 1;
       const targetW = Math.round(w * dpr);
       const targetH = Math.round(h * dpr);
@@ -1401,6 +1422,124 @@
 
     document.getElementById("printBtn").addEventListener("click", () => {
       window.print();
+    });
+
+    function drawPngText(ctx, surface) {
+      const linePx = state.fontSize * state.lineHeight;
+      const slant = -Math.tan(state.slant * Math.PI / 180);
+      const range = document.createRange();
+      ctx.font = `${state.fontSize}px ${state.fontFamily}`;
+      ctx.letterSpacing = getComputedStyle(mirror).letterSpacing;
+      const { y3: baseline } = getLineMetrics(ctx, linePx);
+
+      for (const line of mirror.children) {
+        range.selectNodeContents(line);
+        const first = range.getClientRects()[0];
+        if (!first) continue;
+        const top = line.getBoundingClientRect().top - surface.top;
+
+        for (const child of line.childNodes) {
+          const node = child.firstChild ?? child;
+          const text = node.data;
+          ctx.fillStyle = node.parentElement.style.color || state.textColor;
+          let offset = 0;
+          let runStart = 0;
+          let runRow;
+          let runLeft = Infinity;
+
+          function drawRun(end) {
+            const run = text.slice(runStart, end).trimEnd();
+            if (runRow === undefined || !run) return;
+            ctx.save();
+            ctx.transform(1, 0, slant, 1, runLeft - surface.left, top + runRow * linePx + baseline);
+            ctx.fillText(run, 0, 0);
+            ctx.restore();
+          }
+
+          for (const character of text) {
+            const next = offset + character.length;
+            if (character === "\t") {
+              drawRun(offset);
+              runStart = next;
+              runRow = undefined;
+              runLeft = Infinity;
+            } else {
+              range.setStart(node, offset);
+              range.setEnd(node, next);
+              const rect = range.getBoundingClientRect();
+              const row = Math.round((rect.top - first.top) / linePx);
+              if (row !== runRow) {
+                drawRun(offset);
+                runStart = offset;
+                runRow = row;
+                runLeft = Infinity;
+              }
+              runLeft = Math.min(runLeft, rect.left);
+            }
+            offset = next;
+          }
+          drawRun(text.length);
+        }
+      }
+    }
+
+    function createBoardPng() {
+      updateBoardLayout();
+      const surface = boardSurface.getBoundingClientRect();
+      const canvas = document.createElement("canvas");
+      canvas.width = drawCanvas.width;
+      canvas.height = drawCanvas.height;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(canvas.width / surface.width, canvas.height / surface.height);
+      ctx.fillStyle = getComputedStyle(boardViewport).backgroundColor;
+      ctx.fillRect(0, 0, surface.width, surface.height);
+
+      const paper = getPaperGuides();
+      if (paper) {
+        ctx.save();
+        ctx.strokeStyle = paper.color;
+        for (const { y, opacity, dashed } of paper.lines) {
+          ctx.globalAlpha = opacity;
+          ctx.setLineDash(dashed ? [8, 6] : []);
+          ctx.beginPath();
+          for (let row = 0; row < paper.rows; row++) {
+            const offset = paper.top + row * paper.linePx + y;
+            ctx.moveTo(0, offset);
+            ctx.lineTo(surface.width, offset);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      drawPngText(ctx, surface);
+      ctx.drawImage(drawCanvas, 0, 0, surface.width, surface.height);
+      return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    }
+
+    const savePngBtn = document.getElementById("savePngBtn");
+    savePngBtn.addEventListener("click", async () => {
+      savePngBtn.disabled = true;
+      try {
+        await document.fonts.ready;
+        const image = await createBoardPng();
+        if (!image) {
+          showToast("pngFailed");
+          return;
+        }
+        const url = URL.createObjectURL(image);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "handwriting-whiteboard.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch {
+        showToast("pngFailed");
+      } finally {
+        savePngBtn.disabled = false;
+      }
     });
 
     try {
