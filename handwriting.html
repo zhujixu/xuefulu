@@ -631,6 +631,13 @@
       </label>
     </div>
 
+    <div class="seg-group" id="penModeGroup" role="group" data-i18n-label="penModeGroup" aria-label="Pen mode" style="display: none;">
+      <button class="seg-btn active" data-pen-mode="curve" data-i18n="penCurve" data-i18n-title="penCurveHelp"
+        title="Freehand curve drawing" aria-pressed="true" type="button">Curve</button>
+      <button class="seg-btn" data-pen-mode="line" data-i18n="penLine" data-i18n-title="penLineHelp"
+        title="Snap to straight horizontal or vertical lines" aria-pressed="false" type="button">Straight</button>
+    </div>
+
     <label class="slider-chip" id="penSizeChip" style="display: none;">
       <span data-i18n="penSize">Pen width</span>
       <input id="penSize" type="range" min="2" max="16" step="1" value="4" />
@@ -668,6 +675,7 @@
     const fontSizeInput = document.getElementById("fontSize");
     const slantAngleInput = document.getElementById("slantAngle");
     const lineHeightInput = document.getElementById("lineHeight");
+    const penModeGroup = document.getElementById("penModeGroup");
     const penSizeInput = document.getElementById("penSize");
     const penSizeChip = document.getElementById("penSizeChip");
     const textSliders = document.getElementById("textSliders");
@@ -703,6 +711,11 @@
         toolGroup: "Whiteboard mode",
         text: "Text",
         pen: "Pen",
+        penModeGroup: "Pen mode",
+        penCurve: "Curve",
+        penCurveHelp: "Freehand curve drawing",
+        penLine: "Straight",
+        penLineHelp: "Snap to straight horizontal or vertical lines",
         eraser: "Eraser",
         eraserHelp: "Drag to erase strokes. Click Eraser again to clear all ink.",
         clearInk: "Clear ink",
@@ -747,6 +760,11 @@
         toolGroup: "白板模式",
         text: "输入",
         pen: "画笔",
+        penModeGroup: "画笔模式",
+        penCurve: "曲线",
+        penCurveHelp: "自由曲线绘制",
+        penLine: "直线",
+        penLineHelp: "画横线或竖线自动拉直",
         eraser: "橡皮",
         eraserHelp: "拖动擦除笔迹，再点橡皮可清除全部笔迹",
         clearInk: "清除笔迹",
@@ -828,6 +846,7 @@
       textColor: inkColors.black,
       paper: "paper-fourline",
       tool: "text",
+      penMode: "curve",
       penSize: 4
     };
 
@@ -1307,8 +1326,20 @@
       } else {
         boardInput.focus();
       }
+      penModeGroup.style.display = state.tool === "pen" ? "inline-flex" : "none";
       penSizeChip.style.display = state.tool === "text" ? "none" : "inline-flex";
       textSliders.style.display = state.tool === "text" ? "inline-flex" : "none";
+    });
+
+    penModeGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pen-mode]");
+      const selected = penModeGroup.querySelector(".active");
+      if (!btn || btn === selected) return;
+      selected.classList.remove("active");
+      selected.setAttribute("aria-pressed", "false");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      state.penMode = btn.dataset.penMode;
     });
 
     penSizeInput.addEventListener("input", () => {
@@ -1316,10 +1347,12 @@
       penSizeVal.textContent = state.penSize + "px";
     });
 
-    // 画笔 / 橡皮自由绘制
+    // 画笔 / 橡皮绘制（曲线自由绘制 / 横竖直线绘制）
     let isDrawing = false;
+    let startPt = null;
     let lastPt = null;
     let midPt = null;
+    let strokeSnapshot = null;
 
     function getCanvasPoint(e) {
       const rect = drawCanvas.getBoundingClientRect();
@@ -1329,15 +1362,7 @@
       };
     }
 
-    drawCanvas.addEventListener("pointerdown", (e) => {
-      if (state.tool === "text") return;
-      isDrawing = true;
-      drawCanvas.setPointerCapture(e.pointerId);
-      const pt = getCanvasPoint(e);
-      lastPt = pt;
-      midPt = pt;
-
-      drawCtx.save();
+    function applyStrokeStyle() {
       drawCtx.lineCap = "round";
       drawCtx.lineJoin = "round";
       if (state.tool === "eraser") {
@@ -1349,6 +1374,49 @@
         drawCtx.strokeStyle = inkColors[getContrastingInkColorName()];
         drawCtx.lineWidth = state.penSize;
       }
+    }
+
+    function getStraightLineEnd(start, current) {
+      const dx = current.x - start.x;
+      const dy = current.y - start.y;
+      return Math.abs(dx) >= Math.abs(dy)
+        ? { x: current.x, y: start.y }
+        : { x: start.x, y: current.y };
+    }
+
+    function captureStrokeSnapshot() {
+      const snap = document.createElement("canvas");
+      snap.width = drawCanvas.width;
+      snap.height = drawCanvas.height;
+      if (snap.width > 0 && snap.height > 0) {
+        snap.getContext("2d").drawImage(drawCanvas, 0, 0);
+      }
+      return snap;
+    }
+
+    function restoreStrokeSnapshot() {
+      if (!strokeSnapshot) return;
+      drawCtx.save();
+      drawCtx.resetTransform();
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.drawImage(strokeSnapshot, 0, 0);
+      drawCtx.restore();
+    }
+
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      if (state.tool === "text") return;
+      isDrawing = true;
+      drawCanvas.setPointerCapture(e.pointerId);
+      const pt = getCanvasPoint(e);
+      startPt = pt;
+      lastPt = pt;
+      midPt = pt;
+      strokeSnapshot = state.tool === "pen" && state.penMode === "line"
+        ? captureStrokeSnapshot()
+        : null;
+
+      drawCtx.save();
+      applyStrokeStyle();
       drawCtx.beginPath();
       drawCtx.moveTo(pt.x, pt.y);
       drawCtx.lineTo(pt.x + 0.01, pt.y + 0.01);
@@ -1359,23 +1427,27 @@
     drawCanvas.addEventListener("pointermove", (e) => {
       if (!isDrawing) return;
       const pt = getCanvasPoint(e);
+
+      if (state.tool === "pen" && state.penMode === "line") {
+        const endPt = getStraightLineEnd(startPt, pt);
+        restoreStrokeSnapshot();
+        drawCtx.save();
+        applyStrokeStyle();
+        drawCtx.beginPath();
+        drawCtx.moveTo(startPt.x, startPt.y);
+        drawCtx.lineTo(endPt.x, endPt.y);
+        drawCtx.stroke();
+        drawCtx.restore();
+        return;
+      }
+
       const newMid = {
         x: (lastPt.x + pt.x) / 2,
         y: (lastPt.y + pt.y) / 2
       };
 
       drawCtx.save();
-      drawCtx.lineCap = "round";
-      drawCtx.lineJoin = "round";
-      if (state.tool === "eraser") {
-        drawCtx.globalCompositeOperation = "destination-out";
-        drawCtx.strokeStyle = "rgba(0,0,0,1)";
-        drawCtx.lineWidth = Math.max(56, state.penSize * 14);
-      } else {
-        drawCtx.globalCompositeOperation = "source-over";
-        drawCtx.strokeStyle = inkColors[getContrastingInkColorName()];
-        drawCtx.lineWidth = state.penSize;
-      }
+      applyStrokeStyle();
       drawCtx.beginPath();
       drawCtx.moveTo(midPt.x, midPt.y);
       drawCtx.quadraticCurveTo(lastPt.x, lastPt.y, newMid.x, newMid.y);
@@ -1388,8 +1460,10 @@
 
     function endDraw() {
       isDrawing = false;
+      startPt = null;
       lastPt = null;
       midPt = null;
+      strokeSnapshot = null;
     }
 
     drawCanvas.addEventListener("pointerup", endDraw);
