@@ -12,11 +12,11 @@
       document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js" integrity="sha384-DpVxUeeBWjUvUV1czyIHJAjh+jYUZFu2lLakbdua5vbwOrBGi1UgaKCHjTC+x3Ky" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js" integrity="sha384-xOmw7yhFcuMoXJXH8EDMIjcqreFkEW8JoFlJM+QquDJbLJN/G8hSNzGKf698+623" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js" integrity="sha384-pTM2D4iDDvhssWjd06ZnUKpRQq3dQ+VS8ryYBFbkK1rlMf+95xELfv3ex8rrf0lt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
     <script>
         tailwind.config = {
@@ -307,16 +307,24 @@
         }
 
         /* ===== 考试纪律折叠动画 ===== */
+        :root {
+            interpolate-size: allow-keywords;
+        }
         .discipline-collapse {
             overflow: hidden;
-            transition: max-height 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease, border-color 0.3s ease;
-            max-height: 0;
+            transition: block-size 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease, border-color 0.3s ease;
+            block-size: 0;
             opacity: 0;
         }
         .discipline-collapse.open {
-            max-height: 2000px;
+            block-size: auto;
             opacity: 1;
             margin-top: 1rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .discipline-collapse {
+                transition: none;
+            }
         }
 
 
@@ -985,16 +993,7 @@
         }
 
         async function fetchWithTimeout(url, options = {}, timeout = FETCH_TIMEOUT) {
-            const controller = new AbortController();
-            const id = setTimeout(() => controller.abort(), timeout);
-            try {
-                const res = await fetch(url, { ...options, signal: controller.signal });
-                clearTimeout(id);
-                return res;
-            } catch (e) {
-                clearTimeout(id);
-                throw e;
-            }
+            return fetch(url, { ...options, signal: AbortSignal.timeout(timeout) });
         }
 
         const TIME_SOURCE = { name: 'shijian.online', url: 'https://api.shijian.online/timestamp/', parse: d => d.data.timestamp };
@@ -1599,7 +1598,7 @@
         }
 
         TIME.offset = data.data.timestamp + Math.round((t1 - t0) / 2) - Date.now();
-        if (syncStatusEl) syncStatusEl.innerHTML = '';
+        if (syncStatusEl) syncStatusEl.replaceChildren();
         updateFooterYear(false);
       } catch (e) {
         if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';

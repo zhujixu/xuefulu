@@ -31,7 +31,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
       --page-bg: #f5f3ef;
@@ -822,15 +822,13 @@
 
     async function syncTime() {
       syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin" title="正在同步时间"></i>';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), TIME.SYNC_TIMEOUT_MS);
 
       try {
         const startedAt = performance.now();
         const response = await fetch('https://api.shijian.online/timestamp/', {
           cache: 'no-store',
           mode: 'cors',
-          signal: controller.signal
+          signal: AbortSignal.timeout(TIME.SYNC_TIMEOUT_MS)
         });
         if (!response.ok) throw new Error('时间接口请求失败');
 
@@ -848,8 +846,6 @@
       } catch {
         const status = TIME.hasSynced ? '时间同步失败，沿用上次校准' : '时间同步失败，显示本机时间（北京时间）';
         syncStatusEl.innerHTML = `<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="${status}"></i>`;
-      } finally {
-        clearTimeout(timeout);
       }
     }
 

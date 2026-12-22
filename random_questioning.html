@@ -56,12 +56,12 @@
       })();
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet" integrity="sha384-wvfXpqpZZVQGK6TAh5PVlGOfQNHSoD2xbE+QkPxCAFlNEevoEH3Sl0sibVcOQVnN" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js" integrity="sha384-DpVxUeeBWjUvUV1czyIHJAjh+jYUZFu2lLakbdua5vbwOrBGi1UgaKCHjTC+x3Ky" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js" integrity="sha384-xOmw7yhFcuMoXJXH8EDMIjcqreFkEW8JoFlJM+QquDJbLJN/G8hSNzGKf698+623" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js" integrity="sha384-pTM2D4iDDvhssWjd06ZnUKpRQq3dQ+VS8ryYBFbkK1rlMf+95xELfv3ex8rrf0lt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -782,7 +782,7 @@
 
         // 渲染姓名按钮
         function renderNameButtons() {
-            nameContainer.innerHTML = '';
+            nameContainer.replaceChildren();
             nameElements = [];
 
             studentKeys.forEach((name, index) => {
@@ -954,7 +954,7 @@
 
         // 更新记录显示
         function updateRecordDisplay() {
-            recordContainer.innerHTML = '';
+            recordContainer.replaceChildren();
 
             // 筛选出已答题的学生
             const answeredStudents = Object.keys(recordData)
@@ -1280,7 +1280,7 @@
 	            }
 	            if (best) {
 	                timeOffset = best - Date.now();
-	                if (syncStatusEl) syncStatusEl.innerHTML = '';
+	                if (syncStatusEl) syncStatusEl.replaceChildren();
 	                updateFooterYear();
 	            } else {
 	                if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fa fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
