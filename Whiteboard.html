@@ -44,11 +44,31 @@
       background: #e9e6de;
     }
 
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 固定在顶部的工具栏容器（占据文档流，不悬浮遮挡内容） */
+    .dock-header {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--paper-bg, #ffffff);
+      transition: background 0.2s ease;
+    }
+
     /* 电子白板主画布区域 */
     .board-viewport {
+      flex: 1 1 auto;
       position: relative;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
       transition: background 0.2s ease;
@@ -57,9 +77,9 @@
     .board-surface {
       --board-inline-padding: clamp(82px, 8vw, 140px);
       position: relative;
-      min-height: 100vh;
+      min-height: 100%;
       width: 100%;
-      padding: var(--board-start, 78px) var(--board-inline-padding) var(--board-end, 78px);
+      padding: var(--board-start, 28px) var(--board-inline-padding) var(--board-end, 28px);
       display: flex;
       flex-direction: column;
     }
@@ -102,6 +122,14 @@
 
     .paper-cream {
       background-color: #fbf6e9;
+    }
+
+    body:has(.board-viewport.paper-white) {
+      --paper-bg: #ffffff;
+    }
+
+    body:has(.board-viewport.paper-cream) {
+      --paper-bg: #fbf6e9;
     }
 
     /* 直接在白板上书写的输入区 */
@@ -153,6 +181,121 @@
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    /* 自由文本输入层 */
+    #freeTextLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    #freeTextLayer.active-free {
+      pointer-events: auto;
+      cursor: text;
+    }
+
+    .board-surface.free-text-active #boardInput,
+    .board-surface.free-text-active #lineControls {
+      pointer-events: none;
+    }
+
+    .free-text-box {
+      position: absolute;
+      min-width: 24px;
+      min-height: 1.2em;
+      pointer-events: none;
+      border: 1px dashed transparent;
+      border-radius: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    #freeTextLayer.active-free .free-text-box {
+      pointer-events: auto;
+    }
+
+    #freeTextLayer.active-free .free-text-box:hover,
+    #freeTextLayer.active-free .free-text-box:focus-within {
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .free-text-input {
+      display: block;
+      min-width: 24px;
+      width: auto;
+      margin: 0;
+      padding: 2px 4px;
+      border: none;
+      outline: none;
+      resize: none;
+      overflow: hidden;
+      background: transparent;
+      white-space: pre;
+      letter-spacing: 0.5px;
+      caret-color: var(--accent);
+      cursor: text;
+    }
+
+    .free-text-controls {
+      position: absolute;
+      top: -24px;
+      left: 0;
+      display: none;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--dock-border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      user-select: none;
+      z-index: 4;
+    }
+
+    #freeTextLayer.active-free .free-text-box:hover .free-text-controls,
+    #freeTextLayer.active-free .free-text-box:focus-within .free-text-controls {
+      display: inline-flex;
+    }
+
+    .free-text-handle,
+    .free-text-del {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .free-text-handle {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .free-text-handle:active {
+      cursor: grabbing;
+    }
+
+    .free-text-handle:hover {
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--text);
+    }
+
+    .free-text-del {
+      cursor: pointer;
+    }
+
+    .free-text-del:hover {
+      background: #ffe5e1;
+      color: #b42318;
     }
 
     .line-number {
@@ -243,13 +386,10 @@
       background: #ffe5e1;
     }
 
-    /* 顶部 & 底部悬浮工具栏（单行紧凑设计） */
+    /* 顶部两行工具栏（单行紧凑设计，固定在 .dock-header 内） */
     .top-dock,
     .bottom-dock {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
+      position: static;
       display: flex;
       align-items: center;
       flex-wrap: nowrap;
@@ -259,25 +399,15 @@
       overflow-x: auto;
       scrollbar-width: none;
       background: var(--dock-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--dock-border);
       border-radius: 14px;
-      box-shadow: var(--dock-shadow);
+      box-shadow: 0 2px 10px rgba(20, 24, 31, 0.06);
       white-space: nowrap;
     }
 
     .top-dock::-webkit-scrollbar,
     .bottom-dock::-webkit-scrollbar {
       display: none;
-    }
-
-    .top-dock {
-      top: var(--dock-inset);
-    }
-
-    .bottom-dock {
-      top: var(--bottom-dock-top, calc(var(--dock-inset) + 52px));
     }
 
     .brand {
@@ -501,6 +631,177 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* PDF 背景图层与底部悬浮控制条 */
+    .board-viewport.drag-over {
+      outline: 3px dashed var(--accent);
+      outline-offset: -8px;
+    }
+
+    #pdfLayer {
+      position: relative;
+      z-index: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    #pdfLayer[hidden] {
+      display: none;
+    }
+
+    #pdfPageCanvas {
+      display: block;
+      background: #ffffff;
+      border: 1px solid rgba(44, 42, 38, 0.12);
+      border-radius: 4px;
+      box-shadow: 0 8px 28px rgba(20, 24, 31, 0.1);
+    }
+
+    .board-surface.has-pdf #paperLinesLayer,
+    .board-surface.has-pdf #lineNumbers,
+    .board-surface.has-pdf #lineControls {
+      display: none !important;
+    }
+
+    .board-surface.has-pdf #boardInput {
+      position: absolute;
+      top: var(--pdf-top, 78px);
+      left: var(--pdf-left, 0px);
+      width: var(--pdf-width, 100%);
+      min-height: var(--pdf-height, 0px);
+      padding: 12px 16px;
+      flex: none;
+    }
+
+    .board-surface.has-pdf #boardInput.has-text-colors {
+      color: transparent;
+    }
+
+    .pdf-bar {
+      position: fixed;
+      bottom: var(--dock-inset);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: var(--dock-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--dock-border);
+      border-radius: 14px;
+      box-shadow: var(--dock-shadow);
+      white-space: nowrap;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .pdf-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pdf-bar[hidden] {
+      display: none;
+    }
+
+    .pdf-page-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+    }
+
+    .pdf-page-input {
+      width: 46px;
+      padding: 3px 5px;
+      border: 1px solid var(--dock-border);
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.8rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pdf-zoom-val {
+      min-width: 40px;
+      text-align: center;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .pdf-icon-btn {
+      padding: 4px 9px;
+      min-width: 28px;
+      text-align: center;
+    }
+
+    .pdf-icon-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .pdf-name {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    /* HTML 文件预览与批注图层 */
+    #htmlLayer {
+      position: relative;
+      z-index: 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    #htmlLayer[hidden] {
+      display: none;
+    }
+
+    #htmlFrame {
+      display: block;
+      width: 100%;
+      max-width: 1200px;
+      height: calc(100vh - 210px);
+      min-height: 520px;
+      border: 1px solid rgba(44, 42, 38, 0.12);
+      border-radius: 6px;
+      background: #ffffff;
+      box-shadow: 0 8px 28px rgba(20, 24, 31, 0.1);
+      pointer-events: none;
+    }
+
+    .board-surface.has-html #paperLinesLayer,
+    .board-surface.has-html #lineNumbers,
+    .board-surface.has-html #lineControls,
+    .board-surface.has-html #boardInput {
+      display: none !important;
+    }
+
+    .board-surface.has-html.html-interact #htmlFrame {
+      pointer-events: auto;
+    }
+
+    .board-surface.has-html.html-interact #drawCanvas,
+    .board-surface.has-html.html-interact #freeTextLayer,
+    .board-surface.has-html.html-interact #freeTextLayer .free-text-box {
+      pointer-events: none !important;
+    }
+
     @media (max-width: 760px) {
       .board-surface {
         --board-inline-padding: 76px;
@@ -511,23 +812,39 @@
       .line-control input {
         margin-inline: 6px;
       }
+      .pdf-name {
+        display: none;
+      }
     }
 
     @media print {
       html,
       body,
       .board-viewport {
+        display: block;
         height: auto;
         overflow: visible;
       }
+      .dock-header,
       .top-dock,
       .bottom-dock,
+      .pdf-bar,
       .toast,
-      #lineControls {
+      #lineControls,
+      .free-text-controls {
         display: none !important;
+      }
+      .free-text-box {
+        border: none !important;
+        background: transparent !important;
       }
       .board-surface {
         padding: 24px 32px;
+      }
+      #pdfPageCanvas,
+      #htmlFrame {
+        box-shadow: none;
+        border: none;
       }
     }
   </style>
@@ -566,7 +883,8 @@
   </style>
 </head>
 <body>
-  <!-- 顶部悬浮工具栏：字体 / 颜色 / 纸张 -->
+  <!-- 固定在顶部的工具栏：字体/颜色/纸张 + 模式/排版/操作 -->
+  <div class="dock-header" id="dockHeader">
   <header class="top-dock">
     <button class="btn" id="languageBtn" data-i18n-label="switchLanguage" data-i18n-title="switchLanguage"
       aria-label="Switch to Chinese" title="Switch to Chinese" type="button">
@@ -636,23 +954,7 @@
     </div>
   </header>
 
-  <!-- 全屏电子白板画布 -->
-  <main class="board-viewport paper-white" id="boardViewport">
-    <div class="board-surface" id="boardSurface">
-      <div id="paperLinesLayer" aria-hidden="true"></div>
-      <textarea
-        id="boardInput"
-        data-i18n-label="boardText"
-        aria-label="Whiteboard text"
-        spellcheck="false"
-      ></textarea>
-      <canvas id="drawCanvas"></canvas>
-      <div id="lineNumbers" aria-hidden="true"></div>
-      <div id="lineControls" role="group" data-i18n-label="lineControls" aria-label="Text line controls"></div>
-    </div>
-  </main>
-
-  <!-- 底部悬浮控制栏：模式 / 排版微调 / 操作 -->
+  <!-- 第二行工具栏：模式 / 排版微调 / 操作 -->
   <footer class="bottom-dock">
     <!-- 模式切换：输入 / 画笔 / 橡皮 -->
     <div class="seg-group" id="toolGroup" data-i18n-label="toolGroup" aria-label="Whiteboard mode">
@@ -665,6 +967,8 @@
     <button class="btn" id="clearDrawBtn" data-i18n="clearInk" type="button">Clear ink</button>
 
     <div class="actions">
+      <button class="btn" id="openPdfBtn" data-i18n="openFile" type="button">Open File</button>
+      <input type="file" id="pdfFileInput" accept="application/pdf,.pdf,text/html,.html,.htm" hidden />
       <button class="btn" id="copyBtn" data-i18n="copy" type="button">Copy</button>
       <button class="btn" id="printBtn" data-i18n="print" type="button">Print</button>
       <button class="btn" id="savePngBtn" data-i18n="savePng" type="button">Save PNG</button>
@@ -698,6 +1002,13 @@
       </label>
     </div>
 
+    <div class="seg-group" id="textModeGroup" role="group" data-i18n-label="textModeGroup" aria-label="Text mode">
+      <button class="seg-btn active" data-text-mode="origin" data-i18n="textOrigin" data-i18n-title="textOriginHelp"
+        title="Type from the top of the page" aria-pressed="true" type="button">Top</button>
+      <button class="seg-btn" data-text-mode="free" data-i18n="textFree" data-i18n-title="textFreeHelp"
+        title="Click anywhere to type" aria-pressed="false" type="button">Free</button>
+    </div>
+
     <div class="seg-group" id="penModeGroup" role="group" data-i18n-label="penModeGroup" aria-label="Pen mode" style="display: none;">
       <button class="seg-btn active" data-pen-mode="curve" data-i18n="penCurve" data-i18n-title="penCurveHelp"
         title="Freehand curve drawing" aria-pressed="true" type="button">Curve</button>
@@ -711,6 +1022,59 @@
       <span class="slider-val" id="penSizeVal">4px</span>
     </label>
   </footer>
+  </div>
+
+  <!-- 电子白板主画布区域 -->
+  <main class="board-viewport paper-white" id="boardViewport">
+    <div class="board-surface" id="boardSurface">
+      <div id="paperLinesLayer" aria-hidden="true"></div>
+      <div id="pdfLayer" hidden>
+        <canvas id="pdfPageCanvas"></canvas>
+      </div>
+      <div id="htmlLayer" hidden>
+        <iframe id="htmlFrame" sandbox="allow-scripts" title="HTML document"></iframe>
+      </div>
+      <textarea
+        id="boardInput"
+        data-i18n-label="boardText"
+        aria-label="Whiteboard text"
+        spellcheck="false"
+      ></textarea>
+      <canvas id="drawCanvas"></canvas>
+      <div id="freeTextLayer"></div>
+      <div id="lineNumbers" aria-hidden="true"></div>
+      <div id="lineControls" role="group" data-i18n-label="lineControls" aria-label="Text line controls"></div>
+    </div>
+  </main>
+
+  <div class="pdf-bar" id="pdfBar" role="region" data-i18n-label="pdfControls" aria-label="PDF controls" hidden>
+    <span class="pdf-name" id="pdfFileName"></span>
+    <div class="divider"></div>
+    <button class="btn pdf-icon-btn" id="pdfPrevBtn" data-i18n-label="prevPage" data-i18n-title="prevPage" aria-label="Previous page" title="Previous page" type="button">‹</button>
+    <span class="pdf-page-info">
+      <input class="pdf-page-input" id="pdfPageInput" type="number" min="1" value="1" data-i18n-label="pageNumber" aria-label="Page number" />
+      <span>/</span>
+      <span id="pdfPageCount">1</span>
+    </span>
+    <button class="btn pdf-icon-btn" id="pdfNextBtn" data-i18n-label="nextPage" data-i18n-title="nextPage" aria-label="Next page" title="Next page" type="button">›</button>
+    <div class="divider"></div>
+    <button class="btn pdf-icon-btn" id="pdfZoomOutBtn" data-i18n-label="zoomOut" data-i18n-title="zoomOut" aria-label="Zoom out" title="Zoom out" type="button">−</button>
+    <span class="pdf-zoom-val" id="pdfZoomVal">100%</span>
+    <button class="btn pdf-icon-btn" id="pdfZoomInBtn" data-i18n-label="zoomIn" data-i18n-title="zoomIn" aria-label="Zoom in" title="Zoom in" type="button">+</button>
+    <div class="divider"></div>
+    <button class="btn" id="pdfCloseBtn" data-i18n="closePdf" type="button">Close PDF</button>
+  </div>
+
+  <div class="pdf-bar" id="htmlBar" role="region" data-i18n-label="htmlControls" aria-label="HTML controls" hidden>
+    <span class="pdf-name" id="htmlFileName"></span>
+    <div class="divider"></div>
+    <div class="seg-group" id="htmlModeGroup" role="group" data-i18n-label="htmlControls" aria-label="HTML mode">
+      <button class="seg-btn active" data-html-mode="annotate" data-i18n="htmlAnnotate" aria-pressed="true" type="button">Annotate</button>
+      <button class="seg-btn" data-html-mode="interact" data-i18n="htmlInteract" aria-pressed="false" type="button">Interact</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn" id="htmlCloseBtn" data-i18n="closeHtml" type="button">Close HTML</button>
+  </div>
 
   <div class="toast" id="toast" role="status"></div>
 
@@ -719,9 +1083,33 @@
     const boardSurface = document.getElementById("boardSurface");
     const topDock = document.querySelector(".top-dock");
     const bottomDock = document.querySelector(".bottom-dock");
+    const dockHeader = document.getElementById("dockHeader");
     const paperLinesLayer = document.getElementById("paperLinesLayer");
+    const pdfLayer = document.getElementById("pdfLayer");
+    const pdfPageCanvas = document.getElementById("pdfPageCanvas");
+    const pdfPageCtx = pdfPageCanvas.getContext("2d");
+    const pdfBar = document.getElementById("pdfBar");
+    const openPdfBtn = document.getElementById("openPdfBtn");
+    const pdfFileInput = document.getElementById("pdfFileInput");
+    const pdfFileName = document.getElementById("pdfFileName");
+    const pdfPrevBtn = document.getElementById("pdfPrevBtn");
+    const pdfNextBtn = document.getElementById("pdfNextBtn");
+    const pdfPageInput = document.getElementById("pdfPageInput");
+    const pdfPageCount = document.getElementById("pdfPageCount");
+    const pdfZoomOutBtn = document.getElementById("pdfZoomOutBtn");
+    const pdfZoomInBtn = document.getElementById("pdfZoomInBtn");
+    const pdfZoomVal = document.getElementById("pdfZoomVal");
+    const pdfCloseBtn = document.getElementById("pdfCloseBtn");
+    const htmlLayer = document.getElementById("htmlLayer");
+    const htmlFrame = document.getElementById("htmlFrame");
+    const htmlBar = document.getElementById("htmlBar");
+    const htmlFileName = document.getElementById("htmlFileName");
+    const htmlModeGroup = document.getElementById("htmlModeGroup");
+    const htmlCloseBtn = document.getElementById("htmlCloseBtn");
     const drawCanvas = document.getElementById("drawCanvas");
     const drawCtx = drawCanvas.getContext("2d");
+    const freeTextLayer = document.getElementById("freeTextLayer");
+    const textModeGroup = document.getElementById("textModeGroup");
     const boardInput = document.getElementById("boardInput");
     const lineNumbers = document.getElementById("lineNumbers");
     const lineControls = document.getElementById("lineControls");
@@ -768,6 +1156,13 @@
         deleteLineHelp: "Delete entire line",
         toolGroup: "Whiteboard mode",
         text: "Text",
+        textModeGroup: "Text mode",
+        textOrigin: "Top",
+        textOriginHelp: "Type from the top of the page",
+        textFree: "Free",
+        textFreeHelp: "Click anywhere to type",
+        dragTextBox: "Drag to move",
+        deleteTextBox: "Delete text box",
         pen: "Pen",
         penModeGroup: "Pen mode",
         penCurve: "Curve",
@@ -786,6 +1181,28 @@
         copy: "Copy",
         print: "Print",
         savePng: "Save PNG",
+        openFile: "Open File",
+        openPdf: "Open PDF",
+        closePdf: "Close PDF",
+        closeHtml: "Close HTML",
+        htmlControls: "HTML controls",
+        htmlAnnotate: "Annotate",
+        htmlInteract: "Interact",
+        htmlOpened: "HTML loaded — switch between Annotate and Interact",
+        htmlLoadFailed: "Couldn't open this HTML file.",
+        fileInvalid: "Please select a valid PDF or HTML file.",
+        htmlPngNotice: "Saved annotations only (browser blocks capturing HTML iframe).",
+        pdfControls: "PDF controls",
+        prevPage: "Previous page",
+        nextPage: "Next page",
+        pageNumber: "Page number",
+        zoomOut: "Zoom out",
+        zoomIn: "Zoom in",
+        pdfLoading: "Loading PDF…",
+        pdfOpened: "PDF loaded — use Pen to annotate",
+        pdfLoadFailed: "Couldn't open this PDF file.",
+        pdfLibraryFailed: "Couldn't load PDF.js. Check your network connection.",
+        pdfInvalid: "Please select a valid PDF file.",
         pngFailed: "Couldn't save the PNG image.",
         inkCleared: "All ink cleared",
         boardEmpty: "The whiteboard is empty",
@@ -816,6 +1233,13 @@
         deleteLineHelp: "删除整行",
         toolGroup: "白板模式",
         text: "输入",
+        textModeGroup: "输入模式",
+        textOrigin: "顶点",
+        textOriginHelp: "从页面顶部开始输入（原方式）",
+        textFree: "自由",
+        textFreeHelp: "点击任意位置即可输入",
+        dragTextBox: "拖动移动位置",
+        deleteTextBox: "删除文本框",
         pen: "画笔",
         penModeGroup: "画笔模式",
         penCurve: "曲线",
@@ -834,6 +1258,28 @@
         copy: "复制",
         print: "打印",
         savePng: "保存 PNG",
+        openFile: "打开文件",
+        openPdf: "打开 PDF",
+        closePdf: "关闭 PDF",
+        closeHtml: "关闭 HTML",
+        htmlControls: "HTML 控制栏",
+        htmlAnnotate: "批注",
+        htmlInteract: "交互",
+        htmlOpened: "HTML 已打开，可切换批注或交互模式",
+        htmlLoadFailed: "无法打开此 HTML 文件。",
+        fileInvalid: "请选择有效的 PDF 或 HTML 文件。",
+        htmlPngNotice: "已导出批注内容（浏览器安全限制无法截取 HTML 内嵌页面）。",
+        pdfControls: "PDF 控制栏",
+        prevPage: "上一页",
+        nextPage: "下一页",
+        pageNumber: "页码",
+        zoomOut: "缩小",
+        zoomIn: "放大",
+        pdfLoading: "正在加载 PDF…",
+        pdfOpened: "PDF 已打开，可用画笔直接批注",
+        pdfLoadFailed: "无法打开此 PDF 文件。",
+        pdfLibraryFailed: "无法加载 PDF.js 组件，请检查网络连接。",
+        pdfInvalid: "请选择有效的 PDF 文件。",
         pngFailed: "无法保存 PNG 图片。",
         inkCleared: "已清除全部笔迹",
         boardEmpty: "白板当前为空",
@@ -872,6 +1318,7 @@
       switchLabel.textContent = language === "en" ? "Chinese" : "English";
       updatePenSwatch();
       Array.from(lineControls.children).forEach(labelLineActions);
+      Array.from(freeTextLayer.children).forEach(labelFreeBoxControls);
       if (activeToast) toastEl.textContent = labels[activeToast];
     }
 
@@ -895,6 +1342,7 @@
       textColor: inkColors.black,
       paper: "paper-fourline",
       tool: "text",
+      textMode: "origin",
       penMode: "curve",
       penSize: 4
     };
@@ -1103,6 +1551,9 @@
       const linePx = lineHeightPx + "px";
       const { numberFamily, numberFontSize, offsetY } = getNumberFontMetrics(lineHeightPx);
       mirror.style.top = writingTop + "px";
+      mirror.style.left = pdfState.doc && pdfState.pageRect
+        ? (pdfState.pageRect.left + parseFloat(getComputedStyle(boardInput).paddingLeft)) + "px"
+        : "var(--board-inline-padding)";
       lineNumbers.style.top = (writingTop + offsetY) + "px";
       lineNumbers.style.fontFamily = numberFamily;
       lineNumbers.style.fontSize = numberFontSize.toFixed(2) + "px";
@@ -1137,7 +1588,7 @@
 
     function getPaperGuides() {
       const writtenText = boardInput.value.trimEnd();
-      if (state.paper === "paper-plain" || !writtenText) return null;
+      if (pdfState.doc || htmlState.active || state.paper === "paper-plain" || !writtenText) return null;
 
       const linePx = state.fontSize * state.lineHeight;
       measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
@@ -1214,23 +1665,30 @@
     function autoResize() {
       const gap = parseFloat(getComputedStyle(boardSurface).getPropertyValue("--board-gap"));
       const viewport = boardViewport.getBoundingClientRect();
-      const dockGap = 8;
-      const bottomDockTop = topDock.getBoundingClientRect().bottom - viewport.top + dockGap;
-      bottomDock.style.setProperty("--bottom-dock-top", bottomDockTop + "px");
-      const start = bottomDockTop + bottomDock.getBoundingClientRect().height + gap;
-      const end = gap;
-      toastEl.style.top = (bottomDockTop + bottomDock.getBoundingClientRect().height + 12) + "px";
+      const headerBottom = dockHeader.getBoundingClientRect().bottom;
+      toastEl.style.top = (headerBottom + 10) + "px";
+      const start = gap;
+      const end = (pdfState.doc || htmlState.active) ? gap + 64 : gap;
       const linePx = state.fontSize * state.lineHeight;
-      const ruled = state.paper !== "paper-plain";
+      const ruled = !pdfState.doc && !htmlState.active && state.paper !== "paper-plain";
       const available = viewport.height - start - end;
       const spare = ruled && available >= linePx ? (available % linePx) / 2 : 0;
       boardSurface.style.setProperty("--board-start", (start + spare) + "px");
       boardSurface.style.setProperty("--board-end", (end + spare) + "px");
 
-      boardInput.style.height = "auto";
-      const textHeight = boardInput.scrollHeight;
-      const height = ruled ? Math.max(1, Math.ceil((textHeight - 0.5) / linePx)) * linePx : textHeight;
-      boardInput.style.height = height + "px";
+      if (pdfState.doc) {
+        updatePdfOverlayMetrics();
+        boardInput.style.height = "auto";
+        const minH = pdfState.pageRect ? pdfState.pageRect.height : 0;
+        boardInput.style.height = Math.max(minH, boardInput.scrollHeight) + "px";
+      } else if (htmlState.active) {
+        boardInput.style.height = "0px";
+      } else {
+        boardInput.style.height = "auto";
+        const textHeight = boardInput.scrollHeight;
+        const height = ruled ? Math.max(1, Math.ceil((textHeight - 0.5) / linePx)) * linePx : textHeight;
+        boardInput.style.height = height + "px";
+      }
       syncDrawCanvasSize();
     }
 
@@ -1270,9 +1728,15 @@
       (nextRow?.firstElementChild ?? boardInput).focus({ preventScroll: true });
     });
 
-    // 点击白板空白区域时自动聚焦输入框
+    // 点击白板空白区域时自动聚焦输入框（仅顶点输入模式）
     boardSurface.addEventListener("click", (e) => {
-      if (e.target !== boardInput && !lineControls.contains(e.target) && state.tool === "text") {
+      if (
+        e.target !== boardInput &&
+        !lineControls.contains(e.target) &&
+        !freeTextLayer.contains(e.target) &&
+        state.tool === "text" &&
+        state.textMode === "origin"
+      ) {
         boardInput.focus();
       }
     });
@@ -1295,7 +1759,23 @@
       const checkbox = lineControls.children[index]?.firstElementChild;
       if (checkbox) checkbox.checked = true;
     });
-    window.addEventListener("resize", () => updateBoardLayout());
+    window.addEventListener("resize", () => {
+      if (pdfState.doc && pdfState.pageRect) {
+        const previousInk = {
+          canvas: captureCurrentCanvas(),
+          dpr: window.devicePixelRatio || 1,
+          rect: { ...pdfState.pageRect }
+        };
+        const previousFreeTexts = exportFreeTexts(pdfState.pageRect);
+        updateBoardLayout();
+        pdfState.pageInk.set(pdfState.currentPage, previousInk);
+        restorePdfPageInk(pdfState.currentPage);
+        pdfState.pageFreeTexts.set(pdfState.currentPage, previousFreeTexts);
+        importFreeTexts(previousFreeTexts, pdfState.pageRect);
+      } else {
+        updateBoardLayout();
+      }
+    });
     const dockObserver = new ResizeObserver(() => updateBoardLayout());
     dockObserver.observe(topDock);
     dockObserver.observe(bottomDock);
@@ -1354,10 +1834,20 @@
         boardInput.setSelectionRange(selectionStart, selectionEnd, selectionDirection);
         return;
       }
-      if (state.textColor === color) return;
+      if (state.textColor === color) {
+        if (state.tool === "text" && state.textMode === "free" && activeFreeBox) {
+          activeFreeBox.dataset.color = color;
+          activeFreeBox.querySelector(".free-text-input").style.color = color;
+        }
+        return;
+      }
       textPalette.querySelector(".active").classList.remove("active");
       swatch.classList.add("active");
       state.textColor = color;
+      if (state.tool === "text" && state.textMode === "free" && activeFreeBox) {
+        activeFreeBox.dataset.color = color;
+        activeFreeBox.querySelector(".free-text-input").style.color = color;
+      }
       recolorDrawing();
       updatePenSwatch();
       render();
@@ -1387,11 +1877,15 @@
 
     // 操作按钮
     document.getElementById("clearBtn").addEventListener("click", () => {
+      if (state.tool === "text" && state.textMode === "free") {
+        clearFreeTexts();
+        return;
+      }
       textColors = [];
       boardInput.value = "";
-      boardInput.focus();
+      if (state.tool === "text") boardInput.focus();
       render();
-    document.fonts.ready.then(render);
+      document.fonts.ready.then(render);
     });
 
     // 模式切换（输入 / 画笔 / 橡皮）
@@ -1415,7 +1909,6 @@
       document.querySelectorAll("#toolGroup .seg-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       state.tool = nextTool;
-      lineControls.hidden = state.tool !== "text";
       textPalette.hidden = state.tool !== "text";
       penPalette.hidden = state.tool === "text";
       drawCanvas.classList.remove("active-draw", "active-erase");
@@ -1425,15 +1918,35 @@
       } else if (state.tool === "eraser") {
         drawCanvas.classList.add("active-erase");
         boardInput.blur();
-      } else {
+      } else if (state.textMode === "origin") {
         boardInput.focus();
+      } else {
+        boardInput.blur();
       }
+      syncTextModeUI();
       penModeGroup.style.display = state.tool === "pen" ? "inline-flex" : "none";
       penSizeChip.style.display = state.tool === "text" ? "none" : "inline-flex";
       layoutToggleBtn.hidden = state.tool !== "text";
       if (state.tool !== "text") {
         textSliders.hidden = true;
         layoutToggleBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    textModeGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-text-mode]");
+      const selected = textModeGroup.querySelector(".active");
+      if (!btn || btn === selected) return;
+      selected.classList.remove("active");
+      selected.setAttribute("aria-pressed", "false");
+      btn.classList.add("active");
+      btn.setAttribute("aria-pressed", "true");
+      state.textMode = btn.dataset.textMode;
+      syncTextModeUI();
+      if (state.textMode === "origin") {
+        boardInput.focus();
+      } else {
+        boardInput.blur();
       }
     });
 
@@ -1584,10 +2097,276 @@
       showToast("inkCleared");
     }
 
+    // 自由模式文本框（点击任意位置创建，可拖动移动、删除，支持 PDF 独立保存与 PNG 导出）
+    let activeFreeBox = null;
+    const freeTextSizer = document.createElement("span");
+    freeTextSizer.style.cssText =
+      "position:fixed;top:-9999px;left:-9999px;visibility:hidden;white-space:pre;pointer-events:none;letter-spacing:0.5px;";
+    document.body.appendChild(freeTextSizer);
+
+    function resizeFreeTextInput(textarea) {
+      freeTextSizer.style.fontFamily = textarea.style.fontFamily;
+      freeTextSizer.style.fontSize = textarea.style.fontSize;
+      freeTextSizer.style.fontStyle = textarea.style.fontStyle;
+      freeTextSizer.style.lineHeight = textarea.style.lineHeight;
+      const lines = (textarea.value || "").split("\n");
+      let maxW = 28;
+      for (const line of lines) {
+        freeTextSizer.textContent = line || " ";
+        maxW = Math.max(maxW, freeTextSizer.getBoundingClientRect().width + 16);
+      }
+      textarea.style.width = Math.ceil(maxW) + "px";
+      textarea.style.height = "auto";
+      textarea.style.height = Math.max(
+        parseFloat(textarea.style.fontSize) * parseFloat(textarea.style.lineHeight) + 4,
+        textarea.scrollHeight
+      ) + "px";
+    }
+
+    function labelFreeBoxControls(box) {
+      const labels = translations[language];
+      const handle = box.querySelector(".free-text-handle");
+      const del = box.querySelector(".free-text-del");
+      if (handle) {
+        handle.title = labels.dragTextBox;
+        handle.setAttribute("aria-label", labels.dragTextBox);
+      }
+      if (del) {
+        del.title = labels.deleteTextBox;
+        del.setAttribute("aria-label", labels.deleteTextBox);
+      }
+    }
+
+    function createFreeTextBox({
+      x,
+      y,
+      text = "",
+      fontFamily = state.fontFamily,
+      fontSize = state.fontSize,
+      lineHeight = state.lineHeight,
+      slant = state.slant,
+      color = state.textColor
+    }) {
+      const box = document.createElement("div");
+      box.className = "free-text-box";
+      box.style.left = `${x}px`;
+      box.style.top = `${y}px`;
+      box.dataset.x = String(x);
+      box.dataset.y = String(y);
+      box.dataset.slant = String(slant);
+      box.dataset.fontSize = String(fontSize);
+      box.dataset.lineHeight = String(lineHeight);
+      box.dataset.color = color;
+
+      const controls = document.createElement("div");
+      controls.className = "free-text-controls";
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = "free-text-handle";
+      handle.textContent = "⋮⋮";
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "free-text-del";
+      del.textContent = "×";
+      controls.append(handle, del);
+
+      const input = document.createElement("textarea");
+      input.className = "free-text-input";
+      input.rows = 1;
+      input.spellcheck = false;
+      input.value = text;
+      input.style.fontFamily = fontFamily;
+      input.style.fontSize = `${fontSize}px`;
+      input.style.lineHeight = String(lineHeight);
+      input.style.fontStyle = slant ? `oblique ${slant}deg` : "normal";
+      input.style.color = color;
+
+      box.append(controls, input);
+      labelFreeBoxControls(box);
+      freeTextLayer.appendChild(box);
+      resizeFreeTextInput(input);
+
+      input.addEventListener("focus", () => {
+        activeFreeBox = box;
+      });
+      input.addEventListener("input", () => {
+        resizeFreeTextInput(input);
+      });
+      input.addEventListener("blur", () => {
+        setTimeout(() => {
+          if (box.isConnected && !box.contains(document.activeElement) && !input.value.trim()) {
+            if (activeFreeBox === box) activeFreeBox = null;
+            box.remove();
+          }
+        }, 120);
+      });
+
+      del.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (activeFreeBox === box) activeFreeBox = null;
+        box.remove();
+      });
+
+      // 拖动移动文本框
+      let dragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let boxStartX = 0;
+      let boxStartY = 0;
+
+      handle.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dragging = true;
+        handle.setPointerCapture(e.pointerId);
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        boxStartX = parseFloat(box.dataset.x) || 0;
+        boxStartY = parseFloat(box.dataset.y) || 0;
+      });
+      handle.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nextX = Math.max(0, boxStartX + (e.clientX - dragStartX));
+        const nextY = Math.max(0, boxStartY + (e.clientY - dragStartY));
+        box.style.left = `${nextX}px`;
+        box.style.top = `${nextY}px`;
+        box.dataset.x = String(nextX);
+        box.dataset.y = String(nextY);
+      });
+      handle.addEventListener("pointerup", () => {
+        dragging = false;
+      });
+      handle.addEventListener("pointercancel", () => {
+        dragging = false;
+      });
+
+      return { box, input };
+    }
+
+    function exportFreeTexts(refRect = null) {
+      return Array.from(freeTextLayer.children)
+        .map((box) => {
+          const input = box.querySelector(".free-text-input");
+          if (!input || !input.value.trim()) return null;
+          return {
+            x: parseFloat(box.dataset.x) || 0,
+            y: parseFloat(box.dataset.y) || 0,
+            text: input.value,
+            fontFamily: input.style.fontFamily,
+            fontSize: parseFloat(box.dataset.fontSize) || state.fontSize,
+            lineHeight: parseFloat(box.dataset.lineHeight) || state.lineHeight,
+            slant: parseFloat(box.dataset.slant) || 0,
+            color: box.dataset.color || state.textColor,
+            refRect: refRect ? { ...refRect } : null
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function clearFreeTexts() {
+      activeFreeBox = null;
+      freeTextLayer.replaceChildren();
+    }
+
+    function importFreeTexts(items = [], nextRect = null) {
+      clearFreeTexts();
+      for (const item of items) {
+        let x = item.x;
+        let y = item.y;
+        let fontSize = item.fontSize;
+        if (nextRect && item.refRect && item.refRect.width > 0) {
+          const scaleX = nextRect.width / item.refRect.width;
+          const scaleY = nextRect.height / item.refRect.height;
+          x = nextRect.left + (item.x - item.refRect.left) * scaleX;
+          y = nextRect.top + (item.y - item.refRect.top) * scaleY;
+          fontSize = Math.max(12, item.fontSize * scaleX);
+        }
+        createFreeTextBox({ ...item, x, y, fontSize });
+      }
+    }
+
+    function syncTextModeUI() {
+      const isText = state.tool === "text";
+      const isFree = isText && state.textMode === "free";
+      textModeGroup.style.display = isText ? "inline-flex" : "none";
+      freeTextLayer.classList.toggle("active-free", isFree);
+      boardSurface.classList.toggle("free-text-active", isFree);
+      lineControls.hidden = !isText || isFree;
+    }
+
+    function getFreeTextClickOffset(fontFamily, fontSize, lineHeight) {
+      const linePx = fontSize * lineHeight;
+      measureCtx.font = `${fontSize}px ${fontFamily}`;
+      const ref = measureCtx.measureText("Hxgyp");
+      const ascent = ref.fontBoundingBoxAscent ?? fontSize * 0.85;
+      const descent = ref.fontBoundingBoxDescent ?? fontSize * 0.25;
+      const halfLeading = (linePx - (ascent + descent)) / 2;
+      const capHeight = measureCtx.measureText("H").actualBoundingBoxAscent || fontSize * 0.68;
+      // 让文字主体垂直居中对齐鼠标点击点，水平起点对齐点击点
+      return {
+        offsetX: 4,
+        offsetY: 2 + halfLeading + ascent - capHeight / 2
+      };
+    }
+
+    freeTextLayer.addEventListener("pointerdown", (e) => {
+      if (state.tool !== "text" || state.textMode !== "free") return;
+      if (e.target !== freeTextLayer) return;
+      e.preventDefault();
+      const surface = boardSurface.getBoundingClientRect();
+      const { offsetX, offsetY } = getFreeTextClickOffset(state.fontFamily, state.fontSize, state.lineHeight);
+      const x = Math.max(0, e.clientX - surface.left - offsetX);
+      const y = Math.max(0, e.clientY - surface.top - offsetY);
+      const { input } = createFreeTextBox({ x, y });
+      input.focus({ preventScroll: true });
+    });
+
+    function drawPngFreeTexts(ctx, surface) {
+      Array.from(freeTextLayer.children).forEach((box) => {
+        const input = box.querySelector(".free-text-input");
+        if (!input || !input.value) return;
+        const rect = input.getBoundingClientRect();
+        const style = getComputedStyle(input);
+        const fontSize = parseFloat(style.fontSize) || state.fontSize;
+        const lineHeight = parseFloat(box.dataset.lineHeight) || state.lineHeight;
+        const linePx = fontSize * lineHeight;
+        const slantDeg = parseFloat(box.dataset.slant) || 0;
+        const slant = -Math.tan(slantDeg * Math.PI / 180);
+        const padLeft = parseFloat(style.paddingLeft) || 0;
+        const padTop = parseFloat(style.paddingTop) || 0;
+
+        ctx.save();
+        ctx.font = `${fontSize}px ${input.style.fontFamily}`;
+        ctx.letterSpacing = style.letterSpacing;
+        ctx.fillStyle = box.dataset.color || state.textColor;
+        const ref = ctx.measureText("Hxgyp");
+        const ascent = ref.fontBoundingBoxAscent ?? fontSize * 0.85;
+        const descent = ref.fontBoundingBoxDescent ?? fontSize * 0.25;
+        const baseline = (linePx - (ascent + descent)) / 2 + ascent;
+        const startX = rect.left - surface.left + padLeft;
+        const startY = rect.top - surface.top + padTop;
+
+        input.value.split("\n").forEach((line, idx) => {
+          if (!line) return;
+          ctx.save();
+          ctx.transform(1, 0, slant, 1, startX, startY + idx * linePx + baseline);
+          ctx.fillText(line, 0, 0);
+          ctx.restore();
+        });
+        ctx.restore();
+      });
+    }
+
     document.getElementById("clearDrawBtn").addEventListener("click", clearDrawing);
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
-      const text = boardInput.value;
+      const freeText = Array.from(freeTextLayer.querySelectorAll(".free-text-input"))
+        .map((el) => el.value.trim())
+        .filter(Boolean)
+        .join("\n");
+      const text = state.textMode === "free"
+        ? (freeText || boardInput.value)
+        : (boardInput.value || freeText);
       if (!text) {
         showToast("boardEmpty");
         return;
@@ -1712,7 +2491,19 @@
         ctx.restore();
       }
 
+      if (pdfState.doc && pdfPageCanvas.width > 0 && pdfPageCanvas.height > 0) {
+        const pdfRect = pdfPageCanvas.getBoundingClientRect();
+        ctx.drawImage(
+          pdfPageCanvas,
+          pdfRect.left - surface.left,
+          pdfRect.top - surface.top,
+          pdfRect.width,
+          pdfRect.height
+        );
+      }
+
       drawPngText(ctx, surface);
+      drawPngFreeTexts(ctx, surface);
       ctx.drawImage(drawCanvas, 0, 0, surface.width, surface.height);
       return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     }
@@ -1735,10 +2526,559 @@
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
+        if (htmlState.active) showToast("htmlPngNotice");
       } catch {
         showToast("pngFailed");
       } finally {
         savePngBtn.disabled = false;
+      }
+    });
+
+    // HTML 文件打开与批注/交互模式
+    const htmlState = {
+      active: false,
+      fileName: "",
+      interact: false,
+      savedBoard: null
+    };
+
+    function setHtmlMode(mode) {
+      htmlState.interact = mode === "interact";
+      boardSurface.classList.toggle("html-interact", htmlState.interact);
+      htmlModeGroup.querySelectorAll("[data-html-mode]").forEach((btn) => {
+        const active = btn.dataset.htmlMode === mode;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+    }
+
+    async function openHtmlFile(file) {
+      if (!file) return;
+      try {
+        const content = await file.text();
+        let saved = null;
+        if (pdfState.doc) {
+          saved = pdfState.savedBoard;
+          closePdf({ skipRestore: true });
+        } else if (!htmlState.active) {
+          saved = {
+            text: boardInput.value,
+            colors: textColors.slice(),
+            freeTexts: exportFreeTexts(),
+            inkCanvas: captureCurrentCanvas(),
+            inkDpr: window.devicePixelRatio || 1,
+            tool: state.tool
+          };
+        } else {
+          saved = htmlState.savedBoard;
+        }
+
+        htmlState.active = true;
+        htmlState.fileName = file.name;
+        htmlState.savedBoard = saved;
+        htmlFileName.textContent = file.name;
+        htmlFileName.title = file.name;
+
+        htmlFrame.srcdoc = content;
+        boardSurface.classList.add("has-html");
+        htmlLayer.hidden = false;
+        htmlBar.hidden = false;
+        boardInput.value = "";
+        textColors = [];
+        clearFreeTexts();
+        clearCanvasSilent();
+        setHtmlMode("annotate");
+        updateBoardLayout();
+        boardViewport.scrollTop = 0;
+        selectTool("pen");
+        showToast("htmlOpened");
+      } catch {
+        showToast("htmlLoadFailed");
+      }
+    }
+
+    function closeHtml({ skipRestore = false } = {}) {
+      if (!htmlState.active) return;
+      const saved = htmlState.savedBoard;
+      htmlState.active = false;
+      htmlState.fileName = "";
+      htmlState.interact = false;
+      htmlState.savedBoard = null;
+
+      boardSurface.classList.remove("has-html", "html-interact");
+      htmlLayer.hidden = true;
+      htmlBar.hidden = true;
+      htmlFrame.srcdoc = "";
+
+      if (skipRestore) return;
+      if (saved) {
+        boardInput.value = saved.text;
+        textColors = saved.colors;
+        importFreeTexts(saved.freeTexts || []);
+        updateBoardLayout();
+        clearCanvasSilent();
+        if (saved.inkCanvas && saved.inkCanvas.width > 0) {
+          drawCtx.drawImage(
+            saved.inkCanvas,
+            0,
+            0,
+            saved.inkCanvas.width / saved.inkDpr,
+            saved.inkCanvas.height / saved.inkDpr
+          );
+        }
+        selectTool(saved.tool || "text");
+      } else {
+        updateBoardLayout();
+      }
+    }
+
+    function isHtmlFile(file) {
+      if (!file) return false;
+      const name = file.name.toLowerCase();
+      return file.type === "text/html" || name.endsWith(".html") || name.endsWith(".htm");
+    }
+
+    function isPdfFile(file) {
+      if (!file) return false;
+      return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    }
+
+    function openSelectedFile(file) {
+      if (!file) return;
+      if (isPdfFile(file)) {
+        openPdfFile(file);
+      } else if (isHtmlFile(file)) {
+        openHtmlFile(file);
+      } else {
+        showToast("fileInvalid");
+      }
+    }
+
+    htmlModeGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-html-mode]");
+      if (!btn) return;
+      setHtmlMode(btn.dataset.htmlMode);
+    });
+    htmlCloseBtn.addEventListener("click", () => closeHtml());
+
+    // PDF.js 支持（懒加载 CDN，支持直接在 PDF 上批注、翻页、缩放、每页独立保存笔迹与文字）
+    const PDFJS_VERSION = "3.11.174";
+    const PDFJS_CDN = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+    const PDFJS_WORKER_CDN = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+
+    const pdfState = {
+      doc: null,
+      fileName: "",
+      currentPage: 1,
+      totalPages: 0,
+      scale: 1,
+      baseWidth: 0,
+      pageRect: null,
+      renderTask: null,
+      pageInk: new Map(),
+      pageText: new Map(),
+      pageFreeTexts: new Map(),
+      savedBoard: null
+    };
+
+    let pdfjsLoadPromise = null;
+
+    function loadPdfJs() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfjsLoadPromise) return pdfjsLoadPromise;
+      pdfjsLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = PDFJS_CDN;
+        script.async = true;
+        script.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_CDN;
+            resolve(window.pdfjsLib);
+          } else {
+            pdfjsLoadPromise = null;
+            reject(new Error("pdfjsLib missing"));
+          }
+        };
+        script.onerror = () => {
+          pdfjsLoadPromise = null;
+          script.remove();
+          reject(new Error("Failed to load PDF.js"));
+        };
+        document.head.appendChild(script);
+      });
+      return pdfjsLoadPromise;
+    }
+
+    function captureCurrentCanvas() {
+      const snap = document.createElement("canvas");
+      snap.width = drawCanvas.width;
+      snap.height = drawCanvas.height;
+      if (snap.width > 0 && snap.height > 0) {
+        snap.getContext("2d").drawImage(drawCanvas, 0, 0);
+      }
+      return snap;
+    }
+
+    function clearCanvasSilent() {
+      endDraw();
+      drawCtx.save();
+      drawCtx.resetTransform();
+      drawCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      drawCtx.restore();
+    }
+
+    function updatePdfOverlayMetrics() {
+      if (!pdfState.doc || pdfPageCanvas.width === 0) return;
+      const surface = boardSurface.getBoundingClientRect();
+      const rect = pdfPageCanvas.getBoundingClientRect();
+      const left = rect.left - surface.left;
+      const top = rect.top - surface.top;
+      pdfState.pageRect = { left, top, width: rect.width, height: rect.height };
+      boardSurface.style.setProperty("--pdf-left", left + "px");
+      boardSurface.style.setProperty("--pdf-top", top + "px");
+      boardSurface.style.setProperty("--pdf-width", rect.width + "px");
+      boardSurface.style.setProperty("--pdf-height", rect.height + "px");
+    }
+
+    function saveCurrentPdfPageAnnotations() {
+      if (!pdfState.doc) return;
+      const page = pdfState.currentPage;
+      const rect = pdfState.pageRect;
+      if (rect && drawCanvas.width > 0 && drawCanvas.height > 0) {
+        const dpr = window.devicePixelRatio || 1;
+        pdfState.pageInk.set(page, {
+          canvas: captureCurrentCanvas(),
+          dpr,
+          rect: { ...rect }
+        });
+      }
+      pdfState.pageText.set(page, {
+        text: boardInput.value,
+        colors: textColors.slice()
+      });
+      pdfState.pageFreeTexts.set(page, exportFreeTexts(rect));
+    }
+
+    function restorePdfPageInk(page) {
+      clearCanvasSilent();
+      const entry = pdfState.pageInk.get(page);
+      const nextRect = pdfState.pageRect;
+      if (!entry || !nextRect || entry.canvas.width === 0 || entry.rect.width === 0) return;
+
+      const scaleX = nextRect.width / entry.rect.width;
+      const scaleY = nextRect.height / entry.rect.height;
+      const offsetX = nextRect.left - entry.rect.left * scaleX;
+      const offsetY = nextRect.top - entry.rect.top * scaleY;
+      const srcW = entry.canvas.width / entry.dpr;
+      const srcH = entry.canvas.height / entry.dpr;
+
+      drawCtx.save();
+      drawCtx.drawImage(entry.canvas, offsetX, offsetY, srcW * scaleX, srcH * scaleY);
+      drawCtx.restore();
+    }
+
+    function updatePdfControlsUI() {
+      pdfFileName.textContent = pdfState.fileName;
+      pdfFileName.title = pdfState.fileName;
+      pdfPageInput.value = String(pdfState.currentPage);
+      pdfPageInput.max = String(pdfState.totalPages);
+      pdfPageCount.textContent = String(pdfState.totalPages);
+      pdfPrevBtn.disabled = pdfState.currentPage <= 1;
+      pdfNextBtn.disabled = pdfState.currentPage >= pdfState.totalPages;
+      pdfZoomVal.textContent = `${Math.round(pdfState.scale * 100)}%`;
+      pdfZoomOutBtn.disabled = pdfState.scale <= 0.5;
+      pdfZoomInBtn.disabled = pdfState.scale >= 2.5;
+    }
+
+    function selectTool(nextTool) {
+      const btn = document.querySelector(`#toolGroup .seg-btn[data-tool="${nextTool}"]`);
+      if (btn && state.tool !== nextTool) {
+        btn.click();
+      }
+    }
+
+    async function renderPdfPage(pageNum, { restoreInk = true, restoreText = true, preserveCurrentInk = false } = {}) {
+      if (!pdfState.doc) return;
+      const targetPage = Math.max(1, Math.min(pdfState.totalPages, pageNum));
+
+      let previousInk = null;
+      if (preserveCurrentInk && pdfState.pageRect) {
+        previousInk = {
+          canvas: captureCurrentCanvas(),
+          dpr: window.devicePixelRatio || 1,
+          rect: { ...pdfState.pageRect }
+        };
+      }
+
+      if (pdfState.renderTask) {
+        try {
+          pdfState.renderTask.cancel();
+        } catch {
+          // Ignore cancellation errors.
+        }
+        pdfState.renderTask = null;
+      }
+
+      pdfState.currentPage = targetPage;
+      updatePdfControlsUI();
+
+      try {
+        const page = await pdfState.doc.getPage(targetPage);
+        const baseViewport = page.getViewport({ scale: 1 });
+        pdfState.baseWidth = baseViewport.width;
+
+        const padding = parseFloat(getComputedStyle(boardSurface).getPropertyValue("--board-inline-padding")) * 2 || 164;
+        const maxFitWidth = Math.max(320, boardViewport.clientWidth - padding);
+        const fitScale = Math.min(1.5, maxFitWidth / baseViewport.width);
+        const renderScale = fitScale * pdfState.scale;
+        const dpr = window.devicePixelRatio || 1;
+        const viewport = page.getViewport({ scale: renderScale });
+
+        pdfPageCanvas.width = Math.round(viewport.width * dpr);
+        pdfPageCanvas.height = Math.round(viewport.height * dpr);
+        pdfPageCanvas.style.width = `${Math.round(viewport.width)}px`;
+        pdfPageCanvas.style.height = `${Math.round(viewport.height)}px`;
+
+        pdfPageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pdfPageCtx.fillStyle = "#ffffff";
+        pdfPageCtx.fillRect(0, 0, viewport.width, viewport.height);
+
+        const task = page.render({
+          canvasContext: pdfPageCtx,
+          viewport
+        });
+        pdfState.renderTask = task;
+        await task.promise;
+        pdfState.renderTask = null;
+
+        if (restoreText) {
+          const textEntry = pdfState.pageText.get(targetPage);
+          boardInput.value = textEntry ? textEntry.text : "";
+          textColors = textEntry ? textEntry.colors.slice() : [];
+        }
+
+        updateBoardLayout();
+        if (restoreText || preserveCurrentInk) {
+          const freeItems = pdfState.pageFreeTexts.get(targetPage) || [];
+          importFreeTexts(freeItems, pdfState.pageRect);
+        }
+        if (preserveCurrentInk && previousInk) {
+          pdfState.pageInk.set(targetPage, previousInk);
+        }
+        if (restoreInk || preserveCurrentInk) {
+          restorePdfPageInk(targetPage);
+        }
+      } catch (err) {
+        if (err?.name !== "RenderingCancelledException") {
+          showToast("pdfLoadFailed");
+        }
+      }
+    }
+
+    async function openPdfFile(file) {
+      if (!file) return;
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
+        showToast("pdfInvalid");
+        return;
+      }
+
+      showToast("pdfLoading");
+      let pdfjsLib;
+      try {
+        pdfjsLib = await loadPdfJs();
+      } catch {
+        showToast("pdfLibraryFailed");
+        return;
+      }
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buffer) }).promise;
+
+        if (htmlState.active) {
+          pdfState.savedBoard = htmlState.savedBoard;
+          closeHtml({ skipRestore: true });
+        } else if (!pdfState.doc) {
+          pdfState.savedBoard = {
+            text: boardInput.value,
+            colors: textColors.slice(),
+            freeTexts: exportFreeTexts(),
+            inkCanvas: captureCurrentCanvas(),
+            inkDpr: window.devicePixelRatio || 1,
+            tool: state.tool
+          };
+        } else {
+          try {
+            await pdfState.doc.destroy();
+          } catch {
+            // Ignore cleanup errors.
+          }
+        }
+
+        pdfState.doc = doc;
+        pdfState.fileName = file.name;
+        pdfState.currentPage = 1;
+        pdfState.totalPages = doc.numPages;
+        pdfState.scale = 1;
+        pdfState.pageInk.clear();
+        pdfState.pageText.clear();
+        pdfState.pageFreeTexts.clear();
+
+        boardSurface.classList.add("has-pdf");
+        pdfLayer.hidden = false;
+        pdfBar.hidden = false;
+        boardInput.value = "";
+        textColors = [];
+        clearFreeTexts();
+        clearCanvasSilent();
+
+        await renderPdfPage(1, { restoreInk: false, restoreText: false });
+        boardViewport.scrollTop = 0;
+        selectTool("pen");
+        showToast("pdfOpened");
+      } catch {
+        showToast("pdfLoadFailed");
+      }
+    }
+
+    function closePdf({ skipRestore = false } = {}) {
+      if (!pdfState.doc) return;
+      if (pdfState.renderTask) {
+        try {
+          pdfState.renderTask.cancel();
+        } catch {
+          // Ignore cancellation errors.
+        }
+        pdfState.renderTask = null;
+      }
+      try {
+        pdfState.doc.destroy();
+      } catch {
+        // Ignore cleanup errors.
+      }
+
+      const saved = pdfState.savedBoard;
+      pdfState.doc = null;
+      pdfState.fileName = "";
+      pdfState.currentPage = 1;
+      pdfState.totalPages = 0;
+      pdfState.scale = 1;
+      pdfState.pageRect = null;
+      pdfState.pageInk.clear();
+      pdfState.pageText.clear();
+      pdfState.pageFreeTexts.clear();
+      pdfState.savedBoard = null;
+
+      boardSurface.classList.remove("has-pdf");
+      pdfLayer.hidden = true;
+      pdfBar.hidden = true;
+      pdfPageCanvas.width = 0;
+      pdfPageCanvas.height = 0;
+      pdfPageCanvas.style.width = "";
+      pdfPageCanvas.style.height = "";
+      boardSurface.style.removeProperty("--pdf-left");
+      boardSurface.style.removeProperty("--pdf-top");
+      boardSurface.style.removeProperty("--pdf-width");
+      boardSurface.style.removeProperty("--pdf-height");
+      pdfFileInput.value = "";
+
+      if (skipRestore) return;
+      if (saved) {
+        boardInput.value = saved.text;
+        textColors = saved.colors;
+        importFreeTexts(saved.freeTexts || []);
+        updateBoardLayout();
+        clearCanvasSilent();
+        if (saved.inkCanvas && saved.inkCanvas.width > 0) {
+          drawCtx.drawImage(
+            saved.inkCanvas,
+            0,
+            0,
+            saved.inkCanvas.width / saved.inkDpr,
+            saved.inkCanvas.height / saved.inkDpr
+          );
+        }
+        selectTool(saved.tool || "text");
+      } else {
+        updateBoardLayout();
+      }
+    }
+
+    async function goToPdfPage(nextPage) {
+      if (!pdfState.doc) return;
+      const target = Math.max(1, Math.min(pdfState.totalPages, nextPage));
+      if (target === pdfState.currentPage) {
+        pdfPageInput.value = String(pdfState.currentPage);
+        return;
+      }
+      saveCurrentPdfPageAnnotations();
+      await renderPdfPage(target);
+      boardViewport.scrollTop = 0;
+    }
+
+    async function setPdfScale(nextScale) {
+      if (!pdfState.doc) return;
+      const clamped = Math.max(0.5, Math.min(2.5, Math.round(nextScale * 100) / 100));
+      if (clamped === pdfState.scale) return;
+      saveCurrentPdfPageAnnotations();
+      pdfState.scale = clamped;
+      await renderPdfPage(pdfState.currentPage, { restoreInk: false, restoreText: false, preserveCurrentInk: true });
+    }
+
+    openPdfBtn.addEventListener("click", () => {
+      pdfFileInput.click();
+    });
+
+    pdfFileInput.addEventListener("change", () => {
+      const file = pdfFileInput.files?.[0];
+      if (file) openSelectedFile(file);
+      pdfFileInput.value = "";
+    });
+
+    pdfPrevBtn.addEventListener("click", () => goToPdfPage(pdfState.currentPage - 1));
+    pdfNextBtn.addEventListener("click", () => goToPdfPage(pdfState.currentPage + 1));
+    pdfPageInput.addEventListener("change", () => {
+      const num = parseInt(pdfPageInput.value, 10);
+      if (Number.isFinite(num)) goToPdfPage(num);
+      else pdfPageInput.value = String(pdfState.currentPage);
+    });
+    pdfZoomOutBtn.addEventListener("click", () => setPdfScale(pdfState.scale - 0.25));
+    pdfZoomInBtn.addEventListener("click", () => setPdfScale(pdfState.scale + 0.25));
+    pdfCloseBtn.addEventListener("click", () => closePdf());
+
+    // 拖拽 PDF 或 HTML 文件到白板即可打开
+    boardViewport.addEventListener("dragover", (e) => {
+      if (e.dataTransfer?.types?.includes("Files")) {
+        e.preventDefault();
+        boardViewport.classList.add("drag-over");
+      }
+    });
+    boardViewport.addEventListener("dragleave", (e) => {
+      if (!boardViewport.contains(e.relatedTarget)) {
+        boardViewport.classList.remove("drag-over");
+      }
+    });
+    boardViewport.addEventListener("drop", (e) => {
+      boardViewport.classList.remove("drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (file && (isPdfFile(file) || isHtmlFile(file))) {
+        e.preventDefault();
+        openSelectedFile(file);
+      }
+    });
+
+    // 在 PDF 模式下支持键盘左右键/翻页键切换页面
+    document.addEventListener("keydown", (e) => {
+      if (!pdfState.doc) return;
+      const activeTag = document.activeElement?.tagName;
+      if (activeTag === "TEXTAREA" || activeTag === "INPUT") return;
+      if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goToPdfPage(pdfState.currentPage - 1);
+      } else if (e.key === "ArrowRight" || e.key === "PageDown") {
+        e.preventDefault();
+        goToPdfPage(pdfState.currentPage + 1);
       }
     });
 
@@ -1760,6 +3100,7 @@
       ? savedLanguage
       : detectSystemLanguage();
     setLanguage(language);
+    syncTextModeUI();
     render();
     document.fonts.addEventListener("loadingdone", render);
     document.fonts.ready.then(render);
