@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>下载 TRAE 学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -48,7 +49,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     /* ==================== 基础重置 ==================== */
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -372,13 +373,9 @@
     // ============== Data Helpers ==============
     async function fetchWithTimeout(url, timeoutMs, options) {
       timeoutMs = timeoutMs || 8000;
-      var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, timeoutMs);
-      try {
-        var resp = await fetch(url, Object.assign({ signal: controller.signal }, options || {}));
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        return await resp.json();
-      } finally { clearTimeout(timer); }
+      var resp = await fetch(url, Object.assign({ signal: AbortSignal.timeout(timeoutMs) }, options || {}));
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return await resp.json();
     }
 
     // ============== App State ==============
@@ -427,12 +424,10 @@
     }
 
     async function fetchTraeUpdateDate(item) {
-      var controller = new AbortController();
-      var timer = setTimeout(function() { controller.abort(); }, 5000);
       try {
         // HEAD 仅读取响应头，不下载安装包；按北京时间显示文件更新时间。
         var response = await fetch(item.downloadUrl, {
-          method: 'HEAD', credentials: 'omit', signal: controller.signal
+          method: 'HEAD', credentials: 'omit', signal: AbortSignal.timeout(5000)
         });
         if (!response.ok) throw new Error('HTTP ' + response.status);
         var modified = response.headers.get('Last-Modified');
@@ -445,7 +440,6 @@
         parts.forEach(function(part) { values[part.type] = part.value; });
         item.updateDate = values.year + '-' + values.month + '-' + values.day;
       } catch(e) { item.updateDate = ''; }
-      finally { clearTimeout(timer); }
     }
 
     function renderTraeCard(platform, entries) {
