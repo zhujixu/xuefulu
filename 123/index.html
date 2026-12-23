@@ -5,8 +5,9 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>加减乘除 学府路1号 xuefulu.ai</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     /* ==================== CSS变量系统（暖灰极简主题） ==================== */
     :root {
@@ -1083,7 +1084,7 @@
 
       if (best) {
         TIME.offset = best - Date.now();
-        if (syncStatusEl) syncStatusEl.innerHTML = '';
+        if (syncStatusEl) syncStatusEl.replaceChildren();
         updateFooterYear(false);
       } else {
         if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
@@ -2034,7 +2035,7 @@
 
       // 生成选项
       function generateOptions(correctAnswer) {
-        optionsContainer.innerHTML = '';
+        optionsContainer.replaceChildren();
 
         // 合并题（商和余数）：3 个选项都是"x 余 y"格式，其中一个是正确组合
         if (currentQuestion.type === 'modulo') {
@@ -2279,13 +2280,13 @@
       function updateWrongQuestionsDisplay() {
         noErrorsMessage.classList.toggle('hidden', wrongQuestions.length > 0);
         clearWrongBtn.classList.toggle('hidden', wrongQuestions.length === 0);
-        wrongQuestionsContainer.innerHTML = '';
+        wrongQuestionsContainer.replaceChildren();
         if (wrongQuestions.length === 0) {
           wrongQuestionsContainer.appendChild(noErrorsMessage);
           return;
         }
 
-        const sortedWrongQuestions = [...wrongQuestions].sort((a, b) => {
+        const sortedWrongQuestions = wrongQuestions.toSorted((a, b) => {
           if (a.wrongCount !== b.wrongCount) return b.wrongCount - a.wrongCount;
           return b.lastSeen - a.lastSeen;
         });
