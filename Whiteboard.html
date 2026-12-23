@@ -55,7 +55,7 @@
     }
 
     .board-surface {
-      --board-inline-padding: clamp(48px, 7vw, 120px);
+      --board-inline-padding: clamp(82px, 8vw, 140px);
       position: relative;
       min-height: 100vh;
       width: 100%;
@@ -142,8 +142,25 @@
       color: transparent;
     }
 
+    #lineNumbers {
+      position: absolute;
+      left: calc(var(--board-inline-padding) - 52px);
+      width: 42px;
+      z-index: 1;
+      pointer-events: none;
+      user-select: none;
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .line-number {
+      line-height: var(--text-line-height);
+    }
+
     #lineControls {
-      --line-controls-gutter: 44px;
+      --line-controls-gutter: 82px;
       position: absolute;
       inset-inline: calc(var(--board-inline-padding) - var(--line-controls-gutter));
       z-index: 3;
@@ -175,7 +192,7 @@
     .line-control input {
       width: 18px;
       height: 18px;
-      margin-inline: 12px;
+      margin-inline: 8px;
       accent-color: var(--accent);
     }
 
@@ -260,7 +277,7 @@
     }
 
     .bottom-dock {
-      bottom: var(--dock-inset);
+      top: var(--bottom-dock-top, calc(var(--dock-inset) + 52px));
     }
 
     .brand {
@@ -373,6 +390,36 @@
       flex-shrink: 0;
     }
 
+    .text-sliders[hidden],
+    #layoutToggleBtn[hidden] {
+      display: none;
+    }
+
+    #layoutToggleBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+    }
+
+    #layoutToggleBtn svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.15s ease;
+    }
+
+    #layoutToggleBtn[aria-expanded="true"] {
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 40%, var(--dock-border));
+      background: color-mix(in srgb, var(--accent) 8%, #ffffff);
+    }
+
+    #layoutToggleBtn[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
     .slider-chip {
       display: inline-flex;
       align-items: center;
@@ -456,7 +503,13 @@
 
     @media (max-width: 760px) {
       .board-surface {
-        --board-inline-padding: 48px;
+        --board-inline-padding: 76px;
+      }
+      #lineControls {
+        --line-controls-gutter: 76px;
+      }
+      .line-control input {
+        margin-inline: 6px;
       }
     }
 
@@ -579,7 +632,6 @@
 
     <div class="seg-group" id="paperGroup" role="group" data-i18n-label="paperGroup" aria-label="Paper ruling">
       <button class="seg-btn" data-paper="paper-plain" data-i18n="plain" aria-pressed="false" type="button">Blank</button>
-      <button class="seg-btn" data-paper="paper-lined" data-i18n="lined" aria-pressed="false" type="button">Ruled</button>
       <button class="seg-btn active" data-paper="paper-fourline" data-i18n="fourLine" aria-pressed="true" type="button">Four-line</button>
     </div>
   </header>
@@ -595,6 +647,7 @@
         spellcheck="false"
       ></textarea>
       <canvas id="drawCanvas"></canvas>
+      <div id="lineNumbers" aria-hidden="true"></div>
       <div id="lineControls" role="group" data-i18n-label="lineControls" aria-label="Text line controls"></div>
     </div>
   </main>
@@ -608,11 +661,24 @@
       <button class="seg-btn" data-tool="eraser" data-i18n="eraser" data-i18n-title="eraserHelp" type="button"
         title="Drag to erase strokes. Click Eraser again to clear all ink.">Eraser</button>
     </div>
+    <button class="btn" id="clearBtn" data-i18n="clearText" type="button">Clear text</button>
     <button class="btn" id="clearDrawBtn" data-i18n="clearInk" type="button">Clear ink</button>
+
+    <div class="actions">
+      <button class="btn" id="copyBtn" data-i18n="copy" type="button">Copy</button>
+      <button class="btn" id="printBtn" data-i18n="print" type="button">Print</button>
+      <button class="btn" id="savePngBtn" data-i18n="savePng" type="button">Save PNG</button>
+    </div>
 
     <div class="divider"></div>
 
-    <div class="text-sliders" id="textSliders">
+    <button class="btn" id="layoutToggleBtn" data-i18n-label="layout" data-i18n-title="layout" aria-label="Layout" title="Layout" aria-expanded="false" aria-controls="textSliders" type="button">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 3.5L10.5 8L6 12.5" />
+      </svg>
+    </button>
+
+    <div class="text-sliders" id="textSliders" hidden>
       <label class="slider-chip">
         <span data-i18n="fontSize">Font size</span>
         <input id="fontSize" type="range" min="32" max="68" value="32" />
@@ -644,16 +710,6 @@
       <input id="penSize" type="range" min="2" max="16" step="1" value="4" />
       <span class="slider-val" id="penSizeVal">4px</span>
     </label>
-
-    <div class="divider"></div>
-
-    <div class="actions">
-      <button class="btn" id="sampleBtn" data-i18n="sample" type="button">Sample</button>
-      <button class="btn" id="clearBtn" data-i18n="clearText" type="button">Clear text</button>
-      <button class="btn" id="copyBtn" data-i18n="copy" type="button">Copy</button>
-      <button class="btn" id="printBtn" data-i18n="print" type="button">Print</button>
-      <button class="btn" id="savePngBtn" data-i18n="savePng" type="button">Save PNG</button>
-    </div>
   </footer>
 
   <div class="toast" id="toast" role="status"></div>
@@ -667,6 +723,7 @@
     const drawCanvas = document.getElementById("drawCanvas");
     const drawCtx = drawCanvas.getContext("2d");
     const boardInput = document.getElementById("boardInput");
+    const lineNumbers = document.getElementById("lineNumbers");
     const lineControls = document.getElementById("lineControls");
     const toastEl = document.getElementById("toast");
     const textPalette = document.getElementById("textPalette");
@@ -679,6 +736,7 @@
     const penModeGroup = document.getElementById("penModeGroup");
     const penSizeInput = document.getElementById("penSize");
     const penSizeChip = document.getElementById("penSizeChip");
+    const layoutToggleBtn = document.getElementById("layoutToggleBtn");
     const textSliders = document.getElementById("textSliders");
     const fontSizeVal = document.getElementById("fontSizeVal");
     const slantAngleVal = document.getElementById("slantAngleVal");
@@ -702,7 +760,6 @@
         white: "White",
         cream: "Cream",
         plain: "Blank",
-        lined: "Ruled",
         fourLine: "Four-line",
         boardText: "Whiteboard text",
         lineControls: "Text line controls",
@@ -720,11 +777,11 @@
         eraser: "Eraser",
         eraserHelp: "Drag to erase strokes. Click Eraser again to clear all ink.",
         clearInk: "Clear ink",
+        layout: "Layout",
         fontSize: "Font size",
         slant: "Slant",
         lineHeight: "Line spacing",
         penSize: "Pen width",
-        sample: "Sample",
         clearText: "Clear text",
         copy: "Copy",
         print: "Print",
@@ -751,7 +808,6 @@
         white: "纯白",
         cream: "米黄信纸",
         plain: "空白页",
-        lined: "横线本",
         fourLine: "四线三格",
         boardText: "白板文字",
         lineControls: "文字行操作",
@@ -769,11 +825,11 @@
         eraser: "橡皮",
         eraserHelp: "拖动擦除笔迹，再点橡皮可清除全部笔迹",
         clearInk: "清除笔迹",
+        layout: "排版",
         fontSize: "字号",
         slant: "右倾",
         lineHeight: "行距",
         penSize: "笔粗",
-        sample: "示例",
         clearText: "清空文字",
         copy: "复制",
         print: "打印",
@@ -828,14 +884,6 @@
         // The toggle still works when storage is unavailable.
       }
     });
-
-    const samples = [
-      "Hello World!\nThe quick brown fox jumps over the lazy dog.\nPractice makes perfect.",
-      "Dear teacher,\nThank you for your patience and encouragement.\nBest wishes,\nLi Hua",
-      "Where there is a will, there is a way.\nEvery day is a new beginning.",
-      "Stay hungry, stay foolish.\nKeep calm and carry on."
-    ];
-    let sampleIdx = -1;
 
     const inkColors = { black: "#1d1d1f", red: "#ff2442" };
 
@@ -989,15 +1037,41 @@
       );
     }
 
+    function getNumberFontMetrics(linePx) {
+      measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
+      const { y3: baseline } = getLineMetrics(measureCtx, linePx);
+      const capHeight = measureCtx.measureText("Hbdhkl").actualBoundingBoxAscent || state.fontSize * 0.68;
+
+      const numberFamily = state.fontFamily;
+      measureCtx.font = `100px ${numberFamily}`;
+      const digitHeight = measureCtx.measureText("1234567890").actualBoundingBoxAscent || 72;
+      const numberFontSize = capHeight * (100 / digitHeight);
+
+      measureCtx.font = `${numberFontSize}px ${numberFamily}`;
+      const numRef = measureCtx.measureText("Hxgyp");
+      const numAscent = numRef.fontBoundingBoxAscent ?? numberFontSize * 0.85;
+      const numDescent = numRef.fontBoundingBoxDescent ?? numberFontSize * 0.25;
+      const numHalfLeading = (linePx - (numAscent + numDescent)) / 2;
+      const numBaseline = numHalfLeading + numAscent;
+
+      return { numberFamily, numberFontSize, baseline, offsetY: baseline - numBaseline };
+    }
+
     function updateLineControls(checkedLines = []) {
       const text = boardInput.value;
       const textChanged = text !== renderedText;
       if (textChanged) {
         const measurements = document.createDocumentFragment();
+        const numbers = document.createDocumentFragment();
         const controls = document.createDocumentFragment();
         const lines = text ? text.split("\n") : [];
         lines.forEach((_, index) => {
           measurements.appendChild(document.createElement("div"));
+
+          const number = document.createElement("div");
+          number.className = "line-number";
+          number.textContent = `${index + 1}.`;
+          numbers.appendChild(number);
 
           const row = document.createElement("div");
           row.className = "line-control";
@@ -1011,6 +1085,7 @@
           controls.appendChild(row);
         });
         mirror.replaceChildren(measurements);
+        lineNumbers.replaceChildren(numbers);
         lineControls.replaceChildren(controls);
         renderedText = text;
       }
@@ -1024,9 +1099,17 @@
       mirror.style.fontStyle = boardInput.style.fontStyle;
       mirror.style.color = state.textColor;
       const writingTop = getWritingTop();
+      const lineHeightPx = state.fontSize * state.lineHeight;
+      const linePx = lineHeightPx + "px";
+      const { numberFamily, numberFontSize, offsetY } = getNumberFontMetrics(lineHeightPx);
       mirror.style.top = writingTop + "px";
+      lineNumbers.style.top = (writingTop + offsetY) + "px";
+      lineNumbers.style.fontFamily = numberFamily;
+      lineNumbers.style.fontSize = numberFontSize.toFixed(2) + "px";
+      lineNumbers.style.fontStyle = boardInput.style.fontStyle;
+      lineNumbers.style.setProperty("--text-line-height", linePx);
       lineControls.style.top = writingTop + "px";
-      lineControls.style.setProperty("--text-line-height", state.fontSize * state.lineHeight + "px");
+      lineControls.style.setProperty("--text-line-height", linePx);
 
       const caret = document.createRange();
       const mirrorLeft = mirror.getBoundingClientRect().left;
@@ -1041,6 +1124,7 @@
         };
       });
       positions.forEach(({ height, end }, index) => {
+        lineNumbers.children[index].style.height = height + "px";
         const row = lineControls.children[index];
         row.style.height = height + "px";
         row.style.setProperty("--line-end", end + "px");
@@ -1058,16 +1142,17 @@
       const linePx = state.fontSize * state.lineHeight;
       measureCtx.font = `${state.fontSize}px ${state.fontFamily}`;
       const { y1, y2, y3, y4 } = getLineMetrics(measureCtx, linePx);
-      const ruled = state.paper === "paper-lined";
       const lastWrittenLine = mirror.children[writtenText.split("\n").length - 1];
       const writtenHeight = lastWrittenLine.getBoundingClientRect().bottom - mirror.getBoundingClientRect().top;
+      const primaryColor = inkColors[getContrastingInkColorName()];
+      const secondaryColor = primaryColor === inkColors.black ? inkColors.red : inkColors.black;
 
       return {
         top: getWritingTop(),
         linePx,
         rows: Math.round(writtenHeight / linePx),
-        color: ruled ? inkColors.red : inkColors[getContrastingInkColorName()],
-        lines: ruled ? [{ y: y3, opacity: 0.18 }] : [
+        colors: [primaryColor, secondaryColor],
+        lines: [
           { y: y1, opacity: 0.34 },
           { y: y2, opacity: 0.55, dashed: true },
           { y: y3, opacity: 0.55, dashed: true },
@@ -1085,17 +1170,20 @@
       }
 
       const tileW = 14;
-      const { top, linePx, rows, color, lines } = paper;
-      const guides = lines.map(({ y, opacity, dashed }) => {
-        const offset = y.toFixed(2);
-        const dashes = dashed ? ' stroke-dasharray="8 6"' : "";
-        return `<line x1="0" y1="${offset}" x2="${tileW}" y2="${offset}" stroke-opacity="${opacity}"${dashes}/>`;
-      }).join("");
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${linePx}" viewBox="0 0 ${tileW} ${linePx}" stroke="${color}" stroke-width="1">${guides}</svg>`;
+      const { top, linePx, rows, colors, lines } = paper;
+      const tileH = linePx * colors.length;
+      const guides = colors.flatMap((color, rowIndex) =>
+        lines.map(({ y, opacity, dashed }) => {
+          const offset = (rowIndex * linePx + y).toFixed(2);
+          const dashes = dashed ? ' stroke-dasharray="8 6"' : "";
+          return `<line x1="0" y1="${offset}" x2="${tileW}" y2="${offset}" stroke="${color}" stroke-opacity="${opacity}"${dashes}/>`;
+        })
+      ).join("");
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tileW}" height="${tileH}" viewBox="0 0 ${tileW} ${tileH}" stroke-width="1">${guides}</svg>`;
       paperLinesLayer.style.top = top + "px";
       paperLinesLayer.style.height = (rows * linePx) + "px";
       paperLinesLayer.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
-      paperLinesLayer.style.backgroundSize = `${tileW}px ${linePx}px`;
+      paperLinesLayer.style.backgroundSize = `${tileW}px ${tileH}px`;
     }
 
     function syncDrawCanvasSize() {
@@ -1126,8 +1214,12 @@
     function autoResize() {
       const gap = parseFloat(getComputedStyle(boardSurface).getPropertyValue("--board-gap"));
       const viewport = boardViewport.getBoundingClientRect();
-      const start = topDock.getBoundingClientRect().bottom - viewport.top + gap;
-      const end = viewport.bottom - bottomDock.getBoundingClientRect().top + gap;
+      const dockGap = 8;
+      const bottomDockTop = topDock.getBoundingClientRect().bottom - viewport.top + dockGap;
+      bottomDock.style.setProperty("--bottom-dock-top", bottomDockTop + "px");
+      const start = bottomDockTop + bottomDock.getBoundingClientRect().height + gap;
+      const end = gap;
+      toastEl.style.top = (bottomDockTop + bottomDock.getBoundingClientRect().height + 12) + "px";
       const linePx = state.fontSize * state.lineHeight;
       const ruled = state.paper !== "paper-plain";
       const available = viewport.height - start - end;
@@ -1191,6 +1283,17 @@
     boardInput.addEventListener("input", () => {
       updateTextColors();
       updateBoardLayout();
+    });
+    boardInput.addEventListener("dblclick", (e) => {
+      if (state.tool !== "text" || !lineControls.children.length) return;
+      const y = e.clientY;
+      const index = Array.from(mirror.children).findIndex((line) => {
+        const rect = line.getBoundingClientRect();
+        return y >= rect.top && y < rect.bottom;
+      });
+      if (index === -1) return;
+      const checkbox = lineControls.children[index]?.firstElementChild;
+      if (checkbox) checkbox.checked = true;
     });
     window.addEventListener("resize", () => updateBoardLayout());
     const dockObserver = new ResizeObserver(() => updateBoardLayout());
@@ -1283,14 +1386,6 @@
     });
 
     // 操作按钮
-    document.getElementById("sampleBtn").addEventListener("click", () => {
-      sampleIdx = (sampleIdx + 1) % samples.length;
-      textColors = [];
-      boardInput.value = samples[sampleIdx];
-      render();
-    document.fonts.ready.then(render);
-    });
-
     document.getElementById("clearBtn").addEventListener("click", () => {
       textColors = [];
       boardInput.value = "";
@@ -1300,6 +1395,12 @@
     });
 
     // 模式切换（输入 / 画笔 / 橡皮）
+    layoutToggleBtn.addEventListener("click", () => {
+      const nextHidden = !textSliders.hidden;
+      textSliders.hidden = nextHidden;
+      layoutToggleBtn.setAttribute("aria-expanded", String(!nextHidden));
+    });
+
     document.getElementById("toolGroup").addEventListener("click", (e) => {
       const btn = e.target.closest(".seg-btn");
       if (!btn) return;
@@ -1329,7 +1430,11 @@
       }
       penModeGroup.style.display = state.tool === "pen" ? "inline-flex" : "none";
       penSizeChip.style.display = state.tool === "text" ? "none" : "inline-flex";
-      textSliders.style.display = state.tool === "text" ? "inline-flex" : "none";
+      layoutToggleBtn.hidden = state.tool !== "text";
+      if (state.tool !== "text") {
+        textSliders.hidden = true;
+        layoutToggleBtn.setAttribute("aria-expanded", "false");
+      }
     });
 
     penModeGroup.addEventListener("click", (e) => {
@@ -1507,11 +1612,28 @@
       ctx.letterSpacing = getComputedStyle(mirror).letterSpacing;
       const { y3: baseline } = getLineMetrics(ctx, linePx);
 
-      for (const line of mirror.children) {
+      const { numberFamily, numberFontSize } = getNumberFontMetrics(linePx);
+      const numberColor = getComputedStyle(lineNumbers).color;
+      const numberX = mirror.getBoundingClientRect().left - surface.left - 10;
+
+      Array.from(mirror.children).forEach((line, index) => {
         range.selectNodeContents(line);
         const first = range.getClientRects()[0];
-        if (!first) continue;
+        if (!first) return;
         const top = line.getBoundingClientRect().top - surface.top;
+
+        ctx.save();
+        ctx.font = `${numberFontSize}px ${numberFamily}`;
+        ctx.letterSpacing = "0px";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = numberColor;
+        ctx.transform(1, 0, slant, 1, numberX, top + baseline);
+        ctx.fillText(`${index + 1}.`, 0, 0);
+        ctx.restore();
+
+        ctx.font = `${state.fontSize}px ${state.fontFamily}`;
+        ctx.letterSpacing = getComputedStyle(mirror).letterSpacing;
 
         for (const child of line.childNodes) {
           const node = child.firstChild ?? child;
@@ -1555,7 +1677,7 @@
           }
           drawRun(text.length);
         }
-      }
+      });
     }
 
     function createBoardPng() {
@@ -1572,18 +1694,21 @@
       const paper = getPaperGuides();
       if (paper) {
         ctx.save();
-        ctx.strokeStyle = paper.color;
-        for (const { y, opacity, dashed } of paper.lines) {
-          ctx.globalAlpha = opacity;
-          ctx.setLineDash(dashed ? [8, 6] : []);
-          ctx.beginPath();
-          for (let row = 0; row < paper.rows; row++) {
-            const offset = paper.top + row * paper.linePx + y;
-            ctx.moveTo(0, offset);
-            ctx.lineTo(surface.width, offset);
+        const step = paper.colors.length;
+        paper.colors.forEach((color, colorIndex) => {
+          ctx.strokeStyle = color;
+          for (const { y, opacity, dashed } of paper.lines) {
+            ctx.globalAlpha = opacity;
+            ctx.setLineDash(dashed ? [8, 6] : []);
+            ctx.beginPath();
+            for (let row = colorIndex; row < paper.rows; row += step) {
+              const offset = paper.top + row * paper.linePx + y;
+              ctx.moveTo(0, offset);
+              ctx.lineTo(surface.width, offset);
+            }
+            ctx.stroke();
           }
-          ctx.stroke();
-        }
+        });
         ctx.restore();
       }
 
