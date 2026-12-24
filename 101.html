@@ -783,6 +783,153 @@
       opacity: 0.56;
     }
 
+    /* Collapsible Expired Schedule */
+    .past-section {
+      border-radius: 16px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px dashed var(--border-strong);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
+      overflow: hidden;
+    }
+
+    .past-section[open] {
+      border-style: solid;
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.52);
+    }
+
+    .past-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text-body-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .past-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .past-summary:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .past-summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 15px;
+    }
+
+    .past-summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-inline-size: 0;
+    }
+
+    .disclosure-chevron {
+      inline-size: 16px;
+      block-size: 16px;
+      flex: none;
+      color: var(--muted);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    details[open] > summary .disclosure-chevron {
+      transform: rotate(90deg);
+      color: var(--accent);
+    }
+
+    .past-hint {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .past-hint::before {
+      content: "点击展开";
+    }
+
+    details[open] > summary .past-hint::before {
+      content: "点击收起";
+    }
+
+    .past-section-body {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 14px 16px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .past-section-body .day-block {
+      opacity: 0.8;
+    }
+
+    .past-section-body .day-chip {
+      position: static;
+    }
+
+    .past-rows-toggle {
+      border-bottom: 1px solid rgba(17, 19, 24, 0.08);
+    }
+
+    .past-rows-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--surface-subtle);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    .past-rows-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .past-rows-summary:hover {
+      color: var(--text-body-secondary);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .past-rows-summary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .past-rows-body {
+      border-top: 1px solid rgba(17, 19, 24, 0.06);
+    }
+
+    .all-done-note {
+      text-align: center;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
     .time-range {
       font-family: var(--font-mono);
       font-size: 0.89rem;
@@ -1020,6 +1167,16 @@
         white-space: normal;
       }
 
+      .past-section-body {
+        padding: 12px 10px 14px;
+        gap: 14px;
+      }
+
+      .past-summary {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+      }
+
       .room-badge {
         margin-inline-start: auto;
         padding: 4px 10px;
@@ -1083,6 +1240,9 @@
       }
       .day-block {
         break-inside: avoid;
+      }
+      .past-hint, .disclosure-chevron {
+        display: none;
       }
     }
   </style>
@@ -1266,6 +1426,7 @@
         TIME.hasSynced = true;
         syncStatusEl.textContent = '';
         updateDisplay();
+        if (typeof syncPastView === 'function') syncPastView();
       } catch {
         const status = TIME.hasSynced ? '时间同步失败，沿用上次校准' : '时间同步失败，显示本机时间（北京时间）';
         syncStatusEl.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="color:#f59e0b;opacity:0.8" role="img" aria-label="${status}"><title>${status}</title><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5a1.1 1.1 0 0 1 1.1 1.1v4.8a1.1 1.1 0 1 1-2.2 0V8.1A1.1 1.1 0 0 1 12 7zm0 10.6a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6z"/></svg>`;
@@ -1280,8 +1441,36 @@
     // ===== Schedule App =====
     const dataEl = document.getElementById("schedule-data");
     let STATE = JSON.parse(dataEl.textContent);
+    const pastState = {
+      sectionOpen: false,
+      openDates: new Set()
+    };
+    let lastPastSnapshot = "";
 
     const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+    const CHEVRON_SVG = `<svg class="disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+    function isExamPast(exam, now = Date.now() + TIME.offset) {
+      return toMs(exam.date, exam.end || exam.start) < now;
+    }
+
+    function getPastSnapshot(exams, now) {
+      return exams.map((e) => (isExamPast(e, now) ? "1" : "0")).join("");
+    }
+
+    function syncPastView() {
+      if (!STATE.exams?.length) return;
+      const now = Date.now() + TIME.offset;
+      const next = STATE.exams.find((e) => toMs(e.date, e.end || e.start) > now);
+      const pill = document.getElementById("cd-pill");
+      if (next && pill) pill.textContent = formatCountdown(toMs(next.date, next.start));
+
+      const snapshot = getPastSnapshot(STATE.exams, now);
+      if (snapshot !== lastPastSnapshot) {
+        render();
+      }
+    }
 
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -1375,7 +1564,26 @@
         groups.get(key).push(e);
       }
 
-      document.getElementById("schedule").innerHTML = [...groups.entries()].map(([date, list]) => {
+      const renderExamRow = (e, isPast) => {
+        const slot = getSlot(e.start);
+        const teachersHtml = (e.teachers || []).map((name) => {
+          return STATE.title && name === STATE.title
+            ? `<span class="me">${esc(name)}</span>`
+            : esc(name);
+        }).join("、");
+
+        return `
+          <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
+            <span class="time-range">${esc(e.start)}${e.end ? "–" + esc(e.end) : ""}</span>
+            <span class="slot-pill slot-${slot.key}">${slot.label}</span>
+            <span class="course-title" title="${esc(e.course)}">${esc(e.course)}</span>
+            ${teachersHtml ? `<span class="course-teachers">监考：${teachersHtml}</span>` : `<span></span>`}
+            ${e.room ? `<span class="room-badge">${esc(e.room)}</span>` : `<span></span>`}
+          </div>
+        `;
+      };
+
+      const renderDayBlock = (date, list, collapsePastRows) => {
         const first = list[0];
         let monthText = "日期";
         let dayText = date;
@@ -1392,25 +1600,28 @@
             ? `<span class="tag tag-neutral">${list.length} 场</span>`
             : "";
 
-        const rowsHtml = list.map((e) => {
-          const slot = getSlot(e.start);
-          const isPast = toMs(e.date, e.end || e.start) < now;
-          const teachersHtml = (e.teachers || []).map((name) => {
-            return STATE.title && name === STATE.title
-              ? `<span class="me">${esc(name)}</span>`
-              : esc(name);
-          }).join("、");
-
-          return `
-            <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
-              <span class="time-range">${esc(e.start)}${e.end ? "–" + esc(e.end) : ""}</span>
-              <span class="slot-pill slot-${slot.key}">${slot.label}</span>
-              <span class="course-title" title="${esc(e.course)}">${esc(e.course)}</span>
-              ${teachersHtml ? `<span class="course-teachers">监考：${teachersHtml}</span>` : `<span></span>`}
-              ${e.room ? `<span class="room-badge">${esc(e.room)}</span>` : `<span></span>`}
-            </div>
-          `;
-        }).join("");
+        let cardInnerHtml = "";
+        if (collapsePastRows) {
+          const pastRows = list.filter((e) => isExamPast(e, now));
+          const activeRows = list.filter((e) => !isExamPast(e, now));
+          const isOpen = pastState.openDates.has(date);
+          if (pastRows.length > 0 && activeRows.length > 0) {
+            cardInnerHtml = `
+              <details class="past-rows-toggle" data-date="${esc(date)}"${isOpen ? " open" : ""}>
+                <summary class="past-rows-summary">
+                  <span class="past-summary-left">${CHEVRON_SVG}<span>已结束 ${pastRows.length} 场</span></span>
+                  <span class="past-hint"></span>
+                </summary>
+                <div class="past-rows-body">${pastRows.map((e) => renderExamRow(e, true)).join("")}</div>
+              </details>
+              ${activeRows.map((e) => renderExamRow(e, false)).join("")}
+            `;
+          } else {
+            cardInnerHtml = list.map((e) => renderExamRow(e, isExamPast(e, now))).join("");
+          }
+        } else {
+          cardInnerHtml = list.map((e) => renderExamRow(e, true)).join("");
+        }
 
         return `
           <article class="day-block">
@@ -1423,19 +1634,76 @@
             </div>
             <div class="day-content">
               ${(weekLabel || badge) ? `<div class="day-label-row">${weekLabel ? `<span class="day-week-text">${esc(weekLabel)}</span>` : ""}${badge}</div>` : ""}
-              <div class="card">${rowsHtml}</div>
+              <div class="card">${cardInnerHtml}</div>
             </div>
           </article>
         `;
-      }).join("");
+      };
+
+      const pastGroups = [];
+      const upcomingGroups = [];
+      let pastExamCount = 0;
+
+      for (const [date, list] of groups.entries()) {
+        if (list.every((e) => isExamPast(e, now))) {
+          pastGroups.push([date, list]);
+          pastExamCount += list.length;
+        } else {
+          upcomingGroups.push([date, list]);
+        }
+      }
+
+      const scheduleParts = [];
+      if (pastGroups.length > 0) {
+        const allExpired = upcomingGroups.length === 0;
+        const summaryLabel = allExpired ? "已结束日程（全部已结束）" : "已结束日程";
+        scheduleParts.push(`
+          <details class="past-section" id="past-section"${pastState.sectionOpen ? " open" : ""}>
+            <summary class="past-summary">
+              <span class="past-summary-left">
+                ${CHEVRON_SVG}
+                <span>${summaryLabel}</span>
+                <span class="tag tag-neutral">${pastGroups.length} 天 · ${pastExamCount} 场</span>
+              </span>
+              <span class="past-hint"></span>
+            </summary>
+            <div class="past-section-body">
+              ${pastGroups.map(([date, list]) => renderDayBlock(date, list, false)).join("")}
+            </div>
+          </details>
+        `);
+        if (allExpired) {
+          scheduleParts.push(`<div class="all-done-note">所有监考日程已结束</div>`);
+        }
+      }
+
+      for (const [date, list] of upcomingGroups) {
+        scheduleParts.push(renderDayBlock(date, list, true));
+      }
+
+      const scheduleEl = document.getElementById("schedule");
+      scheduleEl.innerHTML = scheduleParts.join("");
+
+      const pastSectionEl = document.getElementById("past-section");
+      if (pastSectionEl) {
+        pastSectionEl.addEventListener("toggle", () => {
+          pastState.sectionOpen = pastSectionEl.open;
+        });
+      }
+      for (const detailsEl of scheduleEl.querySelectorAll(".past-rows-toggle")) {
+        detailsEl.addEventListener("toggle", () => {
+          const d = detailsEl.dataset.date;
+          if (!d) return;
+          if (detailsEl.open) pastState.openDates.add(d);
+          else pastState.openDates.delete(d);
+        });
+      }
+
+      lastPastSnapshot = getPastSnapshot(exams, now);
     }
 
     render();
-    setInterval(() => {
-      const next = STATE.exams.find((e) => toMs(e.date, e.end || e.start) > Date.now() + TIME.offset);
-      const pill = document.getElementById("cd-pill");
-      if (next && pill) pill.textContent = formatCountdown(toMs(next.date, next.start));
-    }, 60000);
+    setInterval(syncPastView, 60000);
 
     // ===== Pure-JS Offline XLSX / CSV Parser =====
     async function readZipEntries(arrayBuffer) {
@@ -1701,6 +1969,8 @@
         }
 
         STATE = convertRowsToState(rows);
+        pastState.sectionOpen = false;
+        pastState.openDates.clear();
         dataEl.textContent = JSON.stringify(STATE, null, 2);
         render();
         showToast(`已导入 ${STATE.exams.length} 场监考安排`);
