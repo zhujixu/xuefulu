@@ -382,10 +382,10 @@
         parse: function(res) {
           var reqId = res.headers.get('X-API-Request-Id');
           var m = reqId && reqId.match(/(\d{13})$/);
-          if (m) return Number(m[1]);
+          if (m) return { serverTime: Number(m[1]), precision: 'ms' };
           var dateHeader = res.headers.get('Date');
           var parsed = dateHeader ? Date.parse(dateHeader) : NaN;
-          return Number.isFinite(parsed) ? parsed + 500 : NaN;
+          return Number.isFinite(parsed) ? { serverTime: parsed + 500, precision: 's' } : null;
         }
       },
       {
@@ -394,7 +394,8 @@
         method: 'GET',
         parse: async function(res) {
           var data = await res.json();
-          return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+          var ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+          return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
         }
       },
       {
@@ -405,8 +406,11 @@
           var data = await res.json();
           var m = typeof data.sysTime2 === 'string' &&
             data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-          if (!m) return NaN;
-          return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+          if (!m) return null;
+          return {
+            serverTime: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500,
+            precision: 's'
+          };
         }
       }
     ];
@@ -420,19 +424,30 @@
         }
         var res = await fetch(source.url, opts);
         if (!res.ok) return null;
-        var serverTime = await source.parse(res);
+        var tHeaders = performance.now();
+        var parsed = await source.parse(res);
         var t1 = performance.now();
-        if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
-        var roundTrip = Math.round(t1 - t0);
+        var wallNow = Date.now();
+        if (!parsed || !Number.isFinite(parsed.serverTime) || parsed.serverTime < 1e12) return null;
+        var roundTrip = Math.round(tHeaders - t0);
+        var postDelay = Math.max(0, t1 - tHeaders);
         return {
           source: source,
-          serverTime: serverTime,
+          precision: parsed.precision || 's',
           roundTrip: roundTrip,
-          estimatedNow: serverTime + Math.round(roundTrip / 2)
+          offset: Math.round(parsed.serverTime + roundTrip / 2 + postDelay - wallNow)
         };
       } catch (e) {
         return null;
       }
+    }
+
+    function isBetterProbe(candidate, current) {
+      if (!candidate) return false;
+      if (!current) return true;
+      if (candidate.precision === 'ms' && current.precision !== 'ms') return true;
+      if (candidate.precision !== 'ms' && current.precision === 'ms') return false;
+      return candidate.roundTrip < current.roundTrip;
     }
 
     // ============== Data Helpers ==============
@@ -566,24 +581,59 @@
         if (el) el.innerHTML = html;
       }
 
+      var lastSyncAt = 0;
+
+      function scheduleClockTick() {
+        if (window.__clockTimer) { clearTimeout(window.__clockTimer); window.__clockTimer = null; }
+        if (document.hidden) return;
+        var nowMs = Date.now() + timeOffset;
+        var msInSec = ((nowMs % 1000) + 1000) % 1000;
+        window.__clockTimer = setTimeout(function() {
+          updateDisplay();
+          scheduleClockTick();
+        }, 1000 - msInSec + 10);
+      }
+
       async function syncTime() {
         setSyncStatus('<i class="fas fa-spinner fa-spin"></i>');
         var best = null;
+        var firstIdx = -1;
         for (var i = 0; i < TIME_SOURCES.length; i++) {
-          best = await probeTimeSource(TIME_SOURCES[i]);
-          if (best) break;
+          var probe = await probeTimeSource(TIME_SOURCES[i]);
+          if (probe) { best = probe; firstIdx = i; break; }
         }
 
         if (best) {
-          timeOffset = best.estimatedNow - Date.now();
+          timeOffset = best.offset;
+          lastSyncAt = Date.now();
           setSyncStatus('');
           updateFooterYear(false);
           updateDisplay();
+          scheduleClockTick();
 
-          var refined = await probeTimeSource(best.source);
-          if (refined && refined.roundTrip < best.roundTrip) {
-            timeOffset = refined.estimatedNow - Date.now();
-            updateDisplay();
+          if (best.precision !== 'ms') {
+            for (var j = firstIdx + 1; j < TIME_SOURCES.length; j++) {
+              var upgrade = await probeTimeSource(TIME_SOURCES[j]);
+              if (isBetterProbe(upgrade, best)) {
+                best = upgrade;
+                timeOffset = best.offset;
+                lastSyncAt = Date.now();
+                updateDisplay();
+                scheduleClockTick();
+                if (best.precision === 'ms') break;
+              }
+            }
+          }
+
+          for (var k = 0; k < 2; k++) {
+            var refined = await probeTimeSource(best.source);
+            if (isBetterProbe(refined, best)) {
+              best = refined;
+              timeOffset = best.offset;
+              lastSyncAt = Date.now();
+              updateDisplay();
+              scheduleClockTick();
+            }
           }
           return;
         }
@@ -600,16 +650,16 @@
       }
 
       function startClock() {
-        if (window.__clockTimer) return;
-        window.__clockTimer = setInterval(updateDisplay, 1000);
         updateDisplay();
+        scheduleClockTick();
       }
 
       document.addEventListener('visibilitychange', function() {
         if (document.hidden) {
-          if (window.__clockTimer) { clearInterval(window.__clockTimer); window.__clockTimer = null; }
+          if (window.__clockTimer) { clearTimeout(window.__clockTimer); window.__clockTimer = null; }
         } else {
           startClock();
+          if (Date.now() - lastSyncAt >= SYNC_INTERVAL_MS) syncTime();
         }
       });
 

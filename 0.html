@@ -761,10 +761,10 @@
         parse(res) {
           const reqId = res.headers.get('X-API-Request-Id');
           const m = reqId && reqId.match(/(\d{13})$/);
-          if (m) return Number(m[1]);
+          if (m) return { serverTime: Number(m[1]), precision: 'ms' };
           const dateHeader = res.headers.get('Date');
           const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
-          return Number.isFinite(parsed) ? parsed + 500 : NaN;
+          return Number.isFinite(parsed) ? { serverTime: parsed + 500, precision: 's' } : null;
         }
       },
       {
@@ -773,7 +773,8 @@
         method: 'GET',
         async parse(res) {
           const data = await res.json();
-          return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+          const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+          return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
         }
       },
       {
@@ -784,11 +785,30 @@
           const data = await res.json();
           const m = typeof data.sysTime2 === 'string' &&
             data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-          if (!m) return NaN;
-          return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+          if (!m) return null;
+          return {
+            serverTime: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500,
+            precision: 's'
+          };
         }
       }
     ];
+    let _clockTickTimer = null;
+    let _lastSyncAt = 0;
+
+    function scheduleClockTick() {
+      if (_clockTickTimer) clearTimeout(_clockTickTimer);
+      if (document.hidden) {
+        _clockTickTimer = null;
+        return;
+      }
+      const nowMs = Date.now() + TIME.offset;
+      const msInSec = ((nowMs % 1000) + 1000) % 1000;
+      _clockTickTimer = setTimeout(() => {
+        updateDisplay();
+        scheduleClockTick();
+      }, 1000 - msInSec + 10);
+    }
 
     async function probeTimeSource(source) {
       const t0 = performance.now();
@@ -803,40 +823,77 @@
         }
         const res = await fetch(source.url, opts);
         if (!res.ok) return null;
-        const serverTime = await source.parse(res);
+        const tHeaders = performance.now();
+        const parsed = await source.parse(res);
         const t1 = performance.now();
-        if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
-        const roundTrip = Math.round(t1 - t0);
+        const wallNow = Date.now();
+        if (!parsed || !Number.isFinite(parsed.serverTime) || parsed.serverTime < 1e12) return null;
+        const roundTrip = Math.round(tHeaders - t0);
+        const postDelay = Math.max(0, t1 - tHeaders);
         return {
           source,
-          serverTime,
+          precision: parsed.precision || 's',
           roundTrip,
-          estimatedNow: serverTime + Math.round(roundTrip / 2)
+          offset: Math.round(parsed.serverTime + roundTrip / 2 + postDelay - wallNow)
         };
       } catch {
         return null;
       }
     }
 
+    function isBetterProbe(candidate, current) {
+      if (!candidate) return false;
+      if (!current) return true;
+      if (candidate.precision === 'ms' && current.precision !== 'ms') return true;
+      if (candidate.precision !== 'ms' && current.precision === 'ms') return false;
+      return candidate.roundTrip < current.roundTrip;
+    }
+
     async function syncTime() {
       syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin" title="正在同步时间"></i>';
 
       let best = null;
-      for (const source of TIME_SOURCES) {
-        best = await probeTimeSource(source);
-        if (best) break;
+      let firstIdx = -1;
+      for (let i = 0; i < TIME_SOURCES.length; i++) {
+        const probe = await probeTimeSource(TIME_SOURCES[i]);
+        if (probe) {
+          best = probe;
+          firstIdx = i;
+          break;
+        }
       }
 
       if (best) {
-        TIME.offset = best.estimatedNow - Date.now();
+        TIME.offset = best.offset;
+        _lastSyncAt = Date.now();
         TIME.hasSynced = true;
         syncStatusEl.textContent = '';
         updateDisplay();
+        scheduleClockTick();
 
-        const refined = await probeTimeSource(best.source);
-        if (refined && refined.roundTrip < best.roundTrip) {
-          TIME.offset = refined.estimatedNow - Date.now();
-          updateDisplay();
+        if (best.precision !== 'ms') {
+          for (let i = firstIdx + 1; i < TIME_SOURCES.length; i++) {
+            const upgrade = await probeTimeSource(TIME_SOURCES[i]);
+            if (isBetterProbe(upgrade, best)) {
+              best = upgrade;
+              TIME.offset = best.offset;
+              _lastSyncAt = Date.now();
+              updateDisplay();
+              scheduleClockTick();
+              if (best.precision === 'ms') break;
+            }
+          }
+        }
+
+        for (let k = 0; k < 2; k++) {
+          const refined = await probeTimeSource(best.source);
+          if (isBetterProbe(refined, best)) {
+            best = refined;
+            TIME.offset = best.offset;
+            _lastSyncAt = Date.now();
+            updateDisplay();
+            scheduleClockTick();
+          }
         }
         return;
       }
@@ -845,10 +902,23 @@
       syncStatusEl.innerHTML = `<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="${status}"></i>`;
     }
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (_clockTickTimer) {
+          clearTimeout(_clockTickTimer);
+          _clockTickTimer = null;
+        }
+      } else {
+        updateDisplay();
+        scheduleClockTick();
+        if (Date.now() - _lastSyncAt >= TIME.SYNC_INTERVAL_MS) syncTime();
+      }
+    });
+
     document.querySelectorAll('[data-favicon-domain]').forEach(loadFavicon);
     updateDisplay();
+    scheduleClockTick();
     syncTime();
-    setInterval(updateDisplay, 1000);
     setInterval(syncTime, TIME.SYNC_INTERVAL_MS);
   </script>
 </body>

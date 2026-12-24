@@ -995,10 +995,10 @@
           parse(res) {
             const reqId = res.headers.get('X-API-Request-Id');
             const m = reqId && reqId.match(/(\d{13})$/);
-            if (m) return Number(m[1]);
+            if (m) return { serverTime: Number(m[1]), precision: 'ms' };
             const dateHeader = res.headers.get('Date');
             const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
-            return Number.isFinite(parsed) ? parsed + 500 : NaN;
+            return Number.isFinite(parsed) ? { serverTime: parsed + 500, precision: 's' } : null;
           }
         },
         {
@@ -1007,7 +1007,8 @@
           method: 'GET',
           async parse(res) {
             const data = await res.json();
-            return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+            const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+            return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
           }
         },
         {
@@ -1018,8 +1019,11 @@
             const data = await res.json();
             const m = typeof data.sysTime2 === 'string' &&
               data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-            if (!m) return NaN;
-            return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+            if (!m) return null;
+            return {
+              serverTime: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500,
+              precision: 's'
+            };
           }
         }
       ];
@@ -1029,6 +1033,8 @@
       let timeOffset = 0;
       let retryCount = 0;
       let syncInterval = null;
+      let clockTickTimer = null;
+      let lastSyncAt = 0;
       let isSynced = false;
 
       let userModifiedEndTime = false;
@@ -1274,6 +1280,21 @@
         return fetch(url, opts);
       }
 
+      function scheduleClockTick() {
+        if (clockTickTimer) clearTimeout(clockTickTimer);
+        if (document.hidden) {
+          clockTickTimer = null;
+          return;
+        }
+        const nowMs = Date.now() + timeOffset;
+        const msInSec = ((nowMs % 1000) + 1000) % 1000;
+        const delay = 1000 - msInSec + 10;
+        clockTickTimer = setTimeout(() => {
+          updateAllClocks();
+          scheduleClockTick();
+        }, delay);
+      }
+
       async function singleProbe(source) {
         const t0 = performance.now();
         try {
@@ -1283,19 +1304,31 @@
             mode: 'cors'
           });
           if (!res.ok) return null;
-          const serverTime = await source.parse(res);
+          const tHeaders = performance.now();
+          const parsed = await source.parse(res);
           const t1 = performance.now();
-          if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
-          const roundTrip = Math.round(t1 - t0);
+          const wallNow = Date.now();
+          if (!parsed || !Number.isFinite(parsed.serverTime) || parsed.serverTime < 1e12) return null;
+          const roundTrip = Math.round(tHeaders - t0);
+          const postDelay = Math.max(0, t1 - tHeaders);
+          const estimatedNow = parsed.serverTime + roundTrip / 2 + postDelay;
           return {
             source,
-            serverTime,
+            precision: parsed.precision || 's',
             roundTrip,
-            estimatedNow: serverTime + Math.round(roundTrip / 2)
+            offset: Math.round(estimatedNow - wallNow)
           };
         } catch {
           return null;
         }
+      }
+
+      function isBetterProbe(candidate, current) {
+        if (!candidate) return false;
+        if (!current) return true;
+        if (candidate.precision === 'ms' && current.precision !== 'ms') return true;
+        if (candidate.precision !== 'ms' && current.precision === 'ms') return false;
+        return candidate.roundTrip < current.roundTrip;
       }
 
       async function syncInternetTime(isManual = false) {
@@ -1303,25 +1336,53 @@
 
         // 按顺序尝试国内多时间源，首个成功立即生效
         let best = null;
-        for (const source of TIME_SOURCES) {
-          best = await singleProbe(source);
-          if (best) break;
+        let firstIdx = -1;
+        for (let i = 0; i < TIME_SOURCES.length; i++) {
+          const probe = await singleProbe(TIME_SOURCES[i]);
+          if (probe) {
+            best = probe;
+            firstIdx = i;
+            break;
+          }
         }
         if (best) {
-          timeOffset = best.estimatedNow - Date.now();
+          timeOffset = best.offset;
+          lastSyncAt = Date.now();
           isSynced = true;
           retryCount = 0;
           updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
           toggleLocalTimeWarning(false);
           updateFooterYear(false);
           updateAllClocks();
+          scheduleClockTick();
           resetSyncInterval();
 
-          // 利用已预热的 keep-alive 连接再采样一次，取较低 RTT 的结果提升精度
-          const refined = await singleProbe(best.source);
-          if (refined && refined.roundTrip < best.roundTrip) {
-            timeOffset = refined.estimatedNow - Date.now();
-            updateAllClocks();
+          // 若首个源仅秒级精度（如 Date 响应头回退），继续尝试后续源以升级到毫秒级精度
+          if (best.precision !== 'ms') {
+            for (let i = firstIdx + 1; i < TIME_SOURCES.length; i++) {
+              const upgrade = await singleProbe(TIME_SOURCES[i]);
+              if (upgrade && isBetterProbe(upgrade, best)) {
+                best = upgrade;
+                timeOffset = best.offset;
+                lastSyncAt = Date.now();
+                updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
+                updateAllClocks();
+                scheduleClockTick();
+                if (best.precision === 'ms') break;
+              }
+            }
+          }
+
+          // 利用已预热的 keep-alive 连接再采样 2 次，取最低 RTT 结果进一步降低误差
+          for (let k = 0; k < 2; k++) {
+            const refined = await singleProbe(best.source);
+            if (isBetterProbe(refined, best)) {
+              best = refined;
+              timeOffset = best.offset;
+              lastSyncAt = Date.now();
+              updateAllClocks();
+              scheduleClockTick();
+            }
           }
           return;
         }
@@ -1807,7 +1868,22 @@
         document.addEventListener('click', ensureAudioContext, { once: true });
         document.addEventListener('keydown', ensureAudioContext, { once: true });
 
-        setInterval(updateAllClocks, 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (clockTickTimer) {
+              clearTimeout(clockTickTimer);
+              clockTickTimer = null;
+            }
+          } else {
+            updateAllClocks();
+            scheduleClockTick();
+            if (Date.now() - lastSyncAt >= SYNC_INTERVAL_MS) {
+              syncInternetTime();
+            }
+          }
+        });
+
+        scheduleClockTick();
       }
 
       if (document.readyState === 'loading') {
