@@ -5,6 +5,10 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="dns-prefetch" href="https://api.m.jd.com">
+  <link rel="dns-prefetch" href="https://api.shijian.online">
+  <link rel="dns-prefetch" href="https://quan.suning.com">
+  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>其他链接 学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -721,7 +725,7 @@
     const TIME = {
       SYNC_INTERVAL_MS: 5 * 60 * 1000,
       offset: 0,
-      SYNC_TIMEOUT_MS: 5000,
+      SYNC_TIMEOUT_MS: 3000,
       hasSynced: false,
       formatter: new Intl.DateTimeFormat('zh-CN', {
         timeZone: 'Asia/Shanghai',
@@ -748,33 +752,97 @@
       if (yearEl.textContent !== parts.year) yearEl.textContent = parts.year;
     }
 
+    const BJ_OFFSET_MS = 8 * 60 * 60 * 1000;
+    const TIME_SOURCES = [
+      {
+        name: '京东',
+        url: 'https://api.m.jd.com/',
+        method: 'HEAD',
+        parse(res) {
+          const reqId = res.headers.get('X-API-Request-Id');
+          const m = reqId && reqId.match(/(\d{13})$/);
+          if (m) return Number(m[1]);
+          const dateHeader = res.headers.get('Date');
+          const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
+          return Number.isFinite(parsed) ? parsed + 500 : NaN;
+        }
+      },
+      {
+        name: '时间在线',
+        url: 'https://api.shijian.online/timestamp/',
+        method: 'GET',
+        async parse(res) {
+          const data = await res.json();
+          return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+        }
+      },
+      {
+        name: '苏宁易购',
+        url: 'https://quan.suning.com/getSysTime.do',
+        method: 'GET',
+        async parse(res) {
+          const data = await res.json();
+          const m = typeof data.sysTime2 === 'string' &&
+            data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+          if (!m) return NaN;
+          return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+        }
+      }
+    ];
+
+    async function probeTimeSource(source) {
+      const t0 = performance.now();
+      try {
+        const opts = {
+          method: source.method || 'GET',
+          cache: 'no-store',
+          mode: 'cors'
+        };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+          opts.signal = AbortSignal.timeout(TIME.SYNC_TIMEOUT_MS);
+        }
+        const res = await fetch(source.url, opts);
+        if (!res.ok) return null;
+        const serverTime = await source.parse(res);
+        const t1 = performance.now();
+        if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
+        const roundTrip = Math.round(t1 - t0);
+        return {
+          source,
+          serverTime,
+          roundTrip,
+          estimatedNow: serverTime + Math.round(roundTrip / 2)
+        };
+      } catch {
+        return null;
+      }
+    }
+
     async function syncTime() {
       syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin" title="正在同步时间"></i>';
 
-      try {
-        const startedAt = performance.now();
-        const response = await fetch('https://api.shijian.online/timestamp/', {
-          cache: 'no-store',
-          mode: 'cors',
-          signal: AbortSignal.timeout(TIME.SYNC_TIMEOUT_MS)
-        });
-        if (!response.ok) throw new Error('时间接口请求失败');
+      let best = null;
+      for (const source of TIME_SOURCES) {
+        best = await probeTimeSource(source);
+        if (best) break;
+      }
 
-        const data = await response.json();
-        const timestamp = Number(data.data?.timestamp);
-        if (data.status !== 1 || !Number.isFinite(timestamp) || timestamp <= 0) {
-          throw new Error('无效的时间接口响应');
-        }
-
-        const latency = (performance.now() - startedAt) / 2;
-        TIME.offset = timestamp + Math.round(latency) - Date.now();
+      if (best) {
+        TIME.offset = best.estimatedNow - Date.now();
         TIME.hasSynced = true;
         syncStatusEl.textContent = '';
         updateDisplay();
-      } catch {
-        const status = TIME.hasSynced ? '时间同步失败，沿用上次校准' : '时间同步失败，显示本机时间（北京时间）';
-        syncStatusEl.innerHTML = `<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="${status}"></i>`;
+
+        const refined = await probeTimeSource(best.source);
+        if (refined && refined.roundTrip < best.roundTrip) {
+          TIME.offset = refined.estimatedNow - Date.now();
+          updateDisplay();
+        }
+        return;
       }
+
+      const status = TIME.hasSynced ? '时间同步失败，沿用上次校准' : '时间同步失败，显示本机时间（北京时间）';
+      syncStatusEl.innerHTML = `<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="${status}"></i>`;
     }
 
     document.querySelectorAll('[data-favicon-domain]').forEach(loadFavicon);

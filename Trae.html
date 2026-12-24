@@ -5,6 +5,10 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="dns-prefetch" href="https://api.m.jd.com">
+  <link rel="dns-prefetch" href="https://api.shijian.online">
+  <link rel="dns-prefetch" href="https://quan.suning.com">
+  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>下载 TRAE 学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -368,7 +372,68 @@
     };
 
     // ============== Constants ==============
-    var TIME_API = 'https://api.shijian.online/timestamp/';
+    var BJ_OFFSET_MS = 8 * 60 * 60 * 1000;
+    var TIME_FETCH_TIMEOUT_MS = 3000;
+    var TIME_SOURCES = [
+      {
+        name: '京东',
+        url: 'https://api.m.jd.com/',
+        method: 'HEAD',
+        parse: function(res) {
+          var reqId = res.headers.get('X-API-Request-Id');
+          var m = reqId && reqId.match(/(\d{13})$/);
+          if (m) return Number(m[1]);
+          var dateHeader = res.headers.get('Date');
+          var parsed = dateHeader ? Date.parse(dateHeader) : NaN;
+          return Number.isFinite(parsed) ? parsed + 500 : NaN;
+        }
+      },
+      {
+        name: '时间在线',
+        url: 'https://api.shijian.online/timestamp/',
+        method: 'GET',
+        parse: async function(res) {
+          var data = await res.json();
+          return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+        }
+      },
+      {
+        name: '苏宁易购',
+        url: 'https://quan.suning.com/getSysTime.do',
+        method: 'GET',
+        parse: async function(res) {
+          var data = await res.json();
+          var m = typeof data.sysTime2 === 'string' &&
+            data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+          if (!m) return NaN;
+          return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+        }
+      }
+    ];
+
+    async function probeTimeSource(source) {
+      var t0 = performance.now();
+      try {
+        var opts = { method: source.method || 'GET', cache: 'no-store', mode: 'cors' };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+          opts.signal = AbortSignal.timeout(TIME_FETCH_TIMEOUT_MS);
+        }
+        var res = await fetch(source.url, opts);
+        if (!res.ok) return null;
+        var serverTime = await source.parse(res);
+        var t1 = performance.now();
+        if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
+        var roundTrip = Math.round(t1 - t0);
+        return {
+          source: source,
+          serverTime: serverTime,
+          roundTrip: roundTrip,
+          estimatedNow: serverTime + Math.round(roundTrip / 2)
+        };
+      } catch (e) {
+        return null;
+      }
+    }
 
     // ============== Data Helpers ==============
     async function fetchWithTimeout(url, timeoutMs, options) {
@@ -583,27 +648,27 @@
       async function syncTime() {
         setSyncStatus('<i class="fas fa-spinner fa-spin"></i>');
         var best = null;
-        var bestRtt = Infinity;
-        for (var attempt = 0; attempt < 3; attempt++) {
-          var t0 = performance.now();
-          try {
-            var data = await fetchWithTimeout(TIME_API, 4000, { cache: 'no-store' });
-            var t1 = performance.now();
-            if (data.status === 1 && data.data && data.data.timestamp) {
-              var rtt = t1 - t0;
-              if (rtt < bestRtt) { bestRtt = rtt; best = data.data.timestamp + Math.round(rtt / 2); }
-            }
-          } catch(e) { /* 单次失败继续尝试 */ }
+        for (var i = 0; i < TIME_SOURCES.length; i++) {
+          best = await probeTimeSource(TIME_SOURCES[i]);
+          if (best) break;
         }
 
         if (best) {
-          timeOffset = best - Date.now();
+          timeOffset = best.estimatedNow - Date.now();
           setSyncStatus('');
           updateFooterYear(false);
-        } else {
-          setSyncStatus('<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>');
-          updateFooterYear(true);
+          updateDisplay();
+
+          var refined = await probeTimeSource(best.source);
+          if (refined && refined.roundTrip < best.roundTrip) {
+            timeOffset = refined.estimatedNow - Date.now();
+            updateDisplay();
+          }
+          return;
         }
+
+        setSyncStatus('<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>');
+        updateFooterYear(true);
         updateDisplay();
       }
 

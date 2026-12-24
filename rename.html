@@ -6,6 +6,10 @@
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="dns-prefetch" href="https://api.m.jd.com">
+  <link rel="dns-prefetch" href="https://api.shijian.online">
+  <link rel="dns-prefetch" href="https://quan.suning.com">
+  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>生成毕业设计(论文)归档文件名称 学府路1号 xuefulu.ai</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
@@ -970,8 +974,10 @@
     };
 
     // ==================== 时间同步与显示（原生 Intl 实现，无第三方依赖） ====================
+    const BJ_OFFSET_MS = 8 * 60 * 60 * 1000;
     const TIME = {
       SYNC_INTERVAL_MS: 5 * 60 * 1000,
+      SYNC_TIMEOUT_MS: 3000,
       offset: 0,
       syncTimer: null,
       formatter: new Intl.DateTimeFormat('zh-CN', {
@@ -986,6 +992,42 @@
         hourCycle: 'h23'
       })
     };
+    const TIME_SOURCES = [
+      {
+        name: '京东',
+        url: 'https://api.m.jd.com/',
+        method: 'HEAD',
+        parse(res) {
+          const reqId = res.headers.get('X-API-Request-Id');
+          const m = reqId && reqId.match(/(\d{13})$/);
+          if (m) return Number(m[1]);
+          const dateHeader = res.headers.get('Date');
+          const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
+          return Number.isFinite(parsed) ? parsed + 500 : NaN;
+        }
+      },
+      {
+        name: '时间在线',
+        url: 'https://api.shijian.online/timestamp/',
+        method: 'GET',
+        async parse(res) {
+          const data = await res.json();
+          return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+        }
+      },
+      {
+        name: '苏宁易购',
+        url: 'https://quan.suning.com/getSysTime.do',
+        method: 'GET',
+        async parse(res) {
+          const data = await res.json();
+          const m = typeof data.sysTime2 === 'string' &&
+            data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+          if (!m) return NaN;
+          return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+        }
+      }
+    ];
 
     const timeEl = document.getElementById('currentDateTime');
     const syncStatusEl = document.getElementById('timeSyncStatus');
@@ -1012,41 +1054,61 @@
       yearEl.textContent = useLocal ? new Date().getFullYear() : getBeijingPart('year');
     }
 
+    async function probeTimeSource(source) {
+      const t0 = performance.now();
+      try {
+        const opts = {
+          method: source.method || 'GET',
+          cache: 'no-store',
+          mode: 'cors'
+        };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+          opts.signal = AbortSignal.timeout(TIME.SYNC_TIMEOUT_MS);
+        }
+        const res = await fetch(source.url, opts);
+        if (!res.ok) return null;
+        const serverTime = await source.parse(res);
+        const t1 = performance.now();
+        if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
+        const roundTrip = Math.round(t1 - t0);
+        return {
+          source,
+          serverTime,
+          roundTrip,
+          estimatedNow: serverTime + Math.round(roundTrip / 2)
+        };
+      } catch {
+        return null;
+      }
+    }
+
     async function syncTime() {
       if (syncStatusEl) {
         syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
       }
 
       let best = null;
-      let bestRtt = Infinity;
-
-      // 多轮探测（3次），取最低 RTT 的结果（网络抖动最小）
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const t0 = performance.now();
-        try {
-          const res = await fetch('https://api.shijian.online/timestamp/', { cache: 'no-store', mode: 'cors' });
-          const data = await res.json();
-          const t1 = performance.now();
-          if (data.status === 1 && data.data && data.data.timestamp) {
-            const rtt = t1 - t0;
-            if (rtt < bestRtt) {
-              bestRtt = rtt;
-              // 估算网络时间：服务器时间 + 单向延迟（RTT/2）
-              best = data.data.timestamp + Math.round(rtt / 2);
-            }
-          }
-        } catch (e) { continue; }
+      for (const source of TIME_SOURCES) {
+        best = await probeTimeSource(source);
+        if (best) break;
       }
 
       if (best) {
-        TIME.offset = best - Date.now();
+        TIME.offset = best.estimatedNow - Date.now();
         if (syncStatusEl) syncStatusEl.replaceChildren();
         updateFooterYear(false);
-      } else {
-        if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
-        updateFooterYear(true);
+        updateDisplay();
+
+        const refined = await probeTimeSource(best.source);
+        if (refined && refined.roundTrip < best.roundTrip) {
+          TIME.offset = refined.estimatedNow - Date.now();
+          updateDisplay();
+        }
+        return;
       }
 
+      if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
+      updateFooterYear(true);
       updateDisplay();
     }
 

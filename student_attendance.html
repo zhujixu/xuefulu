@@ -5,6 +5,10 @@
     <meta charset="UTF-8">
     <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="dns-prefetch" href="https://api.m.jd.com">
+    <link rel="dns-prefetch" href="https://api.shijian.online">
+    <link rel="dns-prefetch" href="https://quan.suning.com">
+    <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
     <title>学生考勤 学府路1号 xuefulu.ai</title>
     <script>
       (() => {
@@ -2807,7 +2811,45 @@
 	        dayjs.extend(window.dayjs_plugin_utc);
 	        dayjs.extend(window.dayjs_plugin_timezone);
 	        const BJ_TZ = 'Asia/Shanghai';
+	        const BJ_OFFSET_MS = 8 * 60 * 60 * 1000;
 	        const SYNC_INTERVAL_MS = 5 * 60 * 1000;
+	        const FETCH_TIMEOUT_MS = 3000;
+	        const TIME_SOURCES = [
+	            {
+	                name: '京东',
+	                url: 'https://api.m.jd.com/',
+	                method: 'HEAD',
+	                parse(res) {
+	                    const reqId = res.headers.get('X-API-Request-Id');
+	                    const m = reqId && reqId.match(/(\d{13})$/);
+	                    if (m) return Number(m[1]);
+	                    const dateHeader = res.headers.get('Date');
+	                    const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
+	                    return Number.isFinite(parsed) ? parsed + 500 : NaN;
+	                }
+	            },
+	            {
+	                name: '时间在线',
+	                url: 'https://api.shijian.online/timestamp/',
+	                method: 'GET',
+	                async parse(res) {
+	                    const data = await res.json();
+	                    return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+	                }
+	            },
+	            {
+	                name: '苏宁易购',
+	                url: 'https://quan.suning.com/getSysTime.do',
+	                method: 'GET',
+	                async parse(res) {
+	                    const data = await res.json();
+	                    const m = typeof data.sysTime2 === 'string' &&
+	                        data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+	                    if (!m) return NaN;
+	                    return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+	                }
+	            }
+	        ];
         let timeOffset = 0, syncTimer = null;
         const timeEl = document.getElementById('currentDateTime');
         const syncStatusEl = document.getElementById('timeSyncStatus');
@@ -2824,30 +2866,45 @@
 	            if (!yearEl) return;
 	            yearEl.textContent = isLocal ? new Date().getFullYear() : getBeijingTime().year();
 	        }
+	        async function probeTimeSource(source) {
+	            const t0 = performance.now();
+	            try {
+	                const opts = { method: source.method || 'GET', cache: 'no-store', mode: 'cors' };
+	                if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+	                    opts.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+	                }
+	                const res = await fetch(source.url, opts);
+	                if (!res.ok) return null;
+	                const serverTime = await source.parse(res);
+	                const t1 = performance.now();
+	                if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
+	                const roundTrip = Math.round(t1 - t0);
+	                return { source, serverTime, roundTrip, estimatedNow: serverTime + Math.round(roundTrip / 2) };
+	            } catch {
+	                return null;
+	            }
+	        }
 	        async function syncTime() {
 	            if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
-	            try { await fetch('https://api.shijian.online/timestamp/',{cache:'no-store',mode:'cors'}); } catch(e){}
-	            let best = null, bestRtt = Infinity;
-	            for (let a = 0; a < 3; a++) {
-	                const t0 = performance.now();
-	                try {
-	                    const res = await fetch('https://api.shijian.online/timestamp/',{cache:'no-store',mode:'cors'});
-	                    const data = await res.json();
-	                    const t1 = performance.now();
-	                    if (data.status === 1 && data.data && data.data.timestamp) {
-	                        const rtt = t1 - t0;
-	                        if (rtt < bestRtt) { bestRtt = rtt; best = data.data.timestamp + Math.round(rtt/2); }
-	                    }
-	                } catch(e){ continue; }
+	            let best = null;
+	            for (const source of TIME_SOURCES) {
+	                best = await probeTimeSource(source);
+	                if (best) break;
 	            }
 	            if (best) {
-	                timeOffset = best - Date.now();
+	                timeOffset = best.estimatedNow - Date.now();
 	                if (syncStatusEl) syncStatusEl.replaceChildren();
 	                updateFooterYear();
-	            } else {
-	                if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fa fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
-	                updateFooterYear(true);
+	                updateDisplay();
+	                const refined = await probeTimeSource(best.source);
+	                if (refined && refined.roundTrip < best.roundTrip) {
+	                    timeOffset = refined.estimatedNow - Date.now();
+	                    updateDisplay();
+	                }
+	                return;
 	            }
+	            if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fa fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
+	            updateFooterYear(true);
 	            updateDisplay();
 	        }
 	        function startSync() { syncTime(); if(syncTimer) clearInterval(syncTimer); syncTimer = setInterval(syncTime, SYNC_INTERVAL_MS); }
