@@ -5,6 +5,8 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="dns-prefetch" href="https://api.shijian.online">
+  <link rel="preconnect" href="https://api.shijian.online" crossorigin>
   <title>学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -12,323 +14,6 @@
       document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js" integrity="sha384-DpVxUeeBWjUvUV1czyIHJAjh+jYUZFu2lLakbdua5vbwOrBGi1UgaKCHjTC+x3Ky" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/utc.js" integrity="sha384-xOmw7yhFcuMoXJXH8EDMIjcqreFkEW8JoFlJM+QquDJbLJN/G8hSNzGKf698+623" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dayjs@1.11.10/plugin/timezone.js" integrity="sha384-pTM2D4iDDvhssWjd06ZnUKpRQq3dQ+VS8ryYBFbkK1rlMf+95xELfv3ex8rrf0lt" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: 'rgb(var(--brand-rgb) / <alpha-value>)',
-                        accent: '#f97316',
-                        success: '#10b981',
-                        danger: '#ef4444',
-                        warning: '#f59e0b',
-                        neutral: '#f3f4f6',
-                        dark: '#1e293b'
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                    },
-                }
-            }
-        }
-    </script>
-
-    <style type="text/tailwindcss">
-        @layer utilities {
-            .card-shadow {
-                box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            }
-            .transition-smooth {
-                transition: all 0.3s ease-in-out;
-            }
-            .card {
-                @apply bg-white rounded-xl p-4 md:p-6 card-shadow;
-            }
-            .btn {
-                @apply text-white font-bold py-2 px-4 rounded-lg transition-smooth focus:outline-none focus:ring-2 focus:ring-opacity-50;
-            }
-            .btn--success {
-                @apply bg-success hover:bg-success/90 focus:ring-success;
-            }
-            .btn--danger {
-                @apply bg-danger hover:bg-danger/90 focus:ring-danger;
-            }
-
-            .input-container {
-                @apply w-full space-y-2;
-            }
-            .title-btn {
-                @apply w-full font-bold rounded-t-lg flex items-center justify-center transition-smooth px-3 text-white;
-            }
-            .form-input {
-                @apply w-full h-16 px-3 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center;
-            }
-            .auto-adjust-hint {
-                @apply text-xs text-gray-500 italic text-center mt-1 hidden;
-            }
-            /* ===== 自定义下拉框 ===== */
-            .custom-select-popup {
-                scrollbar-width: thin;
-                scrollbar-color: #d1d5db transparent;
-            }
-            .custom-select-popup::-webkit-scrollbar {
-                width: 4px;
-            }
-            .custom-select-popup::-webkit-scrollbar-thumb {
-                background: #d1d5db;
-                border-radius: 2px;
-            }
-            .local-time-warning {
-                animation: pulse-warning 2s ease-in-out infinite;
-                border-color: #f59e0b !important;
-            }
-            @keyframes pulse-warning {
-                0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-                50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-            }
-            .sync-indicator {
-                display: inline-flex;
-                align-items: center;
-                padding: 0.25rem 0.5rem;
-                border-radius: 0.375rem;
-                font-size: 0.75rem;
-                font-weight: 500;
-            }
-            .sync-indicator.success {
-                background-color: rgba(16, 185, 129, 0.1);
-                color: #334155;
-            }
-            .sync-indicator.warning {
-                background-color: rgba(245, 158, 11, 0.1);
-                color: #f59e0b;
-            }
-            .sync-indicator.error {
-                background-color: rgba(239, 68, 68, 0.1);
-                color: #ef4444;
-            }
-
-
-            /* ===== 倒计时等宽数字 ===== */
-            .tabular-nums {
-                font-variant-numeric: tabular-nums;
-            }
-
-            /* ===== 紧迫感呼吸光晕 ===== */
-            .countdown-urgent {
-                animation: glow-urgent 1.5s ease-in-out infinite;
-            }
-            @keyframes glow-urgent {
-                0%, 100% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 0 0 0 rgba(239, 68, 68, 0); }
-                50% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 0 20px 4px rgba(239, 68, 68, 0.25); }
-            }
-
-            /* ===== 考前提醒脉冲 ===== */
-            .reminder-pulse-brand {
-                animation: pulse-border-brand 1.5s ease-in-out infinite;
-            }
-            @keyframes pulse-border-brand {
-                0%, 100% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-                50% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 -4px 15px 2px var(--brand-color-glow); }
-            }
-            .reminder-pulse-accent {
-                animation: pulse-border-accent 1.5s ease-in-out infinite;
-            }
-            @keyframes pulse-border-accent {
-                0%, 100% { border-top-color: #ef4444; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-                50% { border-top-color: #fb923c; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 -4px 15px 2px rgba(249, 115, 22, 0.3); }
-            }
-            .reminder-pulse-red {
-                animation: pulse-border-red 1.5s ease-in-out infinite;
-            }
-            @keyframes pulse-border-red {
-                0%, 100% { border-top-color: #ef4444; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-                50% { border-top-color: #f87171; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 -4px 15px 2px rgba(239, 68, 68, 0.3); }
-            }
-
-            .discipline-number {
-                @apply inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-xs mr-3 flex-shrink-0;
-                background: var(--brand-color);
-                font-weight: 600;
-            }
-
-            /* ===== 考试纪律条目 ===== */
-            .discipline-item {
-                display: flex;
-                align-items: center;
-                gap: 0;
-                padding: 12px 16px;
-                border-radius: 10px;
-                background: #f8fafc;
-                border: 1px solid #eef2f6;
-                transition: all 0.2s ease;
-            }
-            .discipline-item:hover {
-                background: #f1f5f9;
-                border-color: #dbe4ee;
-            }
-            .discipline-item p {
-                line-height: 1.7;
-                color: #334155;
-                font-size: 1rem;
-                text-align: justify;
-            }
-
-            #toggleDisciplineIcon {
-                transition: transform 0.3s ease;
-            }
-            #toggleDisciplineIcon.open {
-                transform: rotate(180deg);
-            }
-
-            /* ===== 当前时间卡片内层光晕 ===== */
-            .time-glow {
-                position: relative;
-            }
-            .time-glow::after {
-                content: '';
-                position: absolute;
-                inset: -8px;
-                border-radius: 12px;
-                background: radial-gradient(ellipse at center, rgb(var(--brand-rgb) / 0.04) 0%, transparent 70%);
-                pointer-events: none;
-            }
-        }
-        .discipline-actions {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
-            align-items: stretch;
-            width: fit-content;
-            max-width: 100%;
-            margin-inline: auto;
-            gap: 3px;
-            padding: 3px;
-            border-radius: 9px;
-            background: #fff;
-            border: 1px solid rgba(9, 14, 22, 0.1);
-        }
-
-        .discipline-actions :is(button, a) {
-            appearance: none;
-            cursor: pointer;
-            font: inherit;
-            font-size: 13px;
-            font-weight: 640;
-            line-height: 1.5;
-            padding: 5px 15px;
-            border-radius: 7px;
-            align-content: center;
-            text-align: center;
-            text-decoration: none;
-            white-space: nowrap;
-            background: transparent;
-            border: 0;
-            color: #414c58;
-        }
-
-        @media (hover: hover) {
-            .discipline-actions a:hover,
-            .discipline-actions button:not(:disabled):not([data-theme-choice]):hover {
-                background: var(--accent);
-                color: #fff;
-            }
-        }
-        .discipline-actions .home-link,
-        .discipline-actions button[aria-expanded="true"],
-        .discipline-actions button[data-state="playing"] {
-            background: var(--accent);
-            color: #fff;
-        }
-
-        .discipline-actions button:disabled { opacity: .5; cursor: not-allowed; }
-        .discipline-actions :is(button, a):focus-visible {
-            outline: 2px solid currentColor;
-            outline-offset: -3px;
-        }
-
-        .theme-swatches {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .discipline-actions .theme-swatches button {
-            display: grid;
-            place-items: center;
-            min-width: 32px;
-            min-height: 32px;
-            padding: 0;
-        }
-        .discipline-actions .theme-swatches button[aria-pressed="true"] { background: var(--accent-soft); }
-        .theme-swatches button::before {
-            content: "";
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: rgb(var(--swatch-rgb));
-        }
-        [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
-        [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
-        [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
-        [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
-
-        @media (max-width: 480px) {
-            .discipline-actions :is(button, a) { padding-inline: 5px; }
-        }
-        @media (max-width: 640px) {
-            .discipline-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .theme-swatches { grid-column: span 2; }
-        }
-        @media (max-width: 420px) {
-            .discipline-actions :is(button, a) i { margin-right: 4px; }
-        }
-
-        /* ===== 白色卡片内部的按钮与文本输入框：取消圆角 ===== */
-        .card .btn,
-        .card .title-btn,
-        .card .form-input,
-        .card #examTimeContainer,
-        .card .custom-select-btn {
-            border-radius: 0;
-        }
-
-        /* 考试科目与考试时间标题条 */
-        .title-btn.btn--brand,
-        .title-btn.btn--brand:hover,
-        .title-btn.btn--brand:active {
-            background: var(--brand-color);
-            box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 10px var(--brand-color-glow);
-            border: 1px solid transparent;
-            transform: none;
-        }
-
-        /* ===== 考试纪律折叠动画 ===== */
-        :root {
-            interpolate-size: allow-keywords;
-        }
-        .discipline-collapse {
-            overflow: hidden;
-            transition: block-size 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease, border-color 0.3s ease;
-            block-size: 0;
-            opacity: 0;
-        }
-        .discipline-collapse.open {
-            block-size: auto;
-            opacity: 1;
-            margin-top: 1rem;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .discipline-collapse {
-                transition: none;
-            }
-        }
-
-
-    </style>
   <style>
     /* ==================== CSS变量系统（暖灰极简主题） ==================== */
     :root {
@@ -361,6 +46,22 @@
       --radius-sm: 10px;
       --radius-md: 15px;
       --radius-lg: 20px;
+      interpolate-size: allow-keywords;
+    }
+
+    :root[data-theme="wechat"] {
+      --brand-rgb: var(--wechat-rgb);
+      --accent-hover: #06ad56;
+    }
+
+    :root[data-theme="azi"] {
+      --brand-rgb: var(--azi-rgb);
+      --accent-hover: #590480;
+    }
+
+    :root[data-theme="orange"] {
+      --brand-rgb: var(--orange-rgb);
+      --accent-hover: #d95b00;
     }
 
     /* ==================== 基础重置 ==================== */
@@ -388,6 +89,33 @@
       line-height: 1.6;
     }
 
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* ==================== 内联 SVG 图标（替代 FontAwesome） ==================== */
+    .icon {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      vertical-align: -0.125em;
+      flex-shrink: 0;
+    }
+
+    .icon-spin {
+      animation: icon-spin 1s linear infinite;
+    }
+
+    @keyframes icon-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
     /* 背景装饰 */
     .bg-orb {
       position: fixed;
@@ -410,7 +138,7 @@
       left: -5%;
       width: min(400px, 40vw);
       height: min(400px, 40vw);
-      background: radial-gradient(circle, rgba(0,0,0,0.03) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(0, 0, 0, 0.03) 0%, transparent 70%);
     }
 
     /* ==================== 布局容器 ==================== */
@@ -424,7 +152,6 @@
     /* ==================== 头部 ==================== */
     header {
       text-align: center;
-      /* 响应式页眉留白 */
       padding: clamp(8px, 2vw, 14px) 20px 0;
       color: var(--text-primary);
       margin-bottom: 0;
@@ -440,40 +167,17 @@
       text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
-    :root[data-theme="wechat"] {
-      --brand-rgb: var(--wechat-rgb);
-      --accent-hover: #06ad56;
-    }
-
-    :root[data-theme="azi"] {
-      --brand-rgb: var(--azi-rgb);
-      --accent-hover: #590480;
-    }
-
-    :root[data-theme="orange"] {
-      --brand-rgb: var(--orange-rgb);
-      --accent-hover: #d95b00;
-    }
-
-    .logo i {
+    .logo .icon {
       color: var(--brand-color);
       filter: drop-shadow(0 0 8px var(--brand-color-glow));
       animation: pulse 2s ease-in-out infinite;
     }
 
     @keyframes pulse {
-
-      0%,
-      100% {
-        transform: scale(1);
-      }
-
-      50% {
-        transform: scale(1.05);
-      }
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
-    /* ==================== 链接类 ==================== */
     .header-logo-link {
       text-decoration: none;
       color: inherit;
@@ -549,17 +253,422 @@
       position: relative;
       z-index: 1;
     }
+
     .time-display .time-main {
       font-size: 1.05rem;
       font-weight: 400;
       letter-spacing: 0.5px;
     }
+
     .time-display .time-sync-status {
       font-size: 0.7rem;
       opacity: 0.5;
       margin-left: 6px;
       vertical-align: middle;
     }
+
+    /* ==================== 静态工具类（替代 Tailwind Play CDN） ==================== */
+    .card-shadow {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .transition-smooth {
+      transition: all 0.3s ease-in-out;
+    }
+
+    .card {
+      background-color: #fff;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .input-container {
+      width: 100%;
+    }
+
+    .input-container > * + * {
+      margin-top: 0.5rem;
+    }
+
+    .title-btn {
+      width: 100%;
+      font-weight: 700;
+      border-top-left-radius: 0.5rem;
+      border-top-right-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease-in-out;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 4rem;
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+      border: 1px solid #d1d5db;
+      border-bottom-left-radius: 0.5rem;
+      border-bottom-right-radius: 0.5rem;
+      transition: all 0.3s ease-in-out;
+      outline: none;
+      font-weight: 700;
+      text-align: center;
+      background-color: #fff;
+    }
+
+    .auto-adjust-hint {
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: #6b7280;
+      font-style: italic;
+      text-align: center;
+      margin-top: 0.25rem;
+      display: none;
+    }
+
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mx-1 { margin-left: 0.25rem; margin-right: 0.25rem; }
+    .ml-2 { margin-left: 0.5rem; }
+    .mr-1 { margin-right: 0.25rem; }
+    .mr-2 { margin-right: 0.5rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 0.75rem; }
+    .px-0 { padding-left: 0; padding-right: 0; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .py-0 { padding-top: 0; padding-bottom: 0; }
+    .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .pt-4 { padding-top: 1rem; }
+
+    .w-full { width: 100%; }
+    .h-16 { height: 4rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .max-h-\[24rem\] { max-height: 24rem; }
+    .min-w-\[3\.2rem\] { min-width: 3.2rem; }
+
+    .block { display: block; }
+    .flex { display: flex; }
+    .inline-flex { display: inline-flex; }
+    .grid { display: grid; }
+    .hidden { display: none !important; }
+
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-center { justify-content: center; }
+    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+    .gap-0 { gap: 0; }
+    .gap-4 { gap: 1rem; }
+    .gap-x-4 { column-gap: 1rem; }
+    .gap-y-3 { row-gap: 0.75rem; }
+    .gap-y-4 { row-gap: 1rem; }
+
+    .space-y-2 > * + * { margin-top: 0.5rem; }
+
+    .relative { position: relative; }
+    .absolute { position: absolute; }
+    .top-full { top: 100%; }
+    .left-1\/2 { left: 50%; }
+    .-translate-x-1\/2 { transform: translateX(-50%); }
+    .z-50 { z-index: 50; }
+    .overflow-y-auto { overflow-y: auto; }
+    .select-none { user-select: none; -webkit-user-select: none; }
+    .cursor-pointer { cursor: pointer; }
+    .outline-none { outline: none; }
+
+    .font-sans { font-family: Inter, system-ui, 'Segoe UI', 'Microsoft YaHei', -apple-system, sans-serif; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .leading-none { line-height: 1; }
+    .leading-normal { line-height: 1.5; }
+    .text-center { text-align: center; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-\[18px\] { font-size: 18px; }
+    .text-\[clamp\(1\.2rem\,4vw\,1\.8rem\)\] { font-size: clamp(1.2rem, 4vw, 1.8rem); }
+    .text-\[clamp\(1\.2rem\,5vw\,1\.8rem\)\] { font-size: clamp(1.2rem, 5vw, 1.8rem); }
+    .text-\[clamp\(3rem\,12vw\,5rem\)\] { font-size: clamp(3rem, 12vw, 5rem); line-height: 1.15; }
+
+    .bg-white { background-color: #fff; }
+    .bg-transparent { background-color: transparent; }
+    .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
+
+    .text-dark { color: #1e293b; }
+    .text-gray-500 { color: #6b7280; }
+    .text-gray-700 { color: #374151; }
+    .text-gray-800 { color: #1f2937; }
+    .text-primary { color: var(--brand-color); }
+    .hover\:text-primary\/80:hover { color: rgb(var(--brand-rgb) / 0.8); }
+    .text-accent { color: #f97316; }
+    .text-danger { color: #ef4444; }
+    .text-warning { color: #f59e0b; }
+    .text-red-500 { color: #ef4444; }
+    .text-green-500 { color: #22c55e; }
+
+    .border { border-width: 1px; border-style: solid; }
+    .border-none { border: 0; }
+    .border-t-4 { border-top-width: 4px; border-top-style: solid; }
+    .border-gray-200 { border-color: #e5e7eb; }
+    .border-gray-300 { border-color: #d1d5db; }
+    .border-primary { border-color: var(--brand-color); }
+
+    .rounded-lg { border-radius: 0.5rem; }
+    .rounded-b-lg { border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
+    .shadow-lg {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    }
+
+    @media (min-width: 768px) {
+      .card { padding: 1.5rem; }
+      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* ===== 自定义下拉框 ===== */
+    .custom-select-popup {
+      scrollbar-width: thin;
+      scrollbar-color: #d1d5db transparent;
+    }
+
+    .custom-select-popup::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .custom-select-popup::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 2px;
+    }
+
+    .local-time-warning {
+      animation: pulse-warning 2s ease-in-out infinite;
+      border-color: #f59e0b !important;
+    }
+
+    @keyframes pulse-warning {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+
+    .sync-indicator {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .sync-indicator.success {
+      background-color: rgba(16, 185, 129, 0.1);
+      color: #334155;
+    }
+
+    .sync-indicator.warning {
+      background-color: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+    }
+
+    .sync-indicator.error {
+      background-color: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+    }
+
+    /* ===== 紧迫感呼吸光晕 ===== */
+    .countdown-urgent {
+      animation: glow-urgent 1.5s ease-in-out infinite;
+    }
+
+    @keyframes glow-urgent {
+      0%, 100% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 0 20px 4px rgba(239, 68, 68, 0.25); }
+    }
+
+    /* ===== 考前提醒脉冲 ===== */
+    .reminder-pulse-brand {
+      animation: pulse-border-brand 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border-brand {
+      0%, 100% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+      50% { border-top-color: var(--brand-color); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 -4px 15px 2px var(--brand-color-glow); }
+    }
+
+    .reminder-pulse-accent {
+      animation: pulse-border-accent 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border-accent {
+      0%, 100% { border-top-color: #ef4444; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+      50% { border-top-color: #fb923c; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 -4px 15px 2px rgba(249, 115, 22, 0.3); }
+    }
+
+    .reminder-pulse-red {
+      animation: pulse-border-red 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border-red {
+      0%, 100% { border-top-color: #ef4444; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+      50% { border-top-color: #f87171; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 -4px 15px 2px rgba(239, 68, 68, 0.3); }
+    }
+
+    .discipline-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 9999px;
+      color: #fff;
+      font-size: 0.75rem;
+      margin-right: 0.75rem;
+      flex-shrink: 0;
+      background: var(--brand-color);
+      font-weight: 600;
+    }
+
+    /* ===== 考试纪律条目 ===== */
+    .discipline-item {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #eef2f6;
+      transition: all 0.2s ease;
+    }
+
+    .discipline-item:hover {
+      background: #f1f5f9;
+      border-color: #dbe4ee;
+    }
+
+    .discipline-item p {
+      line-height: 1.7;
+      color: #334155;
+      font-size: 1rem;
+      text-align: justify;
+    }
+
+    #toggleDisciplineIcon {
+      transition: transform 0.3s ease;
+    }
+
+    #toggleDisciplineIcon.open {
+      transform: rotate(180deg);
+    }
+
+    /* ===== 当前时间卡片内层光晕 ===== */
+    .time-glow {
+      position: relative;
+    }
+
+    .time-glow::after {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 12px;
+      background: radial-gradient(ellipse at center, rgb(var(--brand-rgb) / 0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .discipline-actions {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+      align-items: stretch;
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: #fff;
+      border: 1px solid rgba(9, 14, 22, 0.1);
+    }
+
+    .discipline-actions :is(button, a) {
+      appearance: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 640;
+      line-height: 1.5;
+      padding: 5px 15px;
+      border-radius: 7px;
+      align-content: center;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      color: #414c58;
+    }
+
+    @media (hover: hover) {
+      .discipline-actions a:hover,
+      .discipline-actions button:not(:disabled):not([data-theme-choice]):hover {
+        background: var(--accent);
+        color: #fff;
+      }
+    }
+
+    .discipline-actions .home-link,
+    .discipline-actions button[aria-expanded="true"],
+    .discipline-actions button[data-state="playing"] {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .discipline-actions button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .discipline-actions :is(button, a):focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .discipline-actions .theme-swatches button {
+      display: grid;
+      place-items: center;
+      min-width: 32px;
+      min-height: 32px;
+      padding: 0;
+    }
+
+    .discipline-actions .theme-swatches button[aria-pressed="true"] {
+      background: var(--accent-soft);
+    }
+
+    .theme-swatches button::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgb(var(--swatch-rgb));
+    }
+
+    [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
+    [data-theme-choice="wechat"] { --swatch-rgb: var(--wechat-rgb); }
+    [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
+    [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
 
     @media (max-width: 480px) {
       .logo {
@@ -575,17 +684,72 @@
       .separator {
         display: none;
       }
+
+      .discipline-actions :is(button, a) {
+        padding-inline: 5px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .discipline-actions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .theme-swatches {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .discipline-actions :is(button, a) .icon {
+        margin-right: 4px;
+      }
+    }
+
+    /* ===== 白色卡片内部的按钮与文本输入框：取消圆角 ===== */
+    .card .title-btn,
+    .card .form-input,
+    .card #examTimeContainer,
+    .card .custom-select-btn {
+      border-radius: 0;
+    }
+
+    /* 考试科目与考试时间标题条 */
+    .title-btn.btn--brand,
+    .title-btn.btn--brand:hover,
+    .title-btn.btn--brand:active {
+      background: var(--brand-color);
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 10px var(--brand-color-glow);
+      border: 1px solid transparent;
+      transform: none;
+    }
+
+    /* ===== 考试纪律折叠动画 ===== */
+    .discipline-collapse {
+      overflow: hidden;
+      transition: block-size 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease, border-color 0.3s ease;
+      block-size: 0;
+      opacity: 0;
+    }
+
+    .discipline-collapse.open {
+      block-size: auto;
+      opacity: 1;
+      margin-top: 1rem;
     }
 
     /* 减少动画偏好 */
     @media (prefers-reduced-motion: reduce) {
-
       *,
       *::before,
       *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+      }
+
+      .discipline-collapse {
+        transition: none;
       }
     }
 
@@ -604,6 +768,27 @@
 </head>
 
 <body>
+  <!-- 内联 SVG 图标精灵（零外部请求） -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-graduation-cap" viewBox="0 0 640 512"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9v28.1c0 28.4-10.8 57.7-22.3 80.8-6.5 13-13.9 25.8-22.5 37.6-3.2 4.3-4.1 9.9-2.3 15s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7.3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7-3.2-14.2-7.5-28.7-13.5-42v-24.6c0-30.2 10.2-58.7 27.9-81.5 12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5.8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1l280.6-101c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72l-15.3-145.4-142.9 51.6c-11.6 4.2-24 6.3-36.5 6.3s-24.9-2.1-36.5-6.3L143.3 262.6 128 408z"/></symbol>
+    <symbol id="i-calendar-days" viewBox="0 0 448 512"><path d="M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zm64 80v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm128 0v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H208c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H336zM64 400v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H208zm112 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H336c-8.8 0-16 7.2-16 16z"/></symbol>
+    <symbol id="i-spinner" viewBox="0 0 512 512"><path d="M304 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zm0 416a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM48 304a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm464-48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM142.9 437A48 48 0 1 0 75 369.1 48 48 0 1 0 142.9 437zm0-294.2A48 48 0 1 0 75 75a48 48 0 1 0 67.9 67.9zM369.1 437A48 48 0 1 0 437 369.1 48 48 0 1 0 369.1 437z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 512 512"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 384 512"><path d="M0 128C0 92.7 28.7 64 64 64H320c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 512 512"><path d="M0 224c0 17.7 14.3 32 32 32s32-14.3 32-32c0-53 43-96 96-96H320v32c0 12.9 7.8 24.6 19.8 29.6s25.7 2.2 34.9-6.9l64-64c12.5-12.5 12.5-32.8 0-45.3l-64-64c-9.2-9.2-22.9-11.9-34.9-6.9S320 19.1 320 32V64H160C71.6 64 0 135.6 0 224zm512 64c0-17.7-14.3-32-32-32s-32 14.3-32 32c0 53-43 96-96 96H192V352c0-12.9-7.8-24.6-19.8-29.6s-25.7-2.2-34.9 6.9l-64 64c-12.5 12.5-12.5 32.8 0 45.3l64 64c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V448H352c88.4 0 160-71.6 160-160z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 448 512"><path d="M96 0C43 0 0 43 0 96V416c0 53 43 96 96 96H384h32c17.7 0 32-14.3 32-32s-14.3-32-32-32V384c17.7 0 32-14.3 32-32V32c0-17.7-14.3-32-32-32H384 96zm0 384H352v64H96c-17.7 0-32-14.3-32-32s14.3-32 32-32zm32-240c0-8.8 7.2-16 16-16H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16zm16 48H336c8.8 0 16 7.2 16 16s-7.2 16-16 16H144c-8.8 0-16-7.2-16-16s7.2-16 16-16z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 512 512"><path d="M256 0a256 256 0 1 1 0 512A256 256 0 1 1 256 0zM232 120V256c0 8 4 15.5 10.7 20l96 64c11 7.4 25.9 4.4 33.3-6.7s4.4-25.9-6.7-33.3L280 243.2V120c0-13.3-10.7-24-24-24s-24 10.7-24 24z"/></symbol>
+    <symbol id="i-arrows-rotate" viewBox="0 0 512 512"><path d="M105.1 202.6c7.7-21.8 20.2-42.3 37.8-59.8c62.5-62.5 163.8-62.5 226.3 0L386.3 160H352c-17.7 0-32 14.3-32 32s14.3 32 32 32H463.5c0 0 0 0 0 0h.4c17.7 0 32-14.3 32-32V80c0-17.7-14.3-32-32-32s-32 14.3-32 32v35.2L414.4 97.6c-87.5-87.5-229.3-87.5-316.8 0C73.2 122 55.6 150.7 44.8 181.4c-5.9 16.7 2.9 34.9 19.5 40.8s34.9-2.9 40.8-19.5zM39 289.3c-5 1.5-9.8 4.2-13.7 8.2c-4 4-6.7 8.8-8.1 14c-.3 1.2-.6 2.5-.8 3.8c-.3 1.7-.4 3.4-.4 5.1V432c0 17.7 14.3 32 32 32s32-14.3 32-32V396.9l17.6 17.5 0 0c87.5 87.4 229.3 87.4 316.7 0c24.4-24.4 42.1-53.1 52.9-83.7c5.9-16.7-2.9-34.9-19.5-40.8s-34.9 2.9-40.8 19.5c-7.7 21.8-20.2 42.3-37.8 59.8c-62.5 62.5-163.8 62.5-226.3 0l-.1-.1L125.6 352H160c17.7 0 32-14.3 32-32s-14.3-32-32-32H48.4c-1.6 0-3.2 .1-4.8 .3s-3.1 .5-4.6 1z"/></symbol>
+    <symbol id="i-triangle-exclamation" viewBox="0 0 512 512"><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/></symbol>
+    <symbol id="i-hourglass-half" viewBox="0 0 384 512"><path d="M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64V75c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437v11c-17.7 0-32 14.3-32 32s14.3 32 32 32H64 320h32c17.7 0 32-14.3 32-32s-14.3-32-32-32V437c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.9-67.9c30-30 46.9-70.7 46.9-113.1V64c17.7 0 32-14.3 32-32s-14.3-32-32-32H320 64 32zM96 75V64H288V75c0 19-5.6 37.4-16 53H112c-10.3-15.6-16-34-16-53zm16 309c3.5-5.3 7.6-10.3 12.1-14.9L192 301.3l67.9 67.9c4.6 4.6 8.6 9.6 12.1 14.9H112z"/></symbol>
+    <symbol id="i-hourglass-start" viewBox="0 0 384 512"><path d="M32 0C14.3 0 0 14.3 0 32S14.3 64 32 64V75c0 42.4 16.9 83.1 46.9 113.1L146.7 256 78.9 323.9C48.9 353.9 32 394.6 32 437v11c-17.7 0-32 14.3-32 32s14.3 32 32 32H64 320h32c17.7 0 32-14.3 32-32s-14.3-32-32-32V437c0-42.4-16.9-83.1-46.9-113.1L237.3 256l67.9-67.9c30-30 46.9-70.7 46.9-113.1V64c17.7 0 32-14.3 32-32s-14.3-32-32-32H320 64 32zM288 437v11H96V437c0-25.5 10.1-49.9 28.1-67.9L192 301.3l67.9 67.9c18 18 28.1 42.4 28.1 67.9z"/></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z"/></symbol>
+    <symbol id="i-circle-exclamation" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zm0-384c13.3 0 24 10.7 24 24V264c0 13.3-10.7 24-24 24s-24-10.7-24-24V152c0-13.3 10.7-24 24-24zM224 352a32 32 0 1 1 64 0 32 32 0 1 1 -64 0z"/></symbol>
+    <symbol id="i-circle-xmark" viewBox="0 0 512 512"><path d="M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z"/></symbol>
+    <symbol id="i-envelope" viewBox="0 0 512 512"><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4L236.8 313.6c11.4 8.5 27 8.5 38.4 0L492.8 150.4c12.1-9.1 19.2-23.3 19.2-38.4c0-26.5-21.5-48-48-48H48zM0 176V384c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V176L294.4 339.2c-22.8 17.1-54 17.1-76.8 0L0 176z"/></symbol>
+  </svg>
+
   <!-- 背景装饰 -->
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
@@ -612,7 +797,7 @@
     <header>
       <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
         <h1 class="logo">
-          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+          <svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg>
           <span>学府路<span class="brand-accent">1</span>号 · <span
               class="brand-accent">xuefulu.ai</span></span>
         </h1>
@@ -620,170 +805,162 @@
       <div class="time-display">
         <span class="time-main">
           <span id="currentDateTime">--</span>
-          <span class="time-sync-status" id="timeSyncStatus"><i class="fas fa-spinner fa-spin"></i></span>
+          <span class="time-sync-status" id="timeSyncStatus"><svg class="icon icon-spin" aria-hidden="true"><use href="#i-spinner"/></svg></span>
         </span>
       </div>
     </header>
 
     <main class="main-content">
       <div class="mx-auto w-full px-4 pt-4 max-w-5xl flex flex-col gap-y-4 font-sans text-dark leading-normal">
-          <!-- 考试纪律区域 -->
-          <section>
-              <div class="discipline-actions" role="group" aria-label="首页、考试纪律与配色">
-                  <a class="home-link" href="https://xuefulu.ai/"><i class="fas fa-graduation-cap mr-2" aria-hidden="true"></i>学府路 1 号</a>
-                  <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
-                      <i class="fa fa-chevron-down mr-2" id="toggleDisciplineIcon" aria-hidden="true"></i><span id="toggleDisciplineLabel">考场纪律</span>
-                  </button>
-                  <button type="button" id="playOnceBtn">
-                      <i class="fa fa-play mr-2" aria-hidden="true"></i>单次播放
-                  </button>
-                  <button type="button" id="playLoopBtn">
-                      <i class="fa fa-repeat mr-2" aria-hidden="true"></i>循环播放
-                  </button>
-                  <div class="theme-swatches" role="group" aria-label="配色">
-                      <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
-                      <button type="button" data-theme-choice="wechat" aria-label="微绿" aria-pressed="false"></button>
-                      <button type="button" data-theme-choice="azi" aria-label="阿紫" aria-pressed="false"></button>
-                      <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
-                  </div>
+        <!-- 考试纪律区域 -->
+        <section>
+          <div class="discipline-actions" role="group" aria-label="首页、监考日程卡片、考试纪律与配色">
+            <a class="home-link" href="https://xuefulu.ai/"><svg class="icon mr-2" aria-hidden="true"><use href="#i-graduation-cap"/></svg>学府路 1 号</a>
+            <a class="home-link" href="https://xuefulu.ai/101.html"><svg class="icon mr-2" aria-hidden="true"><use href="#i-calendar-days"/></svg>监考日程卡片</a>
+            <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
+              <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span id="toggleDisciplineLabel">考场纪律</span>
+            </button>
+            <button type="button" id="playOnceBtn">
+              <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>单次播放
+            </button>
+            <button type="button" id="playLoopBtn">
+              <svg class="icon mr-2" aria-hidden="true"><use href="#i-repeat"/></svg>循环播放
+            </button>
+            <div class="theme-swatches" role="group" aria-label="配色">
+              <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
+              <button type="button" data-theme-choice="wechat" aria-label="微绿" aria-pressed="false"></button>
+              <button type="button" data-theme-choice="azi" aria-label="阿紫" aria-pressed="false"></button>
+              <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+            </div>
+          </div>
+
+          <audio id="disciplineAudio" src="https://xuefulu.ai/Attention.mp3" preload="none">
+            您的浏览器不支持音频播放
+          </audio>
+          <audio id="reminderAudio" src="https://xuefulu.ai/Reminder.mp3" preload="none">
+            您的浏览器不支持音频播放
+          </audio>
+
+          <div id="disciplineMessage" class="text-red-500 text-center text-sm mb-3 hidden"></div>
+
+          <div id="disciplineCollapse" class="discipline-collapse" inert aria-hidden="true">
+            <div class="space-y-2">
+              <div class="discipline-item">
+                <span class="discipline-number">1</span>
+                <p>考生须自觉服从监考老师管理，严禁扰乱考场秩序。</p>
               </div>
-
-              <audio id="disciplineAudio" src="https://xuefulu.ai/Attention.mp3" preload="metadata">
-                  您的浏览器不支持音频播放
-              </audio>
-              <audio id="reminderAudio" src="https://xuefulu.ai/Reminder.mp3" preload="metadata">
-                  您的浏览器不支持音频播放
-              </audio>
-
-              <div id="disciplineMessage" class="text-red-500 text-center text-sm mb-3 hidden"></div>
-
-              <div id="disciplineCollapse" class="discipline-collapse">
-                  <div class="space-y-2">
-                      <div class="discipline-item">
-                          <span class="discipline-number">1</span>
-                          <p>考生须自觉服从监考老师管理，严禁扰乱考场秩序。</p>
-                      </div>
-                      <div class="discipline-item">
-                          <span class="discipline-number">2</span>
-                          <p>考生须凭学生证，在规定时间进入指定教室，并按指定座位号就座参加考试。入场前须主动自查，自觉接受监考人员检查；严禁携带任何具有通讯、存储、拍照、传输功能的电子设备进入考场，包括但不限于：手机、智能眼镜、智能手表（手环）、蓝牙耳机、隐形耳机等新型智能穿戴设备，以及其他具备收发信息、扫描功能的电子设备。</p>
-                      </div>
-                      <div class="discipline-item">
-                          <span class="discipline-number">3</span>
-                          <p>入场后，考桌上仅可放置学生证及答题所需工具；其余无关物品（含各类电子设备）须提前关闭电源，统一放置于讲台两侧，不得随身携带；开考 45 分钟后，方可交卷。</p>
-                      </div>
-                      <div class="discipline-item">
-                          <span class="discipline-number">4</span>
-                          <p>凡携带、使用通讯工具及各类电子设备进行通话、查阅、发送、接收与考试相关内容的，一经发现，该门课程成绩按无效处理，并给予开除学籍处分。</p>
-                      </div>
-                      <div class="discipline-item">
-                          <span class="discipline-number">5</span>
-                          <p>考试过程中须保持安静，严格遵守考试纪律。对于任何违反考试规定的行为，将依据学校相关规定严肃处理。考试结束后，请安静有序离开考区。</p>
-                      </div>
-                  </div>
+              <div class="discipline-item">
+                <span class="discipline-number">2</span>
+                <p>考生须凭学生证，在规定时间进入指定教室，并按指定座位号就座参加考试。入场前须主动自查，自觉接受监考人员检查；严禁携带任何具有通讯、存储、拍照、传输功能的电子设备进入考场，包括但不限于：手机、智能眼镜、智能手表（手环）、蓝牙耳机、隐形耳机等新型智能穿戴设备，以及其他具备收发信息、扫描功能的电子设备。</p>
               </div>
-          </section>
-
-
-          <!-- 考试信息设置区域 -->
-          <section class="card">
-              <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
-                  <!-- 考试科目输入 -->
-                  <div class="input-container">
-                      <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
-                          <i class="fa fa-book mr-2"></i>考试科目
-                      </button>
-                      <input type="text" id="examSubject" placeholder="xuefulu.ai" class="form-input text-[clamp(1.2rem,5vw,1.8rem)]">
-                  </div>
-
-                  <!-- 考试时间输入 -->
-                  <div class="input-container">
-                      <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
-                          <i class="fa fa-clock mr-2"></i>考试时间
-                      </button>
-                      <div id="examTimeContainer" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
-                          <div class="custom-select-wrap relative inline-flex" data-field="startHour">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
-                              <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
-                          </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
-                          <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
-                              <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
-                          </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1">–</span>
-                          <div class="custom-select-wrap relative inline-flex" data-field="endHour">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
-                              <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
-                          </div>
-                          <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
-                          <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
-                              <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
-                              <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
-                          </div>
-                      </div>
-                      <div id="timeError" class="text-danger text-xs hidden text-center">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
-                      <div id="autoAdjustHint" class="auto-adjust-hint">修改起始时间将自动调整结束时间（2小时后）</div>
-                  </div>
-
-              </form>
-          </section>
-
-          <!-- 时钟显示区域 -->
-          <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <!-- 当前时间卡片 -->
-              <div id="currentTimeCard"
-                  class="card border-t-4 border-primary">
-                  <div class="text-center">
-                      <h3 class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center flex-wrap">
-                          <i class="fa fa-clock mr-2 text-primary"></i>当前北京时间
-                          <span id="syncStatus" class="ml-2">
-                              <span class="sync-indicator warning">
-                                  <i class="fa fa-spinner fa-spin mr-1"></i> 同步中…
-                              </span>
-                          </span>
-                          <button id="syncNowBtn" class="ml-2 text-xs text-primary hover:text-primary/80 transition-smooth"
-                              title="立即同步">
-                              <i class="fa fa-arrows-rotate"></i> 立即同步
-                          </button>
-                      </h3>
-                      <div class="time-glow">
-                          <div id="currentTime" class="text-[clamp(3rem,12vw,5rem)] font-bold text-gray-800 tabular-nums" role="timer" aria-label="当前北京时间"></div>
-                      </div>
-                      <div id="currentDate" class="text-gray-500 mt-1 text-base"></div>
-                      <div id="localTimeWarning" class="hidden mt-2 text-sm text-warning">
-                          <i class="fa fa-triangle-exclamation"></i>
-                          <span>使用本机时间，可能存在误差</span>
-                      </div>
-                  </div>
+              <div class="discipline-item">
+                <span class="discipline-number">3</span>
+                <p>入场后，考桌上仅可放置学生证及答题所需工具；其余无关物品（含各类电子设备）须提前关闭电源，统一放置于讲台两侧，不得随身携带；开考 45 分钟后，方可交卷。</p>
               </div>
-
-              <!-- 剩余时间卡片 -->
-              <div id="countdownCard"
-                  class="card border-t-4 border-primary">
-                  <div class="text-center">
-                      <h3 id="countdownTitle"
-                          class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
-                          <i id="countdownIcon" class="fa fa-hourglass-half mr-2 text-primary"></i><span
-                              id="countdownHeader">考试剩余时间</span>
-                      </h3>
-                      <div class="time-glow">
-                          <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-primary tabular-nums" role="timer" aria-label="考试倒计时"></div>
-                      </div>
-                      <div id="countdownStatus" class="text-gray-500 mt-1 text-base"></div>
-                  </div>
+              <div class="discipline-item">
+                <span class="discipline-number">4</span>
+                <p>凡携带、使用通讯工具及各类电子设备进行通话、查阅、发送、接收与考试相关内容的，一经发现，该门课程成绩按无效处理，并给予开除学籍处分。</p>
               </div>
-          </section>
+              <div class="discipline-item">
+                <span class="discipline-number">5</span>
+                <p>考试过程中须保持安静，严格遵守考试纪律。对于任何违反考试规定的行为，将依据学校相关规定严肃处理。考试结束后，请安静有序离开考区。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 考试信息设置区域 -->
+        <section class="card">
+          <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+            <!-- 考试科目输入 -->
+            <div class="input-container">
+              <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-book"/></svg>考试科目
+              </button>
+              <input type="text" id="examSubject" placeholder="xuefulu.ai" class="form-input text-[clamp(1.2rem,5vw,1.8rem)]">
+            </div>
+
+            <!-- 考试时间输入 -->
+            <div class="input-container">
+              <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-clock"/></svg>考试时间
+              </button>
+              <div id="examTimeContainer" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
+                <div class="custom-select-wrap relative inline-flex" data-field="startHour">
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
+                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                </div>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
+                <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
+                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                </div>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1">–</span>
+                <div class="custom-select-wrap relative inline-flex" data-field="endHour">
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
+                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                </div>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
+                <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
+                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                </div>
+              </div>
+              <div id="timeError" class="text-danger text-xs hidden text-center">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
+              <div id="autoAdjustHint" class="auto-adjust-hint">修改起始时间将自动调整结束时间（2小时后）</div>
+            </div>
+          </form>
+        </section>
+
+        <!-- 时钟显示区域 -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 当前时间卡片 -->
+          <div id="currentTimeCard" class="card border-t-4 border-primary">
+            <div class="text-center">
+              <h3 class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center flex-wrap">
+                <svg class="icon mr-2 text-primary" aria-hidden="true"><use href="#i-clock"/></svg>当前北京时间
+                <span id="syncStatus" class="ml-2">
+                  <span class="sync-indicator warning">
+                    <svg class="icon icon-spin mr-1" aria-hidden="true"><use href="#i-spinner"/></svg> 同步中…
+                  </span>
+                </span>
+                <button id="syncNowBtn" type="button" class="ml-2 text-xs text-primary hover:text-primary/80 transition-smooth bg-transparent border-none cursor-pointer" title="立即同步">
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg> 立即同步
+                </button>
+              </h3>
+              <div class="time-glow">
+                <div id="currentTime" class="text-[clamp(3rem,12vw,5rem)] font-bold text-gray-800 tabular-nums" role="timer" aria-label="当前北京时间"></div>
+              </div>
+              <div id="currentDate" class="text-gray-500 mt-1 text-base"></div>
+              <div id="localTimeWarning" class="hidden mt-2 text-sm text-warning">
+                <svg class="icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
+                <span>使用本机时间，可能存在误差</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 剩余时间卡片 -->
+          <div id="countdownCard" class="card border-t-4 border-primary">
+            <div class="text-center">
+              <h3 id="countdownTitle" class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
+                <svg class="icon mr-2 text-primary" id="countdownIcon" aria-hidden="true"><use href="#i-hourglass-half"/></svg><span id="countdownHeader">考试剩余时间</span>
+              </h3>
+              <div class="time-glow">
+                <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-primary tabular-nums" role="timer" aria-label="考试倒计时"></div>
+              </div>
+              <div id="countdownStatus" class="text-gray-500 mt-1 text-base"></div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
 
     <footer class="footer">
       <div class="footer-content">
-        <span><a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span
-              id="footerYear">2026</span> 学府路1号
-            xuefulu.ai</a></span>
+        <span><a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg> © <span id="footerYear">2026</span> 学府路1号 xuefulu.ai</a></span>
         <span class="separator" aria-hidden="true">|</span>
         <a href="mailto:ai@xuefulu.ai" class="footer-link">
-          <i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai
+          <svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg> ai@xuefulu.ai
         </a>
       </div>
     </footer>
@@ -791,855 +968,808 @@
 
   <script>
     (() => {
-        // ===== 基础配置 =====
-        dayjs.extend(window.dayjs_plugin_utc);
-        dayjs.extend(window.dayjs_plugin_timezone);
-        const BJ_TZ = 'Asia/Shanghai';
-        const MS_SECOND = 1000;
-        const MS_MINUTE = 60 * MS_SECOND;
-        const MS_HOUR = 60 * MS_MINUTE;
-        const PRE_EXAM_REMINDER_MS = 5 * MS_MINUTE;
-        const PRE_END_REMINDER_MS = 15 * MS_MINUTE;
-        const PRE_EXAM_URGENT_MS = 15 * MS_MINUTE;
-        const COUNTDOWN_URGENT_MS = 5 * MS_MINUTE;
+      // ===== 基础常量 =====
+      const BJ_OFFSET_MS = 8 * 60 * 60 * 1000; // 北京时间固定 UTC+8，无夏令时
+      const MS_SECOND = 1000;
+      const MS_MINUTE = 60 * MS_SECOND;
+      const MS_HOUR = 60 * MS_MINUTE;
+      const MS_DAY = 24 * MS_HOUR;
 
-        // ===== 状态变量 =====
-        let timeOffset = 0;
-        let retryCount = 0;
-        let syncInterval = null;
+      const PRE_EXAM_REMINDER_MS = 5 * MS_MINUTE;
+      const PRE_END_REMINDER_MS = 15 * MS_MINUTE;
+      const PRE_EXAM_URGENT_MS = 15 * MS_MINUTE;
+      const COUNTDOWN_URGENT_MS = 5 * MS_MINUTE;
 
-        let userModifiedEndTime = false;
-        let preExamReminderTriggered = false;
-        let preEndReminderTriggered = false;
-        let _disciplineUserOverride = false;
-        let _timeErrorDirty = false;
+      const MAX_RETRY = 3;
+      const SYNC_INTERVAL_MS = 5 * MS_MINUTE;
+      const RETRY_DELAY_BASE = 2000;
+      const FETCH_TIMEOUT = 3000;
+      const STORAGE_KEY_SUBJECT = 'exam_clock_subject';
+      const TIME_SOURCE_URL = 'https://api.shijian.online/timestamp/';
+      const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
-        // 考前5分钟自动播放状态（null=未激活, {count, handler}）
-        let _preExamAuto = null;
+      // ===== 状态变量 =====
+      let timeOffset = 0;
+      let retryCount = 0;
+      let syncInterval = null;
+      let isSynced = false;
 
-        let _adjustTimer = null;
+      let userModifiedEndTime = false;
+      let preExamReminderTriggered = false;
+      let preEndReminderTriggered = false;
+      let _disciplineUserOverride = false;
+      let _timeErrorDirty = false;
+      let _preExamAuto = null;
+      let _adjustTimer = null;
 
-        const MAX_RETRY = 3;
-        const SYNC_INTERVAL_MS = 5 * MS_MINUTE;
-        const RETRY_DELAY_BASE = 2000;
-        const FETCH_TIMEOUT = 3000;
-        const STORAGE_KEY_SUBJECT = 'exam_clock_subject';
+      // ===== 零依赖北京时间工具（替代 dayjs + utc + timezone） =====
+      const pad2 = n => String(n).padStart(2, '0');
 
-        // ===== 按北京时间选择默认场次 =====
-        function getDefaultExamTime(hour) {
-            if (hour < 12) return '09:00-11:00'; // 00:00 起选择当天上午场
-            if (hour < 18) return '15:00-17:00';
-            return '19:00-21:00';
+      function getBeijingParts(epochMs) {
+        const d = new Date(epochMs + BJ_OFFSET_MS);
+        const year = d.getUTCFullYear();
+        const month = d.getUTCMonth() + 1;
+        const date = d.getUTCDate();
+        const day = d.getUTCDay();
+        const hour = d.getUTCHours();
+        const minute = d.getUTCMinutes();
+        const second = d.getUTCSeconds();
+        return {
+          epochMs,
+          year,
+          month,
+          date,
+          day,
+          hour,
+          minute,
+          second,
+          hhmm: `${pad2(hour)}:${pad2(minute)}`,
+          hhmmss: `${pad2(hour)}:${pad2(minute)}:${pad2(second)}`,
+          dateStr: `${year}年${month}月${date}日 ${WEEKDAYS[day]}`,
+          headerStr: `${year}年${pad2(month)}月${pad2(date)}日 ${WEEKDAYS[day]} ${pad2(hour)}:${pad2(minute)}:${pad2(second)}`
+        };
+      }
+
+      function getBeijingNow() {
+        return getBeijingParts(Date.now() + timeOffset);
+      }
+
+      /** 将北京时间某天 (year, month 1-12, date) 的 HH:MM 转为 UTC 毫秒时间戳 */
+      function beijingTimeToEpoch(year, month, date, hour, minute) {
+        return Date.UTC(year, month - 1, date, hour, minute, 0, 0) - BJ_OFFSET_MS;
+      }
+
+      function epochToHHMM(epochMs) {
+        const d = new Date(epochMs + BJ_OFFSET_MS);
+        return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`;
+      }
+
+      // ===== 图标 helper =====
+      function iconHtml(name, extraClass = '') {
+        const cls = extraClass ? `icon ${extraClass}` : 'icon';
+        return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+      }
+
+      function setSvgIcon(svgEl, name, className) {
+        if (!svgEl) return;
+        const use = svgEl.querySelector('use');
+        if (use) use.setAttribute('href', `#i-${name}`);
+        if (className !== undefined) svgEl.setAttribute('class', className);
+      }
+
+      // ===== 按北京时间选择默认场次 =====
+      function getDefaultExamTime(hour) {
+        if (hour < 12) return '09:00-11:00';
+        if (hour < 18) return '15:00-17:00';
+        return '19:00-21:00';
+      }
+
+      // ===== DOM 缓存 =====
+      const DOM = {};
+
+      function cacheDom() {
+        DOM.headerDateTime = document.getElementById('currentDateTime');
+        DOM.headerSyncStatus = document.getElementById('timeSyncStatus');
+        DOM.footerYear = document.getElementById('footerYear');
+        DOM.currentTime = document.getElementById('currentTime');
+        DOM.currentDate = document.getElementById('currentDate');
+        DOM.syncStatus = document.getElementById('syncStatus');
+        DOM.syncNowBtn = document.getElementById('syncNowBtn');
+        DOM.localTimeWarning = document.getElementById('localTimeWarning');
+        DOM.currentTimeCard = document.getElementById('currentTimeCard');
+        DOM.examSubject = document.getElementById('examSubject');
+        DOM.startHourBtn = document.querySelector('[data-field="startHour"] .custom-select-btn');
+        DOM.startMinuteBtn = document.querySelector('[data-field="startMinute"] .custom-select-btn');
+        DOM.endHourBtn = document.querySelector('[data-field="endHour"] .custom-select-btn');
+        DOM.endMinuteBtn = document.querySelector('[data-field="endMinute"] .custom-select-btn');
+        DOM.timeError = document.getElementById('timeError');
+        DOM.autoAdjustHint = document.getElementById('autoAdjustHint');
+        DOM.countdownHeader = document.getElementById('countdownHeader');
+        DOM.countdownIcon = document.getElementById('countdownIcon');
+        DOM.countdownEl = document.getElementById('countdown');
+        DOM.countdownStatus = document.getElementById('countdownStatus');
+        DOM.countdownCard = document.getElementById('countdownCard');
+        DOM.disciplineAudio = document.getElementById('disciplineAudio');
+        DOM.reminderAudio = document.getElementById('reminderAudio');
+        DOM.playOnceBtn = document.getElementById('playOnceBtn');
+        DOM.playLoopBtn = document.getElementById('playLoopBtn');
+        DOM.toggleDisciplineBtn = document.getElementById('toggleDisciplineBtn');
+        DOM.disciplineCollapse = document.getElementById('disciplineCollapse');
+        DOM.toggleDisciplineIcon = document.getElementById('toggleDisciplineIcon');
+        DOM.toggleDisciplineLabel = document.getElementById('toggleDisciplineLabel');
+        DOM.disciplineMessage = document.getElementById('disciplineMessage');
+      }
+
+      // ===== 工具函数 =====
+      function formatDuration(ms) {
+        const abs = Math.max(0, ms);
+        const h = pad2(Math.floor(abs / MS_HOUR));
+        const m = pad2(Math.floor((abs % MS_HOUR) / MS_MINUTE));
+        const s = pad2(Math.floor((abs % MS_MINUTE) / MS_SECOND));
+        return `${h}:${m}:${s}`;
+      }
+
+      function setCountdownColor(colorClass) {
+        DOM.countdownEl.classList.remove('text-accent', 'text-primary', 'text-red-500', 'text-green-500');
+        DOM.countdownEl.classList.add(colorClass);
+      }
+
+      function setCountdownCardPulse(className) {
+        DOM.countdownCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red', 'countdown-urgent');
+        if (className) DOM.countdownCard.classList.add(className);
+      }
+
+      function setCurrentTimeCardPulse(className) {
+        DOM.currentTimeCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red');
+        if (className) DOM.currentTimeCard.classList.add(className);
+      }
+
+      function cleanupPreExamAuto() {
+        if (_preExamAuto) {
+          DOM.disciplineAudio.removeEventListener('ended', _preExamAuto.handler);
+          _preExamAuto = null;
         }
+      }
 
-        // ===== DOM 缓存 =====
-        const DOM = {};
+      function resetReminders() {
+        preExamReminderTriggered = false;
+        preEndReminderTriggered = false;
+        cleanupPreExamAuto();
+      }
 
-        function cacheDom() {
-            // 时钟相关
-            DOM.currentTime = document.getElementById('currentTime');
-            DOM.currentDate = document.getElementById('currentDate');
-            DOM.syncStatus = document.getElementById('syncStatus');
-            DOM.syncNowBtn = document.getElementById('syncNowBtn');
-            DOM.localTimeWarning = document.getElementById('localTimeWarning');
-            DOM.currentTimeCard = document.getElementById('currentTimeCard');
-            // 倒计时相关
-            DOM.examSubject = document.getElementById('examSubject');
-            DOM.startHourBtn = document.querySelector('[data-field="startHour"] .custom-select-btn');
-            DOM.startMinuteBtn = document.querySelector('[data-field="startMinute"] .custom-select-btn');
-            DOM.endHourBtn = document.querySelector('[data-field="endHour"] .custom-select-btn');
-            DOM.endMinuteBtn = document.querySelector('[data-field="endMinute"] .custom-select-btn');
-            DOM.timeError = document.getElementById('timeError');
-            DOM.autoAdjustHint = document.getElementById('autoAdjustHint');
-            DOM.countdownHeader = document.getElementById('countdownHeader');
-            DOM.countdownIcon = document.getElementById('countdownIcon');
-            DOM.countdownEl = document.getElementById('countdown');
-            DOM.countdownStatus = document.getElementById('countdownStatus');
-            DOM.countdownCard = document.getElementById('countdownCard');
-            // 音频相关
-            DOM.disciplineAudio = document.getElementById('disciplineAudio');
-            DOM.reminderAudio = document.getElementById('reminderAudio');
-            DOM.playOnceBtn = document.getElementById('playOnceBtn');
-            DOM.playLoopBtn = document.getElementById('playLoopBtn');
-            DOM.toggleDisciplineBtn = document.getElementById('toggleDisciplineBtn');
-            DOM.disciplineCollapse = document.getElementById('disciplineCollapse');
-            DOM.toggleDisciplineIcon = document.getElementById('toggleDisciplineIcon');
-            DOM.toggleDisciplineLabel = document.getElementById('toggleDisciplineLabel');
-            DOM.disciplineMessage = document.getElementById('disciplineMessage');
-        }
-
-        // ===== 工具函数 =====
-
-        function getBeijingTime() {
-            return dayjs(Date.now() + timeOffset).tz(BJ_TZ);
-        }
-
-        function formatDuration(ms) {
-            const abs = Math.max(0, ms);
-            const h = Math.floor(abs / MS_HOUR).toString().padStart(2, '0');
-            const m = Math.floor((abs % MS_HOUR) / MS_MINUTE).toString().padStart(2, '0');
-            const s = Math.floor((abs % MS_MINUTE) / MS_SECOND).toString().padStart(2, '0');
-            return `${h}:${m}:${s}`;
-        }
-
-
-        function setCountdownColor(colorClass) {
-            DOM.countdownEl.classList.remove('text-accent', 'text-primary', 'text-red-500', 'text-green-500');
-            DOM.countdownEl.classList.add(colorClass);
-        }
-
-        function setCountdownCardPulse(className) {
-            DOM.countdownCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red', 'countdown-urgent');
-            if (className) DOM.countdownCard.classList.add(className);
-        }
-
-        function setCurrentTimeCardPulse(className) {
-            DOM.currentTimeCard.classList.remove('reminder-pulse-brand', 'reminder-pulse-accent', 'reminder-pulse-red');
-            if (className) DOM.currentTimeCard.classList.add(className);
-        }
-
-        function cleanupPreExamAuto() {
-            if (_preExamAuto) {
-                DOM.disciplineAudio.removeEventListener('ended', _preExamAuto.handler);
-                _preExamAuto = null;
-            }
-        }
-
-        function resetReminders() {
-            preExamReminderTriggered = false;
-            preEndReminderTriggered = false;
+      function createPlayHandler(loop) {
+        return function () {
+          const btn = loop ? DOM.playLoopBtn : DOM.playOnceBtn;
+          if (btn.dataset.state === 'playing') {
             cleanupPreExamAuto();
+            stopDisciplineAudio();
+            updateButtonStates(false);
+            setCurrentTimeCardPulse(null);
+          } else {
+            playDisciplineAudio(loop);
+            updateButtonStates(true, btn);
+          }
+        };
+      }
+
+      function setFieldValue(btn, val) {
+        btn.dataset.value = val;
+        btn.textContent = val;
+      }
+
+      function getFieldValue(btn) {
+        return btn.dataset.value;
+      }
+
+      function getExamTimeValue() {
+        return `${getFieldValue(DOM.startHourBtn)}:${getFieldValue(DOM.startMinuteBtn)}-${getFieldValue(DOM.endHourBtn)}:${getFieldValue(DOM.endMinuteBtn)}`;
+      }
+
+      function setExamTimeSelects(timeStr) {
+        const parts = timeStr.split('-');
+        if (parts.length !== 2) return;
+        const [sH, sM] = parts[0].split(':');
+        const [eH, eM] = parts[1].split(':');
+        setFieldValue(DOM.startHourBtn, sH);
+        setFieldValue(DOM.startMinuteBtn, sM);
+        setFieldValue(DOM.endHourBtn, eH);
+        setFieldValue(DOM.endMinuteBtn, eM);
+      }
+
+      function setExamTime(timeStr) {
+        setExamTimeSelects(timeStr);
+        userModifiedEndTime = false;
+        _disciplineUserOverride = false;
+        _timeErrorDirty = false;
+        DOM.timeError.classList.add('hidden');
+        resetReminders();
+        DOM.autoAdjustHint.classList.remove('hidden');
+        updateCountdown();
+        setDiscipline(false);
+      }
+
+      // ===== localStorage 持久化 =====
+      function saveExamSubject(subject) {
+        try { localStorage.setItem(STORAGE_KEY_SUBJECT, subject); } catch (e) {}
+      }
+
+      function loadExamSubject() {
+        try { return localStorage.getItem(STORAGE_KEY_SUBJECT); } catch (e) { return null; }
+      }
+
+      // ===== 统一互联网时间同步（合并双份重复请求与定时器） =====
+      function updateFooterYear(useLocal) {
+        if (!DOM.footerYear) return;
+        DOM.footerYear.textContent = useLocal ? new Date().getFullYear() : getBeijingNow().year;
+      }
+
+      function updateSyncStatus(status, message) {
+        const icons = {
+          syncing: iconHtml('spinner', 'icon-spin mr-1'),
+          success: iconHtml('circle-check', 'mr-1'),
+          warning: iconHtml('circle-exclamation', 'mr-1'),
+          error: iconHtml('circle-xmark', 'mr-1')
+        };
+        DOM.syncStatus.innerHTML = `<span class="sync-indicator ${status === 'syncing' ? 'warning' : status}">${icons[status]} ${message}</span>`;
+
+        if (DOM.headerSyncStatus) {
+          if (status === 'syncing') {
+            DOM.headerSyncStatus.innerHTML = iconHtml('spinner', 'icon-spin');
+          } else if (status === 'success') {
+            DOM.headerSyncStatus.replaceChildren();
+          } else {
+            DOM.headerSyncStatus.innerHTML = `<span style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间">${iconHtml('circle-exclamation')}</span>`;
+          }
+        }
+      }
+
+      function toggleLocalTimeWarning(show) {
+        DOM.localTimeWarning.classList.toggle('hidden', !show);
+        DOM.currentTimeCard.classList.toggle('local-time-warning', show);
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeout = FETCH_TIMEOUT) {
+        const opts = { ...options };
+        if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+          opts.signal = AbortSignal.timeout(timeout);
+        }
+        return fetch(url, opts);
+      }
+
+      async function singleProbe() {
+        const t0 = performance.now();
+        try {
+          const res = await fetchWithTimeout(TIME_SOURCE_URL, { cache: 'no-store', mode: 'cors' });
+          const data = await res.json();
+          const t1 = performance.now();
+          if (data.status !== 1 || !data.data) return null;
+          const serverTime = data.data.timestamp;
+          if (isNaN(serverTime) || serverTime < 1e12) return null;
+          const roundTrip = Math.round(t1 - t0);
+          return {
+            serverTime,
+            roundTrip,
+            estimatedNow: serverTime + Math.round(roundTrip / 2)
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      async function syncInternetTime(isManual = false) {
+        if (!isManual) updateSyncStatus('syncing', '同步中…');
+
+        // 第1次请求立刻生效，避免串行4次请求拖慢首屏同步
+        let best = await singleProbe();
+        if (best) {
+          timeOffset = best.estimatedNow - Date.now();
+          isSynced = true;
+          retryCount = 0;
+          updateSyncStatus('success', '已同步网络时间');
+          toggleLocalTimeWarning(false);
+          updateFooterYear(false);
+          updateAllClocks();
+          resetSyncInterval();
+
+          // 利用已预热的 keep-alive 连接再采样一次，取较低 RTT 的结果提升精度
+          const refined = await singleProbe();
+          if (refined && refined.roundTrip < best.roundTrip) {
+            timeOffset = refined.estimatedNow - Date.now();
+            updateAllClocks();
+          }
+          return;
         }
 
-        /** 创建播放按钮点击处理器（避免单次/循环按钮逻辑重复） */
-        function createPlayHandler(loop) {
-            return function() {
-                const btn = loop ? DOM.playLoopBtn : DOM.playOnceBtn;
-                if (btn.dataset.state === 'playing') {
-                    cleanupPreExamAuto();
-                    stopDisciplineAudio();
-                    updateButtonStates(false);
-                    setCurrentTimeCardPulse(null);
-                } else {
-                    playDisciplineAudio(loop);
-                    updateButtonStates(true, btn);
-                }
-            };
+        retryCount++;
+        if (isManual) {
+          updateSyncStatus('error', '同步失败');
+          alert('时间同步失败，将使用本机时间。\n请检查网络连接后重试。');
+        } else if (retryCount <= MAX_RETRY) {
+          const delay = RETRY_DELAY_BASE * Math.pow(2, retryCount - 1);
+          updateSyncStatus('warning', `重试中 (${retryCount}/${MAX_RETRY})`);
+          setTimeout(() => syncInternetTime(), delay);
+        } else {
+          updateSyncStatus('warning', '本机时间');
+        }
+        updateFooterYear(!isSynced);
+        toggleLocalTimeWarning(true);
+      }
+
+      function resetSyncInterval() {
+        if (syncInterval) clearInterval(syncInterval);
+        syncInterval = setInterval(syncInternetTime, SYNC_INTERVAL_MS);
+      }
+
+      function reloadAudioElement(audioEl) {
+        const src = audioEl.getAttribute('src') || audioEl.src;
+        const cleanSrc = src.replace(/[?&]t=\d+$/, '');
+        const cacheBusted = cleanSrc + (cleanSrc.includes('?') ? '&' : '?') + 't=' + Date.now();
+        audioEl.pause();
+        audioEl.src = cacheBusted;
+        audioEl.load();
+        audioEl.play().catch(function () {});
+      }
+
+      // ===== 音频解锁（浏览器自动播放策略） =====
+      function ensureAudioContext() {
+        if (!window._audioCtx) {
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            window._audioCtx = new AC();
+          } catch (e) {
+            return;
+          }
+        }
+        if (window._audioCtx.state === 'suspended') {
+          window._audioCtx.resume();
+        }
+      }
+
+      // 空闲时预热音频元数据，避免阻塞首屏加载
+      function preloadAudioOnIdle() {
+        const warm = () => {
+          try {
+            DOM.disciplineAudio.preload = 'metadata';
+            DOM.reminderAudio.preload = 'metadata';
+            DOM.disciplineAudio.load();
+            DOM.reminderAudio.load();
+          } catch (e) {}
+        };
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(warm, { timeout: 3000 });
+        } else {
+          setTimeout(warm, 1500);
+        }
+      }
+
+      // ===== 音频控制 =====
+      function playDisciplineAudio(loop = false) {
+        DOM.disciplineAudio.loop = loop;
+        DOM.disciplineAudio.currentTime = 0;
+        DOM.disciplineAudio.play().catch(function () {
+          DOM.disciplineMessage.textContent = '音频播放失败：不支持该文件类型或文件无法访问';
+          DOM.disciplineMessage.classList.remove('hidden');
+          reloadAudioElement(DOM.disciplineAudio);
+        });
+        DOM.disciplineMessage.classList.add('hidden');
+        setDiscipline(true);
+      }
+
+      function stopDisciplineAudio() {
+        DOM.disciplineAudio.pause();
+        DOM.disciplineAudio.currentTime = 0;
+        DOM.disciplineMessage.classList.add('hidden');
+        setDiscipline(false);
+      }
+
+      function updateButtonStates(isPlaying, activeBtn = null) {
+        const resetBtn = (btn, icon, label) => {
+          btn.innerHTML = `${iconHtml(icon, 'mr-2')}${label}`;
+          btn.dataset.state = 'stopped';
+          btn.disabled = false;
+        };
+
+        resetBtn(DOM.playOnceBtn, 'play', '单次播放');
+        resetBtn(DOM.playLoopBtn, 'repeat', '循环播放');
+
+        if (isPlaying && activeBtn) {
+          activeBtn.innerHTML = `${iconHtml('stop', 'mr-2')}停止播放`;
+          activeBtn.dataset.state = 'playing';
+          const otherBtn = activeBtn === DOM.playOnceBtn ? DOM.playLoopBtn : DOM.playOnceBtn;
+          otherBtn.disabled = true;
+        }
+      }
+
+      // ===== 考试时间验证与处理 =====
+      function validateExamTime(timeStr) {
+        const parts = timeStr.trim().split('-');
+        if (parts.length !== 2) return false;
+        const [s, e] = parts.map(p => p.split(':').map(Number));
+        if (s.length !== 2 || e.length !== 2) return false;
+        if (s[0] < 0 || s[0] > 23 || s[1] < 0 || s[1] > 59) return false;
+        if (e[0] < 0 || e[0] > 23 || e[1] < 0 || e[1] > 59) return false;
+        return (e[0] * 60 + e[1]) !== (s[0] * 60 + s[1]);
+      }
+
+      function adjustEndTimeWhenStartChanges() {
+        if (userModifiedEndTime) return false;
+        const h = parseInt(getFieldValue(DOM.startHourBtn), 10);
+        const m = parseInt(getFieldValue(DOM.startMinuteBtn), 10);
+        const totalMin = (h * 60 + m + 120) % 1440;
+        setFieldValue(DOM.endHourBtn, pad2(Math.floor(totalMin / 60)));
+        setFieldValue(DOM.endMinuteBtn, pad2(totalMin % 60));
+        return true;
+      }
+
+      function setDefaultExamTime() {
+        setExamTime(getDefaultExamTime(getBeijingNow().hour));
+      }
+
+      // ===== 时间显示更新 =====
+      function updateCurrentTime(now) {
+        if (!now) now = getBeijingNow();
+        if (DOM.headerDateTime) DOM.headerDateTime.textContent = now.headerStr;
+        DOM.currentTime.textContent = now.hhmmss;
+        DOM.currentDate.textContent = now.dateStr;
+      }
+
+      function updateCountdown(now) {
+        const timeInput = getExamTimeValue();
+
+        if (!validateExamTime(timeInput)) {
+          if (_timeErrorDirty) DOM.timeError.classList.remove('hidden');
+          DOM.countdownHeader.textContent = '时间格式错误';
+          setSvgIcon(DOM.countdownIcon, 'circle-exclamation', 'icon mr-2 text-red-500');
+          DOM.countdownEl.textContent = '--:--:--';
+          DOM.countdownStatus.textContent = '格式: HH:MM-HH:MM（不能相同；支持跨日）';
+          setCountdownColor('text-red-500');
+          setCountdownCardPulse(null);
+          setCurrentTimeCardPulse(null);
+          return;
         }
 
-        function setFieldValue(btn, val) {
-            btn.dataset.value = val;
-            btn.textContent = val;
+        DOM.timeError.classList.add('hidden');
+
+        const [startTimeStr, endTimeStr] = timeInput.split('-');
+        if (!now) now = getBeijingNow();
+        const [sH, sM] = startTimeStr.split(':').map(Number);
+        const [eH, eM] = endTimeStr.split(':').map(Number);
+
+        let startEpoch = beijingTimeToEpoch(now.year, now.month, now.date, sH, sM);
+        let endEpoch = beijingTimeToEpoch(now.year, now.month, now.date, eH, eM);
+
+        // 跨日支持：结束 ≤ 开始时，结束时间推到次日
+        if (endEpoch <= startEpoch) {
+          endEpoch += MS_DAY;
         }
 
-        function getFieldValue(btn) {
-            return btn.dataset.value;
+        const isCrossDayInput = (eH * 60 + eM) <= (sH * 60 + sM);
+
+        // 仅对跨日考试做次日回退检测（例如当前01:00，考试为昨晚22:00-00:30）
+        if (isCrossDayInput && now.epochMs < startEpoch && (startEpoch - now.epochMs) > 6 * MS_HOUR) {
+          const yesterdayStart = startEpoch - MS_DAY;
+          const yesterdayEnd = endEpoch - MS_DAY;
+          if (now.epochMs > yesterdayEnd) {
+            startEpoch = yesterdayStart;
+            endEpoch = yesterdayEnd;
+          }
         }
 
-        function getExamTimeValue() {
-            return `${getFieldValue(DOM.startHourBtn)}:${getFieldValue(DOM.startMinuteBtn)}-${getFieldValue(DOM.endHourBtn)}:${getFieldValue(DOM.endMinuteBtn)}`;
+        if (now.epochMs < startEpoch) {
+          updateUpcoming(startEpoch - now.epochMs, epochToHHMM(startEpoch));
+        } else if (now.epochMs <= endEpoch) {
+          updateDuring(endEpoch - now.epochMs, epochToHHMM(endEpoch));
+        } else {
+          updateEnded(epochToHHMM(endEpoch));
+        }
+      }
+
+      function updateAllClocks() {
+        const now = getBeijingNow();
+        updateCurrentTime(now);
+        updateCountdown(now);
+      }
+
+      function updateUpcoming(diff, startHHMM) {
+        DOM.countdownHeader.textContent = '即将开始考试';
+        setSvgIcon(DOM.countdownIcon, 'hourglass-start', 'icon mr-2 text-primary');
+        DOM.countdownEl.textContent = formatDuration(diff);
+        DOM.countdownStatus.textContent = `考试将于 ${startHHMM} 开始`;
+
+        if (diff < PRE_EXAM_URGENT_MS) {
+          setCountdownColor('text-accent');
+          setCountdownCardPulse('reminder-pulse-accent');
+        } else {
+          setCountdownColor('text-primary');
+          setCountdownCardPulse(null);
         }
 
-        function setExamTimeSelects(timeStr) {
-            const parts = timeStr.split('-');
-            if (parts.length !== 2) return;
-            const [start, end] = parts;
-            const [sH, sM] = start.split(':');
-            const [eH, eM] = end.split(':');
-            setFieldValue(DOM.startHourBtn, sH);
-            setFieldValue(DOM.startMinuteBtn, sM);
-            setFieldValue(DOM.endHourBtn, eH);
-            setFieldValue(DOM.endMinuteBtn, eM);
-        }
-
-        function setExamTime(timeStr) {
-            setExamTimeSelects(timeStr);
-            userModifiedEndTime = false;
-            _disciplineUserOverride = false;
-            _timeErrorDirty = false;
-            DOM.timeError.classList.add('hidden');
-            resetReminders();
-            DOM.autoAdjustHint.classList.remove('hidden');
-            updateCountdown();
-            setDiscipline(false);
-        }
-
-        // ===== localStorage 持久化 =====
-        function saveExamSubject(subject) {
-            try { localStorage.setItem(STORAGE_KEY_SUBJECT, subject); } catch(e) {}
-        }
-        function loadExamSubject() {
-            try { return localStorage.getItem(STORAGE_KEY_SUBJECT); } catch(e) { return null; }
-        }
-
-        // ===== 互联网时间同步 =====
-
-        function updateSyncStatus(status, message) {
-            const icons = {
-                syncing: '<i class="fa fa-spinner fa-spin mr-1"></i>',
-                success: '<i class="fa fa-circle-check mr-1"></i>',
-                warning: '<i class="fa fa-circle-exclamation mr-1"></i>',
-                error: '<i class="fa fa-circle-xmark mr-1"></i>'
-            };
-            DOM.syncStatus.innerHTML = `
-                <span class="sync-indicator ${status === 'syncing' ? 'warning' : status}">
-                    ${icons[status]} ${message}
-                </span>`;
-        }
-
-        function toggleLocalTimeWarning(show) {
-            DOM.localTimeWarning.classList.toggle('hidden', !show);
-            DOM.currentTimeCard.classList.toggle('local-time-warning', show);
-        }
-
-        async function fetchWithTimeout(url, options = {}, timeout = FETCH_TIMEOUT) {
-            return fetch(url, { ...options, signal: AbortSignal.timeout(timeout) });
-        }
-
-        const TIME_SOURCE = { name: 'shijian.online', url: 'https://api.shijian.online/timestamp/', parse: d => d.data.timestamp };
-        // 不硬编码校准值，只用最小 RTT / 2 估算单向网络延迟
-
-        async function probeTimeSource() {
-            // 预热请求：消除 DNS、TCP、TLS 握手开销
-            try { await fetchWithTimeout(TIME_SOURCE.url, { cache: 'no-store', mode: 'cors' }); } catch {}
-            // 多轮探测（3次），取最低 RTT 的结果（网络抖动最小、服务器处理时间最短）
-            let best = null;
-            let bestRtt = Infinity;
-            for (let attempt = 0; attempt < 3; attempt++) {
-                const t0 = performance.now();
-                try {
-                    const res = await fetchWithTimeout(TIME_SOURCE.url, { cache: 'no-store', mode: 'cors' });
-                    const data = await res.json();
-                    const t1 = performance.now();
-                    if (data.status !== 1) continue;
-                    const serverTime = TIME_SOURCE.parse(data);
-                    if (isNaN(serverTime) || serverTime < 1e12) continue;
-                    const roundTrip = Math.round(t1 - t0);
-                    if (roundTrip < bestRtt) {
-                        bestRtt = roundTrip;
-                        const estimatedNow = serverTime + Math.round(roundTrip / 2);
-                        best = { name: TIME_SOURCE.name, serverTime, roundTrip, estimatedNow };
-                    }
-                } catch { continue; }
-            }
-            return best;
-        }
-
-        async function syncInternetTime(isManual = false) {
-            if (!isManual) updateSyncStatus('syncing', '同步中…');
-
-            const result = await probeTimeSource();
-
-            if (result) {
-                timeOffset = result.estimatedNow - Date.now();
-                retryCount = 0;
-                updateSyncStatus('success', `已同步网络时间`);
-                toggleLocalTimeWarning(false);
-                resetSyncInterval();
-                return;
-            }
-
-            retryCount++;
-            if (isManual) {
-                updateSyncStatus('error', '同步失败');
-                alert('时间同步失败，将使用本机时间。\n请检查网络连接后重试。');
-            } else if (retryCount <= MAX_RETRY) {
-                const delay = RETRY_DELAY_BASE * Math.pow(2, retryCount - 1);
-                updateSyncStatus('warning', `重试中 (${retryCount}/${MAX_RETRY})`);
-                setTimeout(() => syncInternetTime(), delay);
+        const isAtPreExamThreshold = Math.abs(diff - PRE_EXAM_REMINDER_MS) < 1000;
+        if (isAtPreExamThreshold && !preExamReminderTriggered) {
+          preExamReminderTriggered = true;
+          cleanupPreExamAuto();
+          DOM.disciplineAudio.loop = false;
+          DOM.disciplineAudio.currentTime = 0;
+          const handler = function () {
+            if (!_preExamAuto || ++_preExamAuto.count < 2) {
+              DOM.disciplineAudio.currentTime = 0;
+              DOM.disciplineAudio.play().catch(function () {});
             } else {
-                updateSyncStatus('warning', '本机时间');
+              cleanupPreExamAuto();
+              stopDisciplineAudio();
+              updateButtonStates(false);
+              setCurrentTimeCardPulse(null);
             }
-            toggleLocalTimeWarning(true);
-        }
-
-        function resetSyncInterval() {
-            if (syncInterval) clearInterval(syncInterval);
-            syncInterval = setInterval(syncInternetTime, SYNC_INTERVAL_MS);
-        }
-
-        function reloadAudioElement(audioEl) {
-            const src = audioEl.getAttribute('src') || audioEl.src;
-            const cleanSrc = src.replace(/[?&]t=\d+$/, '');
-            const cacheBusted = cleanSrc + (cleanSrc.includes('?') ? '&' : '?') + 't=' + Date.now();
-            audioEl.pause();
-            audioEl.src = cacheBusted;
-            audioEl.load();
-            audioEl.play().catch(function() {});
-        }
-
-
-        // ===== 音频解锁（浏览器自动播放策略） =====
-        function ensureAudioContext() {
-            if (!window._audioCtx) {
-                try {
-                    let AC = window.AudioContext || window.webkitAudioContext;
-                    window._audioCtx = new AC();
-                } catch(e) { return; }
-            }
-            if (window._audioCtx.state === 'suspended') {
-                window._audioCtx.resume();
-            }
-        }
-
-        // ===== 音频控制 =====
-
-        function playDisciplineAudio(loop = false) {
-            DOM.disciplineAudio.loop = loop;
-            DOM.disciplineAudio.currentTime = 0;
-            DOM.disciplineAudio.play().catch(function() {
-                DOM.disciplineMessage.textContent = '音频播放失败：不支持该文件类型或文件无法访问';
-                DOM.disciplineMessage.classList.remove('hidden');
-                reloadAudioElement(DOM.disciplineAudio);
-            });
+          };
+          _preExamAuto = { count: 0, handler };
+          DOM.disciplineAudio.addEventListener('ended', handler);
+          DOM.disciplineAudio.play().then(function () {
             DOM.disciplineMessage.classList.add('hidden');
             setDiscipline(true);
-        }
-
-        function stopDisciplineAudio() {
-            DOM.disciplineAudio.pause();
-            DOM.disciplineAudio.currentTime = 0;
-            DOM.disciplineMessage.classList.add('hidden');
-            setDiscipline(false);
-        }
-
-        function updateButtonStates(isPlaying, activeBtn = null) {
-            const resetBtn = (btn, icon, label) => {
-                btn.innerHTML = `<i class="fa fa-${icon} mr-2" aria-hidden="true"></i>${label}`;
-                btn.dataset.state = 'stopped';
-                btn.disabled = false;
-            };
-
-            resetBtn(DOM.playOnceBtn, 'play', '单次播放');
-            resetBtn(DOM.playLoopBtn, 'repeat', '循环播放');
-
-            if (isPlaying && activeBtn) {
-                activeBtn.innerHTML = '<i class="fa fa-stop mr-2" aria-hidden="true"></i>停止播放';
-                activeBtn.dataset.state = 'playing';
-                const otherBtn = activeBtn === DOM.playOnceBtn ? DOM.playLoopBtn : DOM.playOnceBtn;
-                otherBtn.disabled = true;
-            }
-        }
-
-        // ===== 考试时间验证与处理 =====
-
-        function validateExamTime(timeStr) {
-            const parts = timeStr.trim().split('-');
-            if (parts.length !== 2) return false;
-            const [s, e] = parts.map(p => p.split(':').map(Number));
-            if (s.length !== 2 || e.length !== 2) return false;
-            if (s[0] < 0 || s[0] > 23 || s[1] < 0 || s[1] > 59) return false;
-            if (e[0] < 0 || e[0] > 23 || e[1] < 0 || e[1] > 59) return false;
-            // 允许跨日：结束时间 ≤ 开始时间视为次日（如 22:00-00:30）
-            return (e[0] * 60 + e[1]) !== (s[0] * 60 + s[1]);
-        }
-
-        function adjustEndTimeWhenStartChanges() {
-            if (userModifiedEndTime) return false;
-            const h = parseInt(getFieldValue(DOM.startHourBtn), 10);
-            const m = parseInt(getFieldValue(DOM.startMinuteBtn), 10);
-            const endStr = getBeijingTime().hour(h).minute(m).add(2, 'hour').format('HH:mm');
-            const [eH, eM] = endStr.split(':');
-            setFieldValue(DOM.endHourBtn, eH);
-            setFieldValue(DOM.endMinuteBtn, eM);
-            return true;
-        }
-
-        function setDefaultExamTime() {
-            setExamTime(getDefaultExamTime(getBeijingTime().hour()));
-        }
-
-        // ===== 时间显示更新 =====
-
-        const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-
-        function updateCurrentTime(now) {
-            if (!now) now = getBeijingTime();
-            const timeStr = now.format('HH:mm:ss');
-            DOM.currentTime.innerHTML = timeStr;
-            DOM.currentDate.textContent = `${now.year()}年${now.month() + 1}月${now.date()}日 ${WEEKDAYS[now.day()]}`;
-        }
-
-        function updateCountdown(now) {
-            const timeInput = getExamTimeValue();
-
-            if (!validateExamTime(timeInput)) {
-                if (_timeErrorDirty) DOM.timeError.classList.remove('hidden');
-                DOM.countdownHeader.textContent = '时间格式错误';
-                DOM.countdownIcon.className = 'fa fa-circle-exclamation mr-2 text-red-500';
-                DOM.countdownEl.innerHTML = '--:--:--';
-                DOM.countdownStatus.textContent = '格式: HH:MM-HH:MM（不能相同；支持跨日）';
-                setCountdownColor('text-red-500');
-                setCountdownCardPulse(null);
-                setCurrentTimeCardPulse(null);
-                return;
-            }
-
-            DOM.timeError.classList.add('hidden');
-
-            const [startTimeStr, endTimeStr] = timeInput.split('-');
-            if (!now) now = getBeijingTime();
-            const baseDate = now.format('YYYY-MM-DD');
-            let startTime = dayjs.tz(`${baseDate} ${startTimeStr}`, BJ_TZ);
-            let endTime = dayjs.tz(`${baseDate} ${endTimeStr}`, BJ_TZ);
-
-            // 跨日支持：结束 ≤ 开始时，结束时间推到次日（如 22:00-00:30）
-            if (!endTime.isAfter(startTime)) {
-                endTime = endTime.add(1, 'day');
-            }
-
-            // 判断原始输入是否为跨日考试（避免将当天10:00-12:00误判为跨日）
-            const [sH, sM] = startTimeStr.split(':').map(Number);
-            const [eH, eM] = endTimeStr.split(':').map(Number);
-            const isCrossDayInput = (eH * 60 + eM) <= (sH * 60 + sM);
-
-            // 仅对跨日考试做次日回退检测（例如当前01:00，考试为昨晚22:00-00:30）
-            if (isCrossDayInput && now.isBefore(startTime) && startTime.diff(now, 'hour') > 6) {
-                const yesterdayStart = startTime.subtract(1, 'day');
-                const yesterdayEnd = endTime.subtract(1, 'day');
-                if (now.isAfter(yesterdayEnd)) {
-                    startTime = yesterdayStart;
-                    endTime = yesterdayEnd;
-                }
-            }
-
-            const isUpcoming = now.isBefore(startTime);
-            const isStarted = !isUpcoming;
-            const isEnded = now.isAfter(endTime);
-
-            if (isUpcoming) {
-                updateUpcoming(startTime.diff(now), startTime);
-            } else if (isStarted && !isEnded) {
-                updateDuring(endTime.diff(now), endTime);
-            } else {
-                updateEnded(endTime);
-            }
-        }
-
-        /** 考前阶段：显示距开考剩余时间，监听考前5分钟提醒 */
-        function updateUpcoming(diff, startTime) {
-            DOM.countdownHeader.textContent = '即将开始考试';
-            DOM.countdownIcon.className = 'fa fa-hourglass-start mr-2 text-primary';
-            DOM.countdownEl.innerHTML = formatDuration(diff);
-            DOM.countdownStatus.textContent = `考试将于 ${startTime.format('HH:mm')} 开始`;
-
-            if (diff < PRE_EXAM_URGENT_MS) {
-                setCountdownColor('text-accent');
-                setCountdownCardPulse('reminder-pulse-accent');
-            } else {
-                setCountdownColor('text-primary');
-                setCountdownCardPulse(null);
-            }
-
-            // 检测考前倒计时是否精确到达 5 分钟（±1秒容差）
-            const isAtPreExamThreshold = Math.abs(diff - PRE_EXAM_REMINDER_MS) < 1000;
-
-            // 考试前5分钟（倒计时精确到达5分钟时）：展开纪律并播放 Attention.mp3，播放2次后自动收起
-            if (isAtPreExamThreshold && !preExamReminderTriggered) {
-                preExamReminderTriggered = true;
-                cleanupPreExamAuto();
-                DOM.disciplineAudio.loop = false;
-                DOM.disciplineAudio.currentTime = 0;
-                const handler = function() {
-                    if (!_preExamAuto || ++_preExamAuto.count < 2) {
-                        DOM.disciplineAudio.currentTime = 0;
-                        DOM.disciplineAudio.play().catch(function() {});
-                    } else {
-                        cleanupPreExamAuto();
-                        stopDisciplineAudio();
-                        updateButtonStates(false);
-                        setCurrentTimeCardPulse(null);
-                    }
-                };
-                _preExamAuto = { count: 0, handler };
-                DOM.disciplineAudio.addEventListener('ended', handler);
-                DOM.disciplineAudio.play().then(function() {
-                    DOM.disciplineMessage.classList.add('hidden');
-                    setDiscipline(true);
-                    updateButtonStates(true, DOM.playOnceBtn);
-                    setCurrentTimeCardPulse('reminder-pulse-brand');
-                }).catch(function() {
-                    cleanupPreExamAuto();
-                    DOM.disciplineMessage.textContent = '音频播放失败：不支持该文件类型或文件无法访问';
-                    DOM.disciplineMessage.classList.remove('hidden');
-                    updateButtonStates(false);
-                    setCurrentTimeCardPulse(null);
-                });
-            }
-            autoToggleDiscipline('upcoming');
-        }
-
-        /** 考中阶段：显示离考试结束剩余时间，监听结束前15分钟提醒 */
-        function updateDuring(diff, endTime) {
-            // 检测倒计时是否精确到达 15 分钟（±1秒容差）
-            const isAtEndThreshold = Math.abs(diff - PRE_END_REMINDER_MS) < 1000;
-            DOM.countdownHeader.textContent = '考试剩余时间';
-            DOM.countdownIcon.className = 'fa fa-hourglass-half mr-2 text-primary';
-            DOM.countdownEl.innerHTML = formatDuration(diff);
-            DOM.countdownStatus.textContent = `考试将于 ${endTime.format('HH:mm')} 结束`;
-
-            setCurrentTimeCardPulse(null);
-
-            if (diff < PRE_END_REMINDER_MS) {
-                setCountdownColor('text-red-500');
-                // <5分钟时加强紧迫感
-                if (diff < COUNTDOWN_URGENT_MS) {
-                    setCountdownCardPulse('countdown-urgent');
-                } else {
-                    setCountdownCardPulse('reminder-pulse-red');
-                }
-            } else {
-                setCountdownColor('text-primary');
-                setCountdownCardPulse(null);
-            }
-
-            // 考试结束前15分钟（倒计时精确到达15分钟时）：播放 Reminder.mp3
-            if (isAtEndThreshold && !preEndReminderTriggered) {
-                preEndReminderTriggered = true;
-                DOM.reminderAudio.currentTime = 0;
-                DOM.reminderAudio.play().catch(function() { reloadAudioElement(DOM.reminderAudio); });
-            }
-            autoToggleDiscipline('during');
-        }
-
-        /** 考后阶段：显示考试已结束 */
-        function updateEnded(endTime) {
-            DOM.countdownHeader.textContent = '考试已结束';
-            DOM.countdownIcon.className = 'fa fa-circle-check mr-2 text-green-500';
-            DOM.countdownEl.innerHTML = '00:00:00';
-            DOM.countdownStatus.textContent = `考试已于 ${endTime.format('HH:mm')} 结束`;
-            setCountdownColor('text-green-500');
-            setCountdownCardPulse(null);
-            setCurrentTimeCardPulse(null);
-            autoToggleDiscipline('ended');
-        }
-
-        // ===== 初始化 =====
-
-        /** 每6小时自动刷新页面（00:00 / 06:00 / 12:00 / 18:00） */
-        function scheduleAutoRefresh() {
-            const now = getBeijingTime();
-            const refreshHours = [0, 6, 12, 18];
-            const currentHour = now.hour();
-            let nextHour = refreshHours.find(function(h) { return h > currentHour; });
-            let nextRefresh;
-            if (nextHour !== undefined) {
-                nextRefresh = now.clone().hour(nextHour).minute(0).second(0).millisecond(0);
-            } else {
-                nextRefresh = now.clone().add(1, 'day').hour(0).minute(0).second(0).millisecond(0);
-            }
-            let msUntilRefresh = nextRefresh.diff(now);
-            setTimeout(function() { location.reload(); }, msUntilRefresh);
-        }
-
-        function init() {
-            cacheDom();
-            initForm();
-            initAudioControls();
-            initTimeSync();
-            scheduleAutoRefresh();
-
-            // 首次用户交互时解锁音频上下文（绕过浏览器自动播放策略）
-            document.addEventListener('click', ensureAudioContext, { once: true });
-            document.addEventListener('keydown', ensureAudioContext, { once: true });
-
-            // 每秒更新（共享一次 getBeijingTime 调用）
-            setInterval(() => {
-                const now = getBeijingTime();
-                updateCurrentTime(now);
-                updateCountdown(now);
-            }, 1000);
-        }
-
-        function initExamSubject() {
-            const savedSubject = loadExamSubject();
-            if (savedSubject) DOM.examSubject.value = savedSubject;
-            DOM.examSubject.addEventListener('input', function() { saveExamSubject(this.value.trim()); });
-        }
-
-        function populateTimeSelects() {
-            const fields = [
-                { popup: DOM.startHourBtn.parentElement.querySelector('.custom-select-popup'), count: 24, pad: 2 },
-                { popup: DOM.startMinuteBtn.parentElement.querySelector('.custom-select-popup'), count: 60, pad: 2 },
-                { popup: DOM.endHourBtn.parentElement.querySelector('.custom-select-popup'), count: 24, pad: 2 },
-                { popup: DOM.endMinuteBtn.parentElement.querySelector('.custom-select-popup'), count: 60, pad: 2 }
-            ];
-            fields.forEach(({ popup, count, pad }) => {
-                for (let i = 0; i < count; i++) {
-                    const val = i.toString().padStart(pad, '0');
-                    const opt = document.createElement('button');
-                    opt.type = 'button';
-                    opt.className = 'block w-full px-4 py-1.5 text-center text-[18px] hover:bg-gray-100 border-none bg-transparent cursor-pointer';
-                    opt.dataset.value = val;
-                    opt.textContent = val;
-                    popup.appendChild(opt);
-                }
-            });
-        }
-
-        function initExamTime() {
-            populateTimeSelects();
-            setDefaultExamTime();
-
-            let previousValue = getExamTimeValue();
-
-            function onTimeChanged(isEndField) {
-                const newValue = getExamTimeValue();
-                if (newValue !== previousValue) {
-                    resetReminders();
-                    previousValue = newValue;
-                }
-                _timeErrorDirty = true;
-
-                if (isEndField) {
-                    userModifiedEndTime = true;
-                    DOM.autoAdjustHint.classList.add('hidden');
-                    updateCountdown();
-                } else if (!userModifiedEndTime) {
-                    if (_adjustTimer) clearTimeout(_adjustTimer);
-                    _adjustTimer = setTimeout(() => {
-                        _adjustTimer = null;
-                        adjustEndTimeWhenStartChanges();
-                        updateCountdown();
-                    }, 500);
-                } else {
-                    updateCountdown();
-                }
-            }
-
-            function closeAllPopups() {
-                document.querySelectorAll('.custom-select-popup').forEach(p => p.classList.add('hidden'));
-            }
-
-            // 容器内事件委托：展开/选择
-            document.getElementById('examTimeContainer').addEventListener('click', function(e) {
-                // 点击按钮 — 切换弹出
-                const btn = e.target.closest('.custom-select-btn');
-                if (btn) {
-                    const wrap = btn.parentElement;
-                    const popup = wrap.querySelector('.custom-select-popup');
-                    const isOpen = !popup.classList.contains('hidden');
-                    closeAllPopups();
-                    if (!isOpen) popup.classList.remove('hidden');
-                    e.stopPropagation();
-                    return;
-                }
-                // 点击选项 — 选中
-                const opt = e.target.closest('.custom-select-popup button');
-                if (opt) {
-                    const wrap = opt.closest('.custom-select-wrap');
-                    const fieldBtn = wrap.querySelector('.custom-select-btn');
-                    setFieldValue(fieldBtn, opt.dataset.value);
-                    closeAllPopups();
-                    const isEnd = wrap.dataset.field.startsWith('end');
-                    onTimeChanged(isEnd);
-                    e.stopPropagation();
-                }
-            });
-
-            // 点击外部关闭所有弹出
-            document.addEventListener('click', function(e) {
-                if (!e.target.closest('.custom-select-wrap')) {
-                    closeAllPopups();
-                }
-            });
-        }
-
-        function initTitleButtons() {
-            document.querySelectorAll('.title-btn').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    const next = this.nextElementSibling;
-                    const focusable = next.matches('input,select') ? next :
-                        next.querySelector('input,select,.custom-select-btn');
-                    if (focusable) focusable.focus();
-                });
-            });
-        }
-
-        function initForm() {
-            initExamSubject();
-            initExamTime();
-            initTitleButtons();
-            document.getElementById('examForm').addEventListener('submit', function(e) { e.preventDefault(); });
-            updateCurrentTime();
-            updateCountdown();
-            setDiscipline(false);
-        }
-
-        function initAudioControls() {
-            DOM.playOnceBtn.addEventListener('click', createPlayHandler(false));
-            DOM.playLoopBtn.addEventListener('click', createPlayHandler(true));
-            DOM.disciplineAudio.addEventListener('ended', function() {
-                // 手动单次播放结束后重置按钮状态
-                // 考前自动播放期间不收起（由 _preExamAuto.handler 在播完2次后统一处理）
-                if (!DOM.disciplineAudio.loop && !_preExamAuto) {
-                    updateButtonStates(false);
-                    setDiscipline(false);
-                }
-            });
-            DOM.disciplineAudio.addEventListener('error', function() {
-                DOM.disciplineMessage.textContent = '音频文件无法播放，请检查文件格式';
-                DOM.disciplineMessage.classList.remove('hidden');
-                updateButtonStates(false);
-            });
-            updateButtonStates(false);
-
-            DOM.toggleDisciplineBtn.addEventListener('click', toggleDiscipline);
-        }
-
-        function initTimeSync() {
-            syncInternetTime();
-            resetSyncInterval();
-
-            DOM.syncNowBtn.addEventListener('click', () => {
-                DOM.syncNowBtn.disabled = true;
-                DOM.syncNowBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i>';
-                syncInternetTime(true).finally(() => {
-                    DOM.syncNowBtn.disabled = false;
-                    DOM.syncNowBtn.innerHTML = '<i class="fa fa-arrows-rotate"></i> 立即同步';
-                });
-            });
-        }
-
-        window.addEventListener('DOMContentLoaded', init);
-    
-
-        // ===== 考试纪律折叠/展开 =====
-        function setDiscipline(show) {
-            DOM.toggleDisciplineBtn.setAttribute('aria-expanded', String(show));
-            if (show) {
-                DOM.disciplineCollapse.classList.add('open');
-                DOM.toggleDisciplineIcon.classList.add('open');
-                DOM.toggleDisciplineLabel.textContent = '考场纪律';
-            } else {
-                DOM.disciplineCollapse.classList.remove('open');
-                DOM.toggleDisciplineIcon.classList.remove('open');
-                DOM.toggleDisciplineLabel.textContent = '考场纪律';
-            }
-        }
-
-        function toggleDiscipline() {
-            _disciplineUserOverride = true;
+            updateButtonStates(true, DOM.playOnceBtn);
+            setCurrentTimeCardPulse('reminder-pulse-brand');
+          }).catch(function () {
             cleanupPreExamAuto();
-            if (DOM.disciplineCollapse.classList.contains('open')) {
-                stopDisciplineAudio();
-                updateButtonStates(false);
-            } else {
-                playDisciplineAudio(true);
-                updateButtonStates(true, DOM.playLoopBtn);
-            }
+            DOM.disciplineMessage.textContent = '音频播放失败：不支持该文件类型或文件无法访问';
+            DOM.disciplineMessage.classList.remove('hidden');
+            updateButtonStates(false);
+            setCurrentTimeCardPulse(null);
+          });
         }
-        function autoToggleDiscipline(phase) {
-            if (!_disciplineUserOverride && phase === 'during') {
-                setDiscipline(false);
-            }
-        }
-    })();
-  </script>
-
-  <script>
-    // ==================== 时间同步与显示（原生 Intl 实现，无第三方依赖） ====================
-    const TIME = {
-      SYNC_INTERVAL_MS: 5 * 60 * 1000,
-      offset: 0,
-      syncTimer: null,
-      formatter: new Intl.DateTimeFormat('zh-CN', {
-        timeZone: 'Asia/Shanghai',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        weekday: 'long',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        hourCycle: 'h23'
-      })
-    };
-
-    const timeEl = document.getElementById('currentDateTime');
-    const syncStatusEl = document.getElementById('timeSyncStatus');
-
-    function getBeijingParts() {
-      return TIME.formatter.formatToParts(new Date(Date.now() + TIME.offset));
-    }
-
-    function getBeijingPart(type) {
-      const part = getBeijingParts().find(p => p.type === type);
-      return part ? part.value : '';
-    }
-
-    function updateDisplay() {
-      if (!timeEl) return;
-      const parts = {};
-      for (const p of getBeijingParts()) parts[p.type] = p.value;
-      timeEl.textContent = `${parts.year}年${parts.month}月${parts.day}日 ${parts.weekday} ${parts.hour}:${parts.minute}:${parts.second}`;
-    }
-
-    function updateFooterYear(useLocal) {
-      const yearEl = document.getElementById('footerYear');
-      if (!yearEl) return;
-      yearEl.textContent = useLocal ? new Date().getFullYear() : getBeijingPart('year');
-    }
-
-    async function syncTime() {
-      if (syncStatusEl) {
-        syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        autoToggleDiscipline('upcoming');
       }
 
-      // 单次探测：网络时间 = 服务器时间 + 单向延迟（RTT/2）
-      try {
-        const t0 = performance.now();
-        const res = await fetch('https://api.shijian.online/timestamp/', { cache: 'no-store', mode: 'cors' });
-        const data = await res.json();
-        const t1 = performance.now();
+      function updateDuring(diff, endHHMM) {
+        const isAtEndThreshold = Math.abs(diff - PRE_END_REMINDER_MS) < 1000;
+        DOM.countdownHeader.textContent = '考试剩余时间';
+        setSvgIcon(DOM.countdownIcon, 'hourglass-half', 'icon mr-2 text-primary');
+        DOM.countdownEl.textContent = formatDuration(diff);
+        DOM.countdownStatus.textContent = `考试将于 ${endHHMM} 结束`;
 
-        if (!(data.status === 1 && data.data && data.data.timestamp)) {
-          throw new Error('invalid response');
+        setCurrentTimeCardPulse(null);
+
+        if (diff < PRE_END_REMINDER_MS) {
+          setCountdownColor('text-red-500');
+          setCountdownCardPulse(diff < COUNTDOWN_URGENT_MS ? 'countdown-urgent' : 'reminder-pulse-red');
+        } else {
+          setCountdownColor('text-primary');
+          setCountdownCardPulse(null);
         }
 
-        TIME.offset = data.data.timestamp + Math.round((t1 - t0) / 2) - Date.now();
-        if (syncStatusEl) syncStatusEl.replaceChildren();
-        updateFooterYear(false);
-      } catch (e) {
-        if (syncStatusEl) syncStatusEl.innerHTML = '<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间"></i>';
-        updateFooterYear(true);
+        if (isAtEndThreshold && !preEndReminderTriggered) {
+          preEndReminderTriggered = true;
+          DOM.reminderAudio.currentTime = 0;
+          DOM.reminderAudio.play().catch(function () { reloadAudioElement(DOM.reminderAudio); });
+        }
+        autoToggleDiscipline('during');
       }
 
-      updateDisplay();
-    }
+      function updateEnded(endHHMM) {
+        DOM.countdownHeader.textContent = '考试已结束';
+        setSvgIcon(DOM.countdownIcon, 'circle-check', 'icon mr-2 text-green-500');
+        DOM.countdownEl.textContent = '00:00:00';
+        DOM.countdownStatus.textContent = `考试已于 ${endHHMM} 结束`;
+        setCountdownColor('text-green-500');
+        setCountdownCardPulse(null);
+        setCurrentTimeCardPulse(null);
+        autoToggleDiscipline('ended');
+      }
 
-    function startSync() {
-      syncTime();
-      if (TIME.syncTimer) clearInterval(TIME.syncTimer);
-      TIME.syncTimer = setInterval(syncTime, TIME.SYNC_INTERVAL_MS);
-      setInterval(updateDisplay, 1000);
-    }
+      // ===== 考试纪律折叠/展开 =====
+      function setDiscipline(show) {
+        DOM.toggleDisciplineBtn.setAttribute('aria-expanded', String(show));
+        DOM.disciplineCollapse.classList.toggle('open', show);
+        DOM.toggleDisciplineIcon.classList.toggle('open', show);
+        DOM.disciplineCollapse.toggleAttribute('inert', !show);
+        DOM.disciplineCollapse.setAttribute('aria-hidden', String(!show));
+        DOM.toggleDisciplineLabel.textContent = '考场纪律';
+      }
 
-    updateFooterYear(true);
-    updateDisplay();
-    startSync();
-  </script>
-  <script>
-    (() => {
-      const root = document.documentElement;
-      const swatches = document.querySelectorAll('[data-theme-choice]');
-
-      function updateThemeSwatches() {
-        const theme = root.dataset.theme || 'xiaohongshu';
-        for (const swatch of swatches) {
-          swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === theme));
+      function toggleDiscipline() {
+        _disciplineUserOverride = true;
+        cleanupPreExamAuto();
+        if (DOM.disciplineCollapse.classList.contains('open')) {
+          stopDisciplineAudio();
+          updateButtonStates(false);
+        } else {
+          playDisciplineAudio(true);
+          updateButtonStates(true, DOM.playLoopBtn);
         }
       }
 
-      for (const swatch of swatches) {
-        swatch.addEventListener('click', () => {
-          const theme = swatch.dataset.themeChoice;
-          root.dataset.theme = theme;
-          updateThemeSwatches();
+      function autoToggleDiscipline(phase) {
+        if (!_disciplineUserOverride && phase === 'during') {
+          setDiscipline(false);
+        }
+      }
+
+      // ===== 初始化 =====
+      function scheduleAutoRefresh() {
+        const now = getBeijingNow();
+        const refreshHours = [0, 6, 12, 18];
+        const nextHour = refreshHours.find(h => h > now.hour);
+        const nextRefresh = nextHour !== undefined
+          ? beijingTimeToEpoch(now.year, now.month, now.date, nextHour, 0)
+          : beijingTimeToEpoch(now.year, now.month, now.date, 0, 0) + MS_DAY;
+        setTimeout(() => location.reload(), Math.max(1000, nextRefresh - now.epochMs));
+      }
+
+      function initExamSubject() {
+        const savedSubject = loadExamSubject();
+        if (savedSubject) DOM.examSubject.value = savedSubject;
+        DOM.examSubject.addEventListener('input', function () { saveExamSubject(this.value.trim()); });
+      }
+
+      function populateTimeSelects() {
+        const fields = [
+          { popup: DOM.startHourBtn.parentElement.querySelector('.custom-select-popup'), count: 24 },
+          { popup: DOM.startMinuteBtn.parentElement.querySelector('.custom-select-popup'), count: 60 },
+          { popup: DOM.endHourBtn.parentElement.querySelector('.custom-select-popup'), count: 24 },
+          { popup: DOM.endMinuteBtn.parentElement.querySelector('.custom-select-popup'), count: 60 }
+        ];
+        fields.forEach(({ popup, count }) => {
+          const frag = document.createDocumentFragment();
+          for (let i = 0; i < count; i++) {
+            const val = pad2(i);
+            const opt = document.createElement('button');
+            opt.type = 'button';
+            opt.className = 'block w-full px-4 py-1.5 text-center text-[18px] hover:bg-gray-100 border-none bg-transparent cursor-pointer';
+            opt.dataset.value = val;
+            opt.textContent = val;
+            frag.appendChild(opt);
+          }
+          popup.appendChild(frag);
         });
       }
 
-      updateThemeSwatches();
+      function initExamTime() {
+        populateTimeSelects();
+        setDefaultExamTime();
+
+        let previousValue = getExamTimeValue();
+
+        function onTimeChanged(isEndField) {
+          const newValue = getExamTimeValue();
+          if (newValue !== previousValue) {
+            resetReminders();
+            previousValue = newValue;
+          }
+          _timeErrorDirty = true;
+
+          if (isEndField) {
+            userModifiedEndTime = true;
+            DOM.autoAdjustHint.classList.add('hidden');
+            updateCountdown();
+          } else if (!userModifiedEndTime) {
+            if (_adjustTimer) clearTimeout(_adjustTimer);
+            _adjustTimer = setTimeout(() => {
+              _adjustTimer = null;
+              adjustEndTimeWhenStartChanges();
+              updateCountdown();
+            }, 500);
+          } else {
+            updateCountdown();
+          }
+        }
+
+        function closeAllPopups() {
+          document.querySelectorAll('.custom-select-popup').forEach(p => p.classList.add('hidden'));
+        }
+
+        document.getElementById('examTimeContainer').addEventListener('click', function (e) {
+          const btn = e.target.closest('.custom-select-btn');
+          if (btn) {
+            const popup = btn.parentElement.querySelector('.custom-select-popup');
+            const isOpen = !popup.classList.contains('hidden');
+            closeAllPopups();
+            if (!isOpen) popup.classList.remove('hidden');
+            e.stopPropagation();
+            return;
+          }
+          const opt = e.target.closest('.custom-select-popup button');
+          if (opt) {
+            const wrap = opt.closest('.custom-select-wrap');
+            setFieldValue(wrap.querySelector('.custom-select-btn'), opt.dataset.value);
+            closeAllPopups();
+            onTimeChanged(wrap.dataset.field.startsWith('end'));
+            e.stopPropagation();
+          }
+        });
+
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('.custom-select-wrap')) closeAllPopups();
+        });
+      }
+
+      function initTitleButtons() {
+        document.querySelectorAll('.title-btn').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const next = this.nextElementSibling;
+            const focusable = next.matches('input,select') ? next :
+              next.querySelector('input,select,.custom-select-btn');
+            if (focusable) focusable.focus();
+          });
+        });
+      }
+
+      function initThemeSwatches() {
+        const root = document.documentElement;
+        const swatches = document.querySelectorAll('[data-theme-choice]');
+
+        function updateThemeSwatches() {
+          const theme = root.dataset.theme || 'xiaohongshu';
+          for (const swatch of swatches) {
+            swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === theme));
+          }
+        }
+
+        for (const swatch of swatches) {
+          swatch.addEventListener('click', () => {
+            root.dataset.theme = swatch.dataset.themeChoice;
+            updateThemeSwatches();
+          });
+        }
+        updateThemeSwatches();
+      }
+
+      function initAudioControls() {
+        DOM.playOnceBtn.addEventListener('click', createPlayHandler(false));
+        DOM.playLoopBtn.addEventListener('click', createPlayHandler(true));
+        DOM.disciplineAudio.addEventListener('ended', function () {
+          if (!DOM.disciplineAudio.loop && !_preExamAuto) {
+            updateButtonStates(false);
+            setDiscipline(false);
+          }
+        });
+        DOM.disciplineAudio.addEventListener('error', function () {
+          DOM.disciplineMessage.textContent = '音频文件无法播放，请检查文件格式';
+          DOM.disciplineMessage.classList.remove('hidden');
+          updateButtonStates(false);
+        });
+        updateButtonStates(false);
+        DOM.toggleDisciplineBtn.addEventListener('click', toggleDiscipline);
+      }
+
+      function initTimeSync() {
+        syncInternetTime();
+        resetSyncInterval();
+
+        DOM.syncNowBtn.addEventListener('click', () => {
+          DOM.syncNowBtn.disabled = true;
+          DOM.syncNowBtn.innerHTML = iconHtml('spinner', 'icon-spin');
+          syncInternetTime(true).finally(() => {
+            DOM.syncNowBtn.disabled = false;
+            DOM.syncNowBtn.innerHTML = `${iconHtml('arrows-rotate')} 立即同步`;
+          });
+        });
+      }
+
+      function init() {
+        cacheDom();
+        initThemeSwatches();
+        initExamSubject();
+        initExamTime();
+        initTitleButtons();
+        document.getElementById('examForm').addEventListener('submit', e => e.preventDefault());
+        updateFooterYear(true);
+        updateAllClocks();
+        setDiscipline(false);
+        initAudioControls();
+        initTimeSync();
+        scheduleAutoRefresh();
+
+        document.addEventListener('click', ensureAudioContext, { once: true });
+        document.addEventListener('keydown', ensureAudioContext, { once: true });
+
+        setInterval(updateAllClocks, 1000);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+      window.addEventListener('load', preloadAudioOnIdle, { once: true });
     })();
   </script>
 </body>
