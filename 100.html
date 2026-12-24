@@ -5,8 +5,10 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="dns-prefetch" href="https://api.m.jd.com">
   <link rel="dns-prefetch" href="https://api.shijian.online">
-  <link rel="preconnect" href="https://api.shijian.online" crossorigin>
+  <link rel="dns-prefetch" href="https://quan.suning.com">
+  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -985,7 +987,42 @@
       const RETRY_DELAY_BASE = 2000;
       const FETCH_TIMEOUT = 3000;
       const STORAGE_KEY_SUBJECT = 'exam_clock_subject';
-      const TIME_SOURCE_URL = 'https://api.shijian.online/timestamp/';
+      const TIME_SOURCES = [
+        {
+          name: '京东',
+          url: 'https://api.m.jd.com/',
+          method: 'HEAD',
+          parse(res) {
+            const reqId = res.headers.get('X-API-Request-Id');
+            const m = reqId && reqId.match(/(\d{13})$/);
+            if (m) return Number(m[1]);
+            const dateHeader = res.headers.get('Date');
+            const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
+            return Number.isFinite(parsed) ? parsed + 500 : NaN;
+          }
+        },
+        {
+          name: '时间在线',
+          url: 'https://api.shijian.online/timestamp/',
+          method: 'GET',
+          async parse(res) {
+            const data = await res.json();
+            return (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+          }
+        },
+        {
+          name: '苏宁易购',
+          url: 'https://quan.suning.com/getSysTime.do',
+          method: 'GET',
+          async parse(res) {
+            const data = await res.json();
+            const m = typeof data.sysTime2 === 'string' &&
+              data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+            if (!m) return NaN;
+            return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500;
+          }
+        }
+      ];
       const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
 
       // ===== 状态变量 =====
@@ -1203,14 +1240,15 @@
         DOM.footerYear.textContent = useLocal ? new Date().getFullYear() : getBeijingNow().year;
       }
 
-      function updateSyncStatus(status, message) {
+      function updateSyncStatus(status, message, title = '') {
         const icons = {
           syncing: iconHtml('spinner', 'icon-spin mr-1'),
           success: iconHtml('circle-check', 'mr-1'),
           warning: iconHtml('circle-exclamation', 'mr-1'),
           error: iconHtml('circle-xmark', 'mr-1')
         };
-        DOM.syncStatus.innerHTML = `<span class="sync-indicator ${status === 'syncing' ? 'warning' : status}">${icons[status]} ${message}</span>`;
+        const titleAttr = title ? ` title="${title}"` : '';
+        DOM.syncStatus.innerHTML = `<span class="sync-indicator ${status === 'syncing' ? 'warning' : status}"${titleAttr}>${icons[status]} ${message}</span>`;
 
         if (DOM.headerSyncStatus) {
           if (status === 'syncing') {
@@ -1236,17 +1274,21 @@
         return fetch(url, opts);
       }
 
-      async function singleProbe() {
+      async function singleProbe(source) {
         const t0 = performance.now();
         try {
-          const res = await fetchWithTimeout(TIME_SOURCE_URL, { cache: 'no-store', mode: 'cors' });
-          const data = await res.json();
+          const res = await fetchWithTimeout(source.url, {
+            method: source.method || 'GET',
+            cache: 'no-store',
+            mode: 'cors'
+          });
+          if (!res.ok) return null;
+          const serverTime = await source.parse(res);
           const t1 = performance.now();
-          if (data.status !== 1 || !data.data) return null;
-          const serverTime = data.data.timestamp;
-          if (isNaN(serverTime) || serverTime < 1e12) return null;
+          if (!Number.isFinite(serverTime) || serverTime < 1e12) return null;
           const roundTrip = Math.round(t1 - t0);
           return {
+            source,
             serverTime,
             roundTrip,
             estimatedNow: serverTime + Math.round(roundTrip / 2)
@@ -1259,20 +1301,24 @@
       async function syncInternetTime(isManual = false) {
         if (!isManual) updateSyncStatus('syncing', '同步中…');
 
-        // 第1次请求立刻生效，避免串行4次请求拖慢首屏同步
-        let best = await singleProbe();
+        // 按顺序尝试国内多时间源，首个成功立即生效
+        let best = null;
+        for (const source of TIME_SOURCES) {
+          best = await singleProbe(source);
+          if (best) break;
+        }
         if (best) {
           timeOffset = best.estimatedNow - Date.now();
           isSynced = true;
           retryCount = 0;
-          updateSyncStatus('success', '已同步网络时间');
+          updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
           toggleLocalTimeWarning(false);
           updateFooterYear(false);
           updateAllClocks();
           resetSyncInterval();
 
           // 利用已预热的 keep-alive 连接再采样一次，取较低 RTT 的结果提升精度
-          const refined = await singleProbe();
+          const refined = await singleProbe(best.source);
           if (refined && refined.roundTrip < best.roundTrip) {
             timeOffset = refined.estimatedNow - Date.now();
             updateAllClocks();
