@@ -31,7 +31,6 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
   <style>
     :root {
       --page-bg: #f5f3ef;
@@ -131,7 +130,30 @@
       text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     }
 
-    .logo i {
+    .icon {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      flex-shrink: 0;
+      vertical-align: -0.125em;
+    }
+
+    .icon-cap {
+      width: 1.25em;
+      height: 1em;
+    }
+
+    .icon-spin {
+      animation: icon-spin 0.9s linear infinite;
+    }
+
+    @keyframes icon-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .logo .icon {
       color: var(--accent);
       filter: drop-shadow(0 0 8px var(--accent-glow));
       animation: pulse 2s ease-in-out infinite;
@@ -356,6 +378,7 @@
     .link-favicon .favicon-fallback {
       color: var(--card-accent, var(--accent));
       font-size: 1.1rem;
+      display: block;
     }
 
     .link-item:hover .link-favicon {
@@ -558,6 +581,16 @@
 </head>
 
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="icon-graduation-cap" viewBox="0 0 640 512">
+        <path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9V320c0 28.4-10.8 57.7-22.3 80.8-6.5 13-13.9 25.8-22.5 37.6-3.2 4.3-4.1 9.9-2.3 15s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7.3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7-3.2-14.2-7.5-28.7-13.5-42v-24.6c0-30.2 10.2-58.7 27.9-81.5 12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5.8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1l280.6-101c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72l-15.3-145.4L354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6l-142.2-51.4L128 408z"/>
+      </symbol>
+      <symbol id="icon-envelope" viewBox="0 0 24 24">
+        <path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v.511l-10 6.25-10-6.25V6Zm0 2.868V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.868l-9.47 5.919a1 1 0 0 1-1.06 0L2 8.868Z"/>
+      </symbol>
+    </defs>
+  </svg>
   <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
   <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
 
@@ -565,7 +598,7 @@
     <header>
       <a href="https://xuefulu.ai/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
         <h1 class="logo">
-          <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+          <svg class="icon icon-cap" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg>
           <span>学府路<span class="brand-accent">1</span>号 · <span
               class="brand-accent">xuefulu.ai</span></span>
         </h1>
@@ -599,7 +632,7 @@
         <div class="links-grid" role="list" aria-label="链接列表">
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/100.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">考试时钟</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -608,7 +641,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://jiatiaojun.app.workbuddy.host/?sharecode=VFNF5ESGXX" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="jiatiaojun.app.workbuddy.host"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="jiatiaojun.app.workbuddy.host"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">假条君</span>
                 <span class="link-url">jiatiaojun.app.workbuddy.host</span>
@@ -617,7 +650,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://passport2.chaoxing.com/login?fid=&amp;newversion=true&amp;refer=https%3A%2F%2Fi.chaoxing.com" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="passport2.chaoxing.com"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="passport2.chaoxing.com"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">学习通</span>
                 <span class="link-url">chaoxing.com</span>
@@ -626,7 +659,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/student_attendance.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">学生考勤</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -635,7 +668,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/random_questioning.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">随机问答</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -644,7 +677,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/random_grouping.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">随机分组</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -653,7 +686,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/Python.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">Python</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -662,7 +695,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://www.doubao.com/chat/" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="www.doubao.com"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="www.doubao.com"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">豆包</span>
                 <span class="link-url">doubao.com</span>
@@ -671,7 +704,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="chat.deepseek.com"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="chat.deepseek.com"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">DeepSeek</span>
                 <span class="link-url">deepseek.com</span>
@@ -680,7 +713,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/Trae.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">TRAE</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -689,7 +722,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/WorkBuddy.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">WorkBuddy</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -698,7 +731,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/DeepSeekHarness.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">DeepSeek Harness</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -707,7 +740,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://xuefulu.ai/BrowserSkill.html" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">BrowserSkill</span>
                 <span class="link-url">xuefulu.ai</span>
@@ -716,7 +749,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://uuyc.163.com/" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="uuyc.163.com"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="uuyc.163.com"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">UU远程</span>
                 <span class="link-url">163.com</span>
@@ -725,7 +758,7 @@
           </div>
           <div role="listitem">
             <a class="link-item" href="https://scriptcat.org/zh-CN" target="_blank" rel="noopener noreferrer" draggable="false">
-              <span class="link-favicon" aria-hidden="true" data-favicon-domain="scriptcat.org"><i class="fas fa-graduation-cap favicon-fallback"></i></span>
+              <span class="link-favicon" aria-hidden="true" data-favicon-domain="scriptcat.org"><svg class="icon icon-cap favicon-fallback" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg></span>
               <span class="link-content">
                 <span class="link-title">ScriptCat</span>
                 <span class="link-url">scriptcat.org</span>
@@ -738,25 +771,26 @@
 
     <footer class="footer">
       <div class="footer-content">
-        <span><a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-graduation-cap" aria-hidden="true"></i> © <span
+        <span><a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer"><svg class="icon icon-cap" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg> © <span
               id="footerYear">2026</span> 学府路1号
             xuefulu.ai</a></span>
         <span class="separator" aria-hidden="true">|</span>
         <a href="mailto:ai@xuefulu.ai" class="footer-link">
-          <i class="fas fa-envelope" aria-hidden="true"></i> ai@xuefulu.ai
+          <svg class="icon" aria-hidden="true"><use href="#icon-envelope"></use></svg> ai@xuefulu.ai
         </a>
       </div>
     </footer>
   </div>
 
   <script>
-    const FAVICON_TIMEOUT_MS = 3000;
+    const FAVICON_TIMEOUT_MS = 2000;
 
     function loadFavicon(container) {
       const domain = container.dataset.faviconDomain;
+      // 优先直连目标站点的 favicon.ico（大部分为国内站点），失败后再回退到 favicon.im
       const sources = [
-        `https://favicon.im/${domain}?larger=true&throw-error-on-404=true`,
-        `https://${domain}/favicon.ico`
+        `https://${domain}/favicon.ico`,
+        `https://favicon.im/${domain}?larger=true&throw-error-on-404=true`
       ];
 
       function trySource(index) {
@@ -765,6 +799,7 @@
         const image = new Image();
         image.alt = '';
         image.draggable = false;
+        image.decoding = 'async';
         image.referrerPolicy = 'no-referrer';
 
         function settle() {
@@ -821,7 +856,7 @@
     }
 
     async function syncTime() {
-      syncStatusEl.innerHTML = '<i class="fas fa-spinner fa-spin" title="正在同步时间"></i>';
+      syncStatusEl.innerHTML = '<svg class="icon icon-spin" viewBox="0 0 24 24" aria-label="正在同步时间"><title>正在同步时间</title><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="42 18"/></svg>';
 
       try {
         const startedAt = performance.now();
@@ -845,15 +880,23 @@
         updateDisplay();
       } catch {
         const status = TIME.hasSynced ? '时间同步失败，沿用上次校准' : '时间同步失败，显示本机时间（北京时间）';
-        syncStatusEl.innerHTML = `<i class="fas fa-exclamation-circle" style="color:#f59e0b;opacity:0.8" title="${status}"></i>`;
+        syncStatusEl.innerHTML = `<svg class="icon" viewBox="0 0 24 24" style="color:#f59e0b;opacity:0.8" role="img" aria-label="${status}"><title>${status}</title><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z"/></svg>`;
       }
     }
 
-    document.querySelectorAll('[data-favicon-domain]').forEach(loadFavicon);
+    function startDeferredTasks() {
+      document.querySelectorAll('[data-favicon-domain]').forEach(loadFavicon);
+      syncTime();
+    }
+
     updateDisplay();
-    syncTime();
     setInterval(updateDisplay, 1000);
     setInterval(syncTime, TIME.SYNC_INTERVAL_MS);
+    if (document.readyState === 'complete') {
+      setTimeout(startDeferredTasks, 0);
+    } else {
+      window.addEventListener('load', () => setTimeout(startDeferredTasks, 0), { once: true });
+    }
   </script>
 </body>
 
