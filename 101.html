@@ -11,8 +11,16 @@
   <title>监考日程 · 学府路1号</title>
   <script>
     (() => {
+      const THEME_STORAGE_KEY = 'xuefulu_invigilation_theme_v1';
       const themes = ['xiaohongshu', 'wechat', 'azi', 'orange'];
-      if (!document.documentElement.dataset.theme) {
+      let savedTheme = null;
+      try {
+        savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+      } catch {}
+
+      if (savedTheme && themes.includes(savedTheme)) {
+        document.documentElement.dataset.theme = savedTheme;
+      } else if (!document.documentElement.dataset.theme) {
         document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
       }
       document.addEventListener('DOMContentLoaded', () => {
@@ -32,6 +40,9 @@
         if (!button) return;
         const theme = button.dataset.themeChoice;
         document.documentElement.dataset.theme = theme;
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {}
         updateThemeButtons(button.parentElement);
       });
     })();
@@ -1318,6 +1329,12 @@
           </div>
           <div class="toolbar">
             <div class="btn-group">
+              <button type="button" class="btn" id="reset-btn" title="清除缓存并刷新">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+                </svg>
+                重置
+              </button>
               <button type="button" class="btn" id="import-btn" title="重新导入 Excel / CSV">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
@@ -1582,12 +1599,62 @@
     setInterval(syncTime, TIME.SYNC_INTERVAL_MS);
 
     // ===== Schedule App =====
-    const dataEl = document.getElementById("schedule-data");
-    let STATE = JSON.parse(dataEl.textContent);
-    const pastState = {
-      sectionOpen: false,
-      openDates: new Set()
+    const STORAGE_KEYS = {
+      state: "xuefulu_invigilation_schedule_v1",
+      theme: "xuefulu_invigilation_theme_v1",
+      past: "xuefulu_invigilation_past_v1"
     };
+
+    function readStorageJson(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writeStorageJson(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function clearAppStorage() {
+      try {
+        for (const key of Object.values(STORAGE_KEYS)) {
+          localStorage.removeItem(key);
+        }
+      } catch {}
+    }
+
+    function isValidState(value) {
+      return Boolean(value && typeof value === "object" && Array.isArray(value.exams));
+    }
+
+    const dataEl = document.getElementById("schedule-data");
+    const embeddedState = JSON.parse(dataEl.textContent);
+    const cachedState = readStorageJson(STORAGE_KEYS.state);
+    let STATE = embeddedState;
+    if (!embeddedState.exams?.length && isValidState(cachedState) && cachedState.exams.length > 0) {
+      STATE = cachedState;
+      dataEl.textContent = JSON.stringify(STATE, null, 2);
+    }
+
+    const cachedPast = readStorageJson(STORAGE_KEYS.past);
+    const pastState = {
+      sectionOpen: Boolean(cachedPast?.sectionOpen),
+      openDates: new Set(Array.isArray(cachedPast?.openDates) ? cachedPast.openDates : [])
+    };
+    function savePastState() {
+      writeStorageJson(STORAGE_KEYS.past, {
+        sectionOpen: pastState.sectionOpen,
+        openDates: [...pastState.openDates]
+      });
+    }
     let lastPastSnapshot = "";
 
     const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
@@ -1831,6 +1898,7 @@
       if (pastSectionEl) {
         pastSectionEl.addEventListener("toggle", () => {
           pastState.sectionOpen = pastSectionEl.open;
+          savePastState();
         });
       }
       for (const detailsEl of scheduleEl.querySelectorAll(".past-rows-toggle")) {
@@ -1839,6 +1907,7 @@
           if (!d) return;
           if (detailsEl.open) pastState.openDates.add(d);
           else pastState.openDates.delete(d);
+          savePastState();
         });
       }
 
@@ -2115,8 +2184,10 @@
         pastState.sectionOpen = false;
         pastState.openDates.clear();
         dataEl.textContent = JSON.stringify(STATE, null, 2);
+        const saved = writeStorageJson(STORAGE_KEYS.state, STATE);
+        savePastState();
         render();
-        showToast(`已导入 ${STATE.exams.length} 场监考安排`);
+        showToast(saved ? `已导入并保存 ${STATE.exams.length} 场监考安排` : `已导入 ${STATE.exams.length} 场监考安排（本地存储不可用）`);
       } catch (err) {
         console.error(err);
         showToast(`导入失败：${err.message || err}`);
@@ -2177,6 +2248,11 @@
       a.remove();
       URL.revokeObjectURL(url);
       showToast(`已保存为 ${filename}`);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      clearAppStorage();
+      location.reload();
     });
 
     document.getElementById("print-btn").addEventListener("click", () => window.print());
