@@ -8,7 +8,6 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="dns-prefetch" href="https://api.m.jd.com">
   <link rel="dns-prefetch" href="https://api.shijian.online">
-  <link rel="dns-prefetch" href="https://quan.suning.com">
   <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>生成毕业设计(论文)归档文件名称 学府路1号 xuefulu.ai</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css" integrity="sha384-nRgPTkuX86pH8yjPJUAFuASXQSSl2/bBUiNV47vSYpKFxHJhbcrGnmlYpYJMeD7a" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -1014,21 +1013,6 @@
           const data = await res.json();
           const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
           return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
-        }
-      },
-      {
-        name: '苏宁易购',
-        url: 'https://quan.suning.com/getSysTime.do',
-        method: 'GET',
-        async parse(res) {
-          const data = await res.json();
-          const m = typeof data.sysTime2 === 'string' &&
-            data.sysTime2.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
-          if (!m) return null;
-          return {
-            serverTime: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) - BJ_OFFSET_MS + 500,
-            precision: 's'
-          };
         }
       }
     ];
