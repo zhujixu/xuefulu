@@ -1298,7 +1298,7 @@
           <svg class="icon" viewBox="0 0 640 512" aria-hidden="true"><path d="M320 32c-8.1 0-16.1 1.4-23.7 4.1L15.8 137.4C6.3 140.9 0 149.9 0 160s6.3 19.1 15.8 22.6l57.9 20.9C57.3 229.3 48 259.8 48 291.9V320c0 28.4-10.8 57.7-22.3 80.8c-6.5 13-13.9 25.8-22.5 37.6C0 442.7-.9 448.3 .9 453.4s6 8.9 11.2 10.2l64 16c4.2 1.1 8.7 .3 12.4-2s6.3-6.1 7.1-10.4c8.6-42.8 4.3-81.2-2.1-108.7C90.3 344.3 86 329.8 80 316.5V291.9c0-30.2 10.2-58.7 27.9-81.5c12.9-15.5 29.6-28 49.2-35.7l157-61.7c8.2-3.2 17.5 .8 20.7 9s-.8 17.5-9 20.7l-157 61.7c-12.4 4.9-23.3 12.4-32.2 21.6l159.6 57.6c7.6 2.7 15.6 4.1 23.7 4.1s16.1-1.4 23.7-4.1L624.2 182.6c9.5-3.4 15.8-12.5 15.8-22.6s-6.3-19.1-15.8-22.6L343.7 36.1C336.1 33.4 328.1 32 320 32zM128 408c0 35.3 86 72 192 72s192-36.7 192-72L496.7 262.6 354.5 314c-11.1 4-22.8 6-34.5 6s-23.5-2-34.5-6L143.3 262.6 128 408z"/></svg>
         </div>
         <h2 class="hero-title">监考日程</h2>
-        <p class="hero-desc">导入从教务系统中导出的 Excel 文件，自动生成美观日程卡片，一键另存 HTML，随时打开。</p>
+        <p class="hero-desc">导入从教务系统中导出的 Excel 文件，自动生成美观日程卡片，一键为此标签页添加书签，随时打开。</p>
         <button type="button" class="hero-cta" id="hero-import-btn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -1312,7 +1312,7 @@
           <span class="step-arrow">→</span>
           <span class="step-item"><span class="step-num">2</span>自动排版</span>
           <span class="step-arrow">→</span>
-          <span class="step-item"><span class="step-num">3</span>另存为 HTML</span>
+          <span class="step-item"><span class="step-num">3</span>为此标签页添加书签</span>
         </div>
       </section>
 
@@ -1347,11 +1347,11 @@
                 打印
               </button>
             </div>
-            <button type="button" class="btn btn-save" id="save-html-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+            <button type="button" class="btn btn-save" id="bookmark-btn" title="为此标签页添加书签">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
               </svg>
-              另存为 HTML
+              添加书签
             </button>
           </div>
         </div>
@@ -2210,28 +2210,34 @@
       if (file) handleFile(file);
     });
 
-    // Save as standalone HTML
-    document.getElementById("save-html-btn").addEventListener("click", () => {
-      const safeJson = JSON.stringify(STATE, null, 2).replace(/<\//g, "<\\/");
-      dataEl.textContent = safeJson;
+    // Add bookmark for this tab
+    document.getElementById("bookmark-btn").addEventListener("click", () => {
+      const url = location.href;
+      const title = document.title;
 
-      document.getElementById("toast").classList.remove("show");
-      dropOverlay.classList.remove("active");
+      // Legacy browsers that still expose programmatic bookmarking
+      try {
+        if (window.external && typeof window.external.AddFavorite === "function") {
+          window.external.AddFavorite(url, title);
+          return;
+        }
+        if (window.sidebar && typeof window.sidebar.addPanel === "function") {
+          window.sidebar.addPanel(title, url, "");
+          return;
+        }
+      } catch {}
 
-      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-      const safeName = (STATE.title || "监考日程").replace(/[\\/:*?"<>|]/g, "_");
-      const filename = `${safeName}_监考日程.html`;
+      const ua = navigator.userAgent || "";
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+      const isMac = /Mac|Macintosh/i.test(navigator.platform || ua);
 
-      const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast(`已保存为 ${filename}`);
+      if (isMobile) {
+        showToast("请点击浏览器菜单，选择「添加书签」为此标签页添加书签");
+      } else if (isMac) {
+        showToast("请按 ⌘ + D 为此标签页添加书签");
+      } else {
+        showToast("请按 Ctrl + D 为此标签页添加书签");
+      }
     });
 
     document.getElementById("reset-btn").addEventListener("click", () => {
