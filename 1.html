@@ -11,7 +11,7 @@
   <title>上传下载 学府路1号 xuefulu.ai</title>
   <script>
     (() => {
-      const themes = ['xiaohongshu', 'apple', 'azi', 'orange'];
+      const themes = ['xiaohongshu', 'apple', 'orange', 'azi'];
       document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
       document.addEventListener('DOMContentLoaded', () => {
         updateThemeButtons(document.querySelector('.theme-switch'));
@@ -583,8 +583,8 @@
       <div class="theme-switch" role="group" aria-label="页面配色">
         <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="false"></button>
         <button type="button" data-theme-choice="apple" aria-label="苹果蓝" title="苹果蓝" aria-pressed="false"></button>
-        <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
         <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
+        <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
       </div>
     </header>
 
