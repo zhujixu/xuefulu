@@ -1255,6 +1255,55 @@
       .day-block {
         break-inside: avoid;
       }
+      .exam-row {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: 4px 10px;
+        padding: 9px 14px 9px 12px;
+        break-inside: avoid;
+      }
+      .exam-row > span:empty {
+        display: none;
+      }
+      .exam-row .time-range {
+        grid-row: 1;
+        grid-column: 1;
+        color: #000000;
+      }
+      .exam-row .slot-pill {
+        grid-row: 1;
+        grid-column: 2;
+      }
+      .exam-row .course-title {
+        grid-row: 1;
+        grid-column: 3;
+        color: #000000;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .exam-row .room-badge {
+        grid-row: 1;
+        grid-column: 4;
+        color: #000000;
+        border-color: #71717a;
+        box-shadow: none;
+      }
+      .exam-row .course-teachers {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        color: #000000;
+        opacity: 1;
+        font-size: 0.86rem;
+        font-weight: 500;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .exam-row .course-teachers .me {
+        color: #000000;
+        font-weight: 700;
+      }
       .past-hint, .disclosure-chevron {
         display: none;
       }
