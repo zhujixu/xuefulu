@@ -212,11 +212,15 @@
       gap: 30px;
     }
 
+    .main-content > div > section:first-child {
+      margin-bottom: -4px;
+    }
+
     /* ==================== 页脚 ==================== */
     .footer {
       text-align: center;
       color: var(--brand-color);
-      padding: 20px 0 14px;
+      padding: 12px 0 14px;
       font-size: 0.9rem;
     }
 
@@ -346,6 +350,8 @@
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
     .py-0 { padding-top: 0; padding-bottom: 0; }
     .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .pt-3 { padding-top: 0.75rem; }
     .pt-4 { padding-top: 1rem; }
 
     .w-full { width: 100%; }
@@ -736,7 +742,7 @@
     .discipline-collapse.open {
       block-size: auto;
       opacity: 1;
-      margin-top: 1rem;
+      margin-top: 0.75rem;
     }
 
     /* 减少动画偏好 */
@@ -812,7 +818,7 @@
     </header>
 
     <main class="main-content">
-      <div class="mx-auto w-full px-4 pt-4 max-w-5xl flex flex-col gap-y-4 font-sans text-dark leading-normal">
+      <div class="mx-auto w-full px-4 pt-2 max-w-5xl flex flex-col gap-y-3 font-sans text-dark leading-normal">
         <!-- 考试纪律区域 -->
         <section>
           <div class="discipline-actions" role="group" aria-label="首页、监考日程、考试纪律与配色">
