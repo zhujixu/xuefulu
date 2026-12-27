@@ -664,6 +664,15 @@
       align-items: start;
     }
 
+    .day-block:not(:last-child) {
+      padding-block-end: 24px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .past-section-body .day-block:not(:last-child) {
+      padding-block-end: 18px;
+    }
+
     .day-chip {
       position: sticky;
       top: 18px;
@@ -708,6 +717,22 @@
       margin-block-start: 3px;
       font-size: 0.74rem;
       color: var(--muted);
+    }
+
+    .day-chip-foot {
+      padding: 5px 8px;
+      font-size: 0.71rem;
+      font-weight: 650;
+      color: var(--text-body-secondary);
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .day-chip.is-peak .day-chip-foot {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border-top-color: var(--warn-border);
     }
 
     .day-content {
@@ -763,7 +788,7 @@
 
     .exam-row {
       display: grid;
-      grid-template-columns: 104px auto minmax(0, 1fr) 220px 88px;
+      grid-template-columns: 104px auto minmax(0, 1fr) 88px;
       gap: 0 14px;
       align-items: center;
       padding: 13px 18px 13px 16px;
@@ -1163,6 +1188,16 @@
         margin-block-start: 0;
       }
 
+      .day-chip-foot {
+        border-top: 0;
+        border-inline-start: 1px solid var(--border);
+        padding: 6px 10px;
+      }
+
+      .day-chip.is-peak .day-chip-foot {
+        border-inline-start-color: var(--warn-border);
+      }
+
       .exam-row {
         display: flex;
         flex-wrap: wrap;
@@ -1257,6 +1292,10 @@
         color: #000000 !important;
         border-bottom-color: #000000 !important;
       }
+      .day-chip-foot, .day-chip.is-peak .day-chip-foot {
+        color: #000000 !important;
+        border-top-color: #000000 !important;
+      }
       .card, .spotlight, .day-chip {
         border-color: #000000 !important;
       }
@@ -1267,9 +1306,14 @@
       .day-block {
         break-inside: avoid;
       }
+      .day-block:not(:last-child) {
+        border-bottom-color: #000000 !important;
+      }
       .exam-row {
         display: grid;
-        grid-template-columns: auto auto minmax(0, 1fr);
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: center;
         gap: 4px 10px;
         padding: 9px 14px;
         border-inline-start: 0 !important;
@@ -1283,12 +1327,19 @@
       }
       .exam-row .time-range {
         grid-row: 1;
-        grid-column: 1;
+        grid-column: 2;
+        justify-self: start;
+        text-align: left;
         color: #000000;
       }
       .exam-row .slot-pill {
-        grid-row: 1;
-        grid-column: 2;
+        grid-row: 1 / span 2;
+        grid-column: 1;
+        align-self: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 112px;
         color: #000000 !important;
         border: 1px solid #000000 !important;
         font-size: 0.82rem;
@@ -1303,20 +1354,14 @@
         font-weight: 600;
         margin-left: 2px;
       }
-      .exam-row .course-title {
-        grid-row: 1;
-        grid-column: 3;
-        color: #000000;
-        white-space: normal;
-        overflow: visible;
-        text-overflow: clip;
-      }
       .exam-row .room-badge {
         display: none !important;
       }
       .exam-row .course-teachers {
         grid-row: 2;
-        grid-column: 1 / -1;
+        grid-column: 2;
+        justify-self: start;
+        text-align: left;
         color: #000000;
         opacity: 1;
         font-size: 0.86rem;
@@ -1854,8 +1899,7 @@
           <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
             <span class="time-range">${esc(e.start)}${e.end ? "–" + esc(e.end) : ""}</span>
             <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}>${slot.label}</span>
-            <span class="course-title" title="${esc(e.course)}">${esc(e.course)}</span>
-            ${teachersHtml ? `<span class="course-teachers">监考：${teachersHtml}</span>` : `<span></span>`}
+            <span class="course-teachers" title="${esc(e.course)}">监考《${esc(e.course)}》${teachersHtml ? `：${teachersHtml}` : ""}</span>
             ${e.room ? `<span class="room-badge">${esc(e.room)}</span>` : `<span></span>`}
           </div>
         `;
@@ -1871,12 +1915,7 @@
           dayText = String(Number(d));
         }
         const isPeak = list.length >= 3;
-        const weekLabel = first.week ? `第 ${first.week} 周` : "";
-        const badge = isPeak
-          ? `<span class="tag tag-warn">${list.length} 场连考</span>`
-          : list.length === 2
-            ? `<span class="tag tag-neutral">${list.length} 场</span>`
-            : "";
+        const badgeText = `共 ${list.length} 场`;
 
         let cardInnerHtml = "";
         if (collapsePastRows) {
@@ -1909,9 +1948,9 @@
                 <div class="day-num">${esc(dayText)}</div>
                 ${first.day ? `<div class="day-wd">${esc(first.day)}</div>` : ""}
               </div>
+              ${badgeText ? `<div class="day-chip-foot">${esc(badgeText)}</div>` : ""}
             </div>
             <div class="day-content">
-              ${(weekLabel || badge) ? `<div class="day-label-row">${weekLabel ? `<span class="day-week-text">${esc(weekLabel)}</span>` : ""}${badge}</div>` : ""}
               <div class="card">${cardInnerHtml}</div>
             </div>
           </article>
