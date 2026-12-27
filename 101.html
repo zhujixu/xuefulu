@@ -1539,6 +1539,7 @@
       const msInSec = ((nowMs % 1000) + 1000) % 1000;
       _clockTickTimer = setTimeout(() => {
         updateDisplay();
+        if (typeof syncPastView === 'function') syncPastView();
         scheduleClockTick();
       }, 1000 - msInSec + 10);
     }
@@ -1757,16 +1758,25 @@
       return new Date(`${date}T${t}:00+08:00`).getTime();
     }
 
-    function formatCountdown(targetMs) {
-      const diff = targetMs - (Date.now() + TIME.offset);
-      if (diff <= 0) return "进行中";
-      const totalMins = Math.floor(diff / 60000);
-      const days = Math.floor(totalMins / 1440);
-      const hours = Math.floor((totalMins % 1440) / 60);
-      const mins = totalMins % 60;
-      if (days >= 1) return hours > 0 ? `${days} 天 ${hours} 小时后` : `${days} 天后`;
-      if (hours >= 1) return `${hours} 小时 ${mins} 分后`;
-      return `${Math.max(1, mins)} 分钟后`;
+    const ARRIVE_EARLY_MS = 15 * 60 * 1000;
+
+    function formatCountdown(startMs) {
+      const now = Date.now() + TIME.offset;
+      if (now >= startMs) return "进行中";
+      const diff = startMs - ARRIVE_EARLY_MS - now;
+      if (diff <= 0) return "请尽快奔赴考场监考";
+      const totalSecs = Math.floor(diff / 1000);
+      const days = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+      const hh = String(hours).padStart(2, "0");
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      if (days >= 1) return `${days} 天 ${hh} 时 ${mm} 分 ${ss} 秒后奔赴考场监考`;
+      if (hours >= 1) return `${hh} 时 ${mm} 分 ${ss} 秒后奔赴考场监考`;
+      if (mins >= 1) return `${mm} 分 ${ss} 秒后奔赴考场监考`;
+      return `${secs} 秒后奔赴考场监考`;
     }
 
     function showToast(msg) {
