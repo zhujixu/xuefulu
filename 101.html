@@ -1228,14 +1228,20 @@
     }
 
     @media print {
+      *, *::before, *::after {
+        background: transparent !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
       body {
         display: block;
         min-height: 0;
         padding: 12mm;
-        background: #ffffff;
-        color: #000000;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        background: #ffffff !important;
+        color: #000000 !important;
       }
       .site-header, .footer, .bg-orb, .theme-switch, .app-header, .toolbar, .spotlight, .past-section, .past-rows-toggle, .drop-overlay, .toast {
         display: none !important;
@@ -1247,20 +1253,30 @@
       .day-chip {
         position: static;
       }
+      .day-chip-head, .day-chip.is-peak .day-chip-head {
+        color: #000000 !important;
+        border-bottom-color: #000000 !important;
+      }
       .card, .spotlight, .day-chip {
-        box-shadow: none !important;
-        border-color: #d4d4d8 !important;
-        backdrop-filter: none !important;
+        border-color: #000000 !important;
+      }
+      .tag, .tag-warn, .tag-neutral {
+        color: #000000 !important;
+        border-color: #000000 !important;
       }
       .day-block {
         break-inside: avoid;
       }
       .exam-row {
         display: grid;
-        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        grid-template-columns: auto auto minmax(0, 1fr);
         gap: 4px 10px;
-        padding: 9px 14px 9px 12px;
+        padding: 9px 14px;
+        border-inline-start: 0 !important;
         break-inside: avoid;
+      }
+      .exam-row + .exam-row {
+        border-top-color: #000000 !important;
       }
       .exam-row > span:empty {
         display: none;
@@ -1273,6 +1289,19 @@
       .exam-row .slot-pill {
         grid-row: 1;
         grid-column: 2;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        font-size: 0.82rem;
+        padding: 2px 8px;
+      }
+      .exam-row .slot-pill::before {
+        display: none !important;
+      }
+      .exam-row .slot-pill[data-room]::after {
+        content: attr(data-room);
+        font-family: var(--font-mono);
+        font-weight: 600;
+        margin-left: 2px;
       }
       .exam-row .course-title {
         grid-row: 1;
@@ -1283,11 +1312,7 @@
         text-overflow: clip;
       }
       .exam-row .room-badge {
-        grid-row: 1;
-        grid-column: 4;
-        color: #000000;
-        border-color: #71717a;
-        box-shadow: none;
+        display: none !important;
       }
       .exam-row .course-teachers {
         grid-row: 2;
@@ -1818,7 +1843,7 @@
         return `
           <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
             <span class="time-range">${esc(e.start)}${e.end ? "–" + esc(e.end) : ""}</span>
-            <span class="slot-pill slot-${slot.key}">${slot.label}</span>
+            <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}>${slot.label}</span>
             <span class="course-title" title="${esc(e.course)}">${esc(e.course)}</span>
             ${teachersHtml ? `<span class="course-teachers">监考：${teachersHtml}</span>` : `<span></span>`}
             ${e.room ? `<span class="room-badge">${esc(e.room)}</span>` : `<span></span>`}
