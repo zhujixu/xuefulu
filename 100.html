@@ -802,34 +802,34 @@
       border: 2px dashed var(--brand-color);
       background-color: #fff;
       box-shadow: none;
-      padding: 14px 18px 16px;
+      padding: 8px 0.75rem 10px;
     }
 
     .carousel-header {
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 6px;
     }
 
     .carousel-title {
-      font-size: 1rem;
-      line-height: 1.5rem;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
       font-weight: 600;
       color: #fff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin: 0;
-      padding: 0 6px 0 0;
+      padding: 0 4px 0 0;
       white-space: nowrap;
       text-align: center;
     }
 
     .carousel-badge .icon,
     #carouselToggleBtn .icon {
-      width: 15px;
-      height: 15px;
+      width: 13px;
+      height: 13px;
       fill: none;
       stroke: currentColor;
       stroke-width: 2.2;
@@ -838,9 +838,9 @@
     }
 
     .carousel-badge {
-      width: 28px;
-      height: 28px;
-      margin-right: 0.5rem;
+      width: 22px;
+      height: 22px;
+      margin-right: 0.35rem;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.22);
       color: #fff;
@@ -855,8 +855,8 @@
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 6px;
-      padding: 3px 4px;
+      gap: 4px;
+      padding: 2px 4px;
       border-radius: 9999px;
       background: var(--brand-color);
       border: 1px solid var(--brand-color);
@@ -866,7 +866,7 @@
 
     .carousel-divider {
       width: 1px;
-      height: 16px;
+      height: 14px;
       background: rgba(255, 255, 255, 0.3);
       flex-shrink: 0;
     }
@@ -874,8 +874,8 @@
     @media (max-width: 480px) {
       .carousel-controls {
         border-radius: 16px;
-        padding: 4px 6px;
-        gap: 4px;
+        padding: 3px 5px;
+        gap: 3px;
       }
 
       .carousel-title {
@@ -884,8 +884,8 @@
     }
 
     .carousel-btn {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -893,7 +893,7 @@
       border: 0;
       background: transparent;
       color: rgba(255, 255, 255, 0.92);
-      font-size: 0.7rem;
+      font-size: 0.65rem;
       cursor: pointer;
       transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform 0.15s ease;
     }
@@ -930,8 +930,8 @@
       display: grid;
       width: 100%;
       align-items: center;
-      padding: 16px 22px;
-      border-radius: 12px;
+      padding: 8px 14px;
+      border-radius: 10px;
       background: #fff;
       border: 1px solid rgb(var(--brand-rgb) / 0.25);
     }
@@ -941,9 +941,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 10px;
       width: 100%;
-      max-width: 56rem;
       margin-inline: auto;
       padding: 0;
       opacity: 0;
@@ -962,9 +961,9 @@
 
     .carousel-slide .discipline-number {
       margin-right: 0;
-      width: 2rem;
-      height: 2rem;
-      font-size: 0.9rem;
+      width: 1.6rem;
+      height: 1.6rem;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--brand-color);
       background: var(--accent-soft);
@@ -973,32 +972,31 @@
 
     .carousel-slide p {
       margin: 0;
-      line-height: 1.8;
+      line-height: 1.45;
       color: #1e293b;
-      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      font-size: clamp(0.875rem, 1.6vw, 0.95rem);
       letter-spacing: 0.01em;
       text-align: left;
-      max-width: 48em;
     }
 
     @media (max-width: 480px) {
       .discipline-carousel {
-        padding: 12px 12px 14px;
+        padding: 8px 0.75rem;
       }
 
       .carousel-slides {
-        padding: 14px;
+        padding: 8px 10px;
       }
 
       .carousel-slide {
         align-items: flex-start;
-        gap: 10px;
+        gap: 8px;
       }
 
       .carousel-slide .discipline-number {
-        width: 1.75rem;
-        height: 1.75rem;
-        font-size: 0.82rem;
+        width: 1.5rem;
+        height: 1.5rem;
+        font-size: 0.78rem;
         margin-top: 2px;
       }
     }
@@ -1013,9 +1011,9 @@
 
     .carousel-dot {
       box-sizing: border-box;
-      width: 24px;
-      height: 24px;
-      padding: 8px;
+      width: 22px;
+      height: 20px;
+      padding: 6px 7px;
       border: 0;
       border-radius: 9999px;
       background-color: rgba(255, 255, 255, 0.45);
@@ -1025,7 +1023,7 @@
     }
 
     .carousel-dot[aria-current="true"] {
-      width: 34px;
+      width: 30px;
       background-color: #fff;
     }
 
