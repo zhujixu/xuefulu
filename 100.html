@@ -754,6 +754,9 @@
     .discipline-carousel {
       position: relative;
       overflow: hidden;
+      border: 2px dashed rgb(var(--brand-rgb) / 0.35);
+      background-color: rgba(255, 255, 255, 0.85);
+      box-shadow: none;
     }
 
     .carousel-header {
@@ -1159,7 +1162,7 @@
         </section>
 
         <!-- 考场纪律轮播区域 -->
-        <section id="disciplineCarousel" class="card border-t-4 border-primary discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
+        <section id="disciplineCarousel" class="card discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
           <div class="carousel-header">
             <div class="carousel-title-wrap">
               <h3 class="carousel-title">
