@@ -446,10 +446,34 @@
       padding: 0.75rem;
     }
 
-    /* ===== 自定义下拉框 ===== */
+    /* ===== 自定义下拉框（Popover + CSS Anchor Positioning） ===== */
     .custom-select-popup {
       scrollbar-width: thin;
       scrollbar-color: #d1d5db transparent;
+    }
+
+    .custom-select-popup[popover] {
+      padding: 0.25rem 0;
+      border: 1px solid #e5e7eb;
+      border-radius: 0.5rem;
+      background-color: #fff;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+      max-height: 24rem;
+      min-width: 3.5rem;
+      overflow-y: auto;
+    }
+
+    .custom-select-popup[popover]:not(:popover-open) {
+      display: none;
+    }
+
+    @supports (position-area: block-end) {
+      .custom-select-popup[popover] {
+        inset: auto;
+        margin: 4px 0 0;
+        position-area: block-end;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+      }
     }
 
     .custom-select-popup::-webkit-scrollbar {
@@ -459,6 +483,27 @@
     .custom-select-popup::-webkit-scrollbar-thumb {
       background: #d1d5db;
       border-radius: 2px;
+    }
+
+    .custom-select-fallback {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      margin-top: 4px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
     }
 
     .local-time-warning {
@@ -555,7 +600,7 @@
       gap: 0;
       padding: 12px 16px;
       border-radius: 10px;
-      background: #f8fafc;
+      background: #fff;
       border: 1px solid #eef2f6;
       transition: all 0.2s ease;
     }
@@ -755,66 +800,86 @@
       position: relative;
       overflow: hidden;
       border: 2px dashed var(--brand-color);
-      background-color: rgba(255, 255, 255, 0.85);
+      background-color: #fff;
       box-shadow: none;
+      padding: 14px 18px 16px;
     }
 
     .carousel-header {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
       margin-bottom: 12px;
     }
 
-    .carousel-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      justify-self: start;
-    }
-
     .carousel-title {
-      font-size: 0.95rem;
+      font-size: 1rem;
+      line-height: 1.5rem;
       font-weight: 600;
-      color: #374151;
+      color: #fff;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       margin: 0;
+      padding: 0 6px 0 0;
       white-space: nowrap;
+      text-align: center;
     }
 
-    .carousel-counter {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+    .carousel-badge .icon,
+    #carouselToggleBtn .icon {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .carousel-badge {
+      width: 28px;
+      height: 28px;
+      margin-right: 0.5rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .carousel-controls {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      justify-self: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
       padding: 3px 4px;
       border-radius: 9999px;
-      background: #f4f4f6;
-      border: 1px solid rgba(9, 14, 22, 0.07);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+      background: var(--brand-color);
+      border: 1px solid var(--brand-color);
+      box-shadow: 0 2px 10px var(--brand-color-glow);
+      max-width: 100%;
+    }
+
+    .carousel-divider {
+      width: 1px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.3);
       flex-shrink: 0;
     }
 
     @media (max-width: 480px) {
-      .carousel-header {
-        grid-template-columns: 1fr;
-        justify-items: center;
+      .carousel-controls {
+        border-radius: 16px;
+        padding: 4px 6px;
+        gap: 4px;
       }
 
-      .carousel-title-wrap {
-        justify-self: center;
+      .carousel-title {
+        padding-inline: 4px;
       }
     }
 
@@ -827,7 +892,7 @@
       border-radius: 9999px;
       border: 0;
       background: transparent;
-      color: #4b5563;
+      color: rgba(255, 255, 255, 0.92);
       font-size: 0.7rem;
       cursor: pointer;
       transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform 0.15s ease;
@@ -837,40 +902,27 @@
       transform: scale(0.92);
     }
 
-    #carouselToggleBtn {
-      background: var(--brand-color);
-      color: #fff;
-      box-shadow: 0 2px 6px var(--brand-color-glow);
-    }
-
+    #carouselToggleBtn,
     #carouselToggleBtn[aria-pressed="true"] {
-      background: #fff;
-      color: var(--brand-color);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), inset 0 0 0 1.5px rgb(var(--brand-rgb) / 0.25);
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
     }
 
     @media (hover: hover) {
       .carousel-btn:not(#carouselToggleBtn):hover {
-        background: #fff;
-        color: var(--brand-color);
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
       }
 
-      #carouselToggleBtn:hover {
-        filter: brightness(1.06);
-        box-shadow: 0 3px 10px var(--brand-color-glow);
-      }
-
+      #carouselToggleBtn:hover,
       #carouselToggleBtn[aria-pressed="true"]:hover {
-        filter: none;
-        background: var(--accent-soft);
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08), inset 0 0 0 1.5px rgb(var(--brand-rgb) / 0.4);
+        background: rgba(255, 255, 255, 0.32);
       }
     }
 
     .carousel-btn:focus-visible,
     .carousel-dot:focus-visible {
-      outline: 2px solid var(--brand-color);
+      outline: 2px solid #fff;
       outline-offset: 2px;
     }
 
@@ -878,16 +930,24 @@
       display: grid;
       width: 100%;
       align-items: center;
+      padding: 16px 22px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid rgb(var(--brand-rgb) / 0.25);
     }
 
     .carousel-slide {
       grid-area: 1 / 1;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 14px;
-      padding: 0 4px;
+      width: 100%;
+      max-width: 56rem;
+      margin-inline: auto;
+      padding: 0;
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
       visibility: hidden;
       pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
@@ -902,41 +962,71 @@
 
     .carousel-slide .discipline-number {
       margin-right: 0;
-      width: 1.75rem;
-      height: 1.75rem;
-      font-size: 0.85rem;
+      width: 2rem;
+      height: 2rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--brand-color);
+      background: var(--accent-soft);
+      border: 1px solid rgb(var(--brand-rgb) / 0.22);
     }
 
     .carousel-slide p {
       margin: 0;
-      line-height: 1.75;
+      line-height: 1.8;
       color: #1e293b;
-      font-size: clamp(0.95rem, 2.1vw, 1.06rem);
-      text-align: justify;
+      font-size: clamp(0.95rem, 2vw, 1.05rem);
+      letter-spacing: 0.01em;
+      text-align: left;
+      max-width: 48em;
+    }
+
+    @media (max-width: 480px) {
+      .discipline-carousel {
+        padding: 12px 12px 14px;
+      }
+
+      .carousel-slides {
+        padding: 14px;
+      }
+
+      .carousel-slide {
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .carousel-slide .discipline-number {
+        width: 1.75rem;
+        height: 1.75rem;
+        font-size: 0.82rem;
+        margin-top: 2px;
+      }
     }
 
     .carousel-dots {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      margin-top: 12px;
+      gap: 0;
+      padding: 0 2px;
     }
 
     .carousel-dot {
-      width: 8px;
-      height: 8px;
-      padding: 0;
+      box-sizing: border-box;
+      width: 24px;
+      height: 24px;
+      padding: 8px;
       border: 0;
       border-radius: 9999px;
-      background: rgba(0, 0, 0, 0.14);
+      background-color: rgba(255, 255, 255, 0.45);
+      background-clip: content-box;
       cursor: pointer;
-      transition: width 0.25s ease, background-color 0.25s ease;
+      transition: background-color 0.25s ease, width 0.25s ease;
     }
 
-    .carousel-dot[aria-selected="true"] {
-      width: 24px;
-      background: var(--brand-color);
+    .carousel-dot[aria-current="true"] {
+      width: 34px;
+      background-color: #fff;
     }
 
     /* 减少动画偏好 */
@@ -962,8 +1052,7 @@
       }
 
       .bg-orb,
-      .carousel-controls,
-      .carousel-dots {
+      .carousel-controls {
         display: none !important;
       }
     }
@@ -980,6 +1069,8 @@
     <symbol id="i-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
     <symbol id="i-pause" viewBox="0 0 320 512"><path d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z"/></symbol>
+    <symbol id="i-carousel-pause" viewBox="0 0 24 24"><path d="M9 6v12"/><path d="M15 6v12"/></symbol>
+    <symbol id="i-carousel-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
     <symbol id="i-play" viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></symbol>
     <symbol id="i-stop" viewBox="0 0 384 512"><path d="M0 128C0 92.7 28.7 64 64 64H320c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 512 512"><path d="M0 224c0 17.7 14.3 32 32 32s32-14.3 32-32c0-53 43-96 96-96H320v32c0 12.9 7.8 24.6 19.8 29.6s25.7 2.2 34.9-6.9l64-64c12.5-12.5 12.5-32.8 0-45.3l-64-64c-9.2-9.2-22.9-11.9-34.9-6.9S320 19.1 320 32V64H160C71.6 64 0 135.6 0 224zm512 64c0-17.7-14.3-32-32-32s-32 14.3-32 32c0 53-43 96-96 96H192V352c0-12.9-7.8-24.6-19.8-29.6s-25.7-2.2-34.9 6.9l-64 64c-12.5 12.5-12.5 32.8 0 45.3l64 64c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V448H352c88.4 0 160-71.6 160-160z"/></symbol>
@@ -1049,7 +1140,7 @@
 
           <div id="audioReadyStatus" class="text-center text-xs mt-2 hidden" aria-live="polite"></div>
 
-          <div id="disciplineMessage" class="text-red-500 text-center text-sm mb-3 hidden"></div>
+          <div id="disciplineMessage" class="text-red-500 text-center text-sm mb-3 hidden" role="alert" aria-live="assertive"></div>
 
           <div id="disciplineCollapse" class="discipline-collapse" inert aria-hidden="true">
             <div class="space-y-2">
@@ -1082,39 +1173,39 @@
           <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-3">
             <!-- 考试科目输入 -->
             <div class="input-container">
-              <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
+              <label for="examSubject" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
                 <svg class="icon mr-2" aria-hidden="true"><use href="#i-book"/></svg>考试科目
-              </button>
+              </label>
               <input type="text" id="examSubject" placeholder="xuefulu.ai" class="form-input text-[clamp(1.2rem,5vw,1.8rem)]">
             </div>
 
             <!-- 考试时间输入 -->
             <div class="input-container">
-              <button type="button" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
+              <span id="examTimeLabel" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
                 <svg class="icon mr-2" aria-hidden="true"><use href="#i-clock"/></svg>考试时间
-              </button>
-              <div id="examTimeContainer" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
+              </span>
+              <div id="examTimeContainer" role="group" aria-labelledby="examTimeLabel" aria-describedby="timeError" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
                 <div class="custom-select-wrap relative inline-flex" data-field="startHour">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
-                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="startHourPopup" aria-label="开始小时" data-value="09">09</button>
+                  <div id="startHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                 </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold" aria-hidden="true">:</span>
                 <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
-                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="startMinutePopup" aria-label="开始分钟" data-value="00">00</button>
+                  <div id="startMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                 </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1">–</span>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1" aria-hidden="true">–</span>
                 <div class="custom-select-wrap relative inline-flex" data-field="endHour">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="09">09</button>
-                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="endHourPopup" aria-label="结束小时" data-value="09">09</button>
+                  <div id="endHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                 </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold">:</span>
+                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold" aria-hidden="true">:</span>
                 <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" data-value="00">00</button>
-                  <div class="custom-select-popup absolute top-full left-1/2 -translate-x-1/2 z-50 bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto hidden min-w-[3.2rem]"></div>
+                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="endMinutePopup" aria-label="结束分钟" data-value="00">00</button>
+                  <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                 </div>
               </div>
-              <div id="timeError" class="text-danger text-xs hidden text-center">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
+              <div id="timeError" class="text-danger text-xs hidden text-center" role="alert" aria-live="polite">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
               <div id="autoAdjustHint" class="auto-adjust-hint">修改起始时间将自动调整结束时间（2小时后）</div>
             </div>
           </form>
@@ -1125,7 +1216,7 @@
           <!-- 当前时间卡片 -->
           <div id="currentTimeCard" class="card border-t-4 border-primary">
             <div class="text-center">
-              <h3 class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center flex-wrap">
+              <h2 class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center flex-wrap">
                 <svg class="icon mr-2 text-primary" aria-hidden="true"><use href="#i-clock"/></svg>当前北京时间
                 <span id="syncStatus" class="ml-2">
                   <span class="sync-indicator warning">
@@ -1135,24 +1226,25 @@
                 <button id="syncNowBtn" type="button" class="ml-2 text-xs text-primary hover:text-primary/80 transition-smooth bg-transparent border-none cursor-pointer" title="立即同步">
                   <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg> 立即同步
                 </button>
-              </h3>
+              </h2>
               <div class="time-glow">
                 <div id="currentTime" class="text-[clamp(3rem,12vw,5rem)] font-bold text-gray-800 tabular-nums" role="timer" aria-label="当前北京时间"></div>
               </div>
               <div id="currentDate" class="text-gray-500 mt-1 text-base"></div>
-              <div id="localTimeWarning" class="hidden mt-2 text-sm text-warning">
+              <div id="localTimeWarning" class="hidden mt-2 text-sm text-warning" role="status" aria-live="polite">
                 <svg class="icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
                 <span>使用本机时间，可能存在误差</span>
               </div>
+              <div id="syncErrorMessage" class="hidden mt-2 text-sm text-danger" role="alert" aria-live="assertive"></div>
             </div>
           </div>
 
           <!-- 剩余时间卡片 -->
           <div id="countdownCard" class="card border-t-4 border-primary">
             <div class="text-center">
-              <h3 id="countdownTitle" class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
+              <h2 id="countdownTitle" class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
                 <svg class="icon mr-2 text-primary" id="countdownIcon" aria-hidden="true"><use href="#i-hourglass-half"/></svg><span id="countdownHeader">考试剩余时间</span>
-              </h3>
+              </h2>
               <div class="time-glow">
                 <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-primary tabular-nums" role="timer" aria-label="考试倒计时"></div>
               </div>
@@ -1164,26 +1256,28 @@
         <!-- 考场纪律轮播区域 -->
         <section id="disciplineCarousel" class="card discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
           <div class="carousel-header">
-            <div class="carousel-title-wrap">
-              <h3 class="carousel-title">
-                <svg class="icon mr-2 text-primary" aria-hidden="true"><use href="#i-circle-exclamation"/></svg>考场纪律提示
-              </h3>
-              <span id="carouselCounter" class="carousel-counter" aria-live="off">1 / 5</span>
-            </div>
             <div class="carousel-controls">
+              <h2 class="carousel-title">
+                <span class="carousel-badge" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                </span>考场纪律
+              </h2>
+              <span class="carousel-divider" aria-hidden="true"></span>
               <button type="button" id="carouselPrevBtn" class="carousel-btn" aria-label="上一条纪律" title="上一条">
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
               </button>
-              <button type="button" id="carouselToggleBtn" class="carousel-btn" aria-label="暂停轮播" aria-pressed="false" title="暂停轮播">
-                <svg class="icon" id="carouselToggleIcon" aria-hidden="true"><use href="#i-pause"/></svg>
-              </button>
+              <nav id="carouselDots" class="carousel-dots" aria-label="选择纪律条目"></nav>
               <button type="button" id="carouselNextBtn" class="carousel-btn" aria-label="下一条纪律" title="下一条">
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <span class="carousel-divider" aria-hidden="true"></span>
+              <button type="button" id="carouselToggleBtn" class="carousel-btn" aria-label="暂停轮播" aria-pressed="false" title="暂停轮播">
+                <svg class="icon" id="carouselToggleIcon" aria-hidden="true"><use href="#i-carousel-pause"/></svg>
               </button>
             </div>
           </div>
           <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
-          <div id="carouselDots" class="carousel-dots" role="tablist" aria-label="选择纪律条目"></div>
+          <p id="carouselStatus" class="visually-hidden" role="status" aria-live="polite"></p>
         </section>
       </div>
     </main>
@@ -1326,6 +1420,24 @@
         return `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
       }
 
+      function createSvgIcon(name, extraClass = '') {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', extraClass ? `icon ${extraClass}` : 'icon');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `#i-${name}`);
+        svg.appendChild(use);
+        return svg;
+      }
+
+      function createSyncIndicator(variant, iconName, iconExtraClass, text, title = '') {
+        const span = document.createElement('span');
+        span.className = `sync-indicator ${variant}`;
+        if (title) span.title = title;
+        span.append(createSvgIcon(iconName, iconExtraClass), document.createTextNode(` ${text}`));
+        return span;
+      }
+
       function setSvgIcon(svgEl, name, className) {
         if (!svgEl) return;
         const use = svgEl.querySelector('use');
@@ -1352,6 +1464,7 @@
         DOM.syncStatus = document.getElementById('syncStatus');
         DOM.syncNowBtn = document.getElementById('syncNowBtn');
         DOM.localTimeWarning = document.getElementById('localTimeWarning');
+        DOM.syncErrorMessage = document.getElementById('syncErrorMessage');
         DOM.currentTimeCard = document.getElementById('currentTimeCard');
         DOM.examSubject = document.getElementById('examSubject');
         DOM.startHourBtn = document.querySelector('[data-field="startHour"] .custom-select-btn');
@@ -1483,22 +1596,28 @@
       }
 
       function updateSyncStatus(status, message, title = '') {
-        const icons = {
-          syncing: iconHtml('spinner', 'icon-spin mr-1'),
-          success: iconHtml('circle-check', 'mr-1'),
-          warning: iconHtml('circle-exclamation', 'mr-1'),
-          error: iconHtml('circle-xmark', 'mr-1')
+        const iconMap = {
+          syncing: ['spinner', 'icon-spin mr-1'],
+          success: ['circle-check', 'mr-1'],
+          warning: ['circle-exclamation', 'mr-1'],
+          error: ['circle-xmark', 'mr-1']
         };
-        const titleAttr = title ? ` title="${title}"` : '';
-        DOM.syncStatus.innerHTML = `<span class="sync-indicator ${status === 'syncing' ? 'warning' : status}"${titleAttr}>${icons[status]} ${message}</span>`;
+        const [iconName, iconClass] = iconMap[status] || iconMap.warning;
+        const variant = status === 'syncing' ? 'warning' : status;
+        DOM.syncStatus.replaceChildren(createSyncIndicator(variant, iconName, iconClass, message, title));
 
         if (DOM.headerSyncStatus) {
           if (status === 'syncing') {
-            DOM.headerSyncStatus.innerHTML = iconHtml('spinner', 'icon-spin');
+            DOM.headerSyncStatus.replaceChildren(createSvgIcon('spinner', 'icon-spin'));
           } else if (status === 'success') {
             DOM.headerSyncStatus.replaceChildren();
           } else {
-            DOM.headerSyncStatus.innerHTML = `<span style="color:#f59e0b;opacity:0.8" title="时间同步失败，显示为本机时间">${iconHtml('circle-exclamation')}</span>`;
+            const warnSpan = document.createElement('span');
+            warnSpan.style.color = '#f59e0b';
+            warnSpan.style.opacity = '0.8';
+            warnSpan.title = '时间同步失败，显示为本机时间';
+            warnSpan.appendChild(createSvgIcon('circle-exclamation'));
+            DOM.headerSyncStatus.replaceChildren(warnSpan);
           }
         }
       }
@@ -1588,6 +1707,10 @@
           retryCount = 0;
           updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
           toggleLocalTimeWarning(false);
+          if (DOM.syncErrorMessage) {
+            DOM.syncErrorMessage.textContent = '';
+            DOM.syncErrorMessage.classList.add('hidden');
+          }
           updateFooterYear(false);
           updateAllClocks();
           scheduleClockTick();
@@ -1626,7 +1749,10 @@
         retryCount++;
         if (isManual) {
           updateSyncStatus('error', '同步失败');
-          alert('时间同步失败，将使用本机时间。\n请检查网络连接后重试。');
+          if (DOM.syncErrorMessage) {
+            DOM.syncErrorMessage.textContent = '时间同步失败，当前使用本机时间，请检查网络连接后重试。';
+            DOM.syncErrorMessage.classList.remove('hidden');
+          }
         } else if (retryCount <= MAX_RETRY) {
           const delay = RETRY_DELAY_BASE * Math.pow(2, retryCount - 1);
           updateSyncStatus('warning', `重试中 (${retryCount}/${MAX_RETRY})`);
@@ -1705,10 +1831,14 @@
         }).join('；');
 
         if (failedItems.length === items.length) {
-          DOM.audioReadyStatus.innerHTML = `<span class="sync-indicator error" title="${title}">${iconHtml('circle-xmark', 'mr-1')} 音频加载失败，请按 F5 刷新页面</span>`;
+          DOM.audioReadyStatus.replaceChildren(
+            createSyncIndicator('error', 'circle-xmark', 'mr-1', '音频加载失败，请按 F5 刷新页面', title)
+          );
           DOM.audioReadyStatus.classList.remove('hidden');
         } else if (failedItems.length > 0) {
-          DOM.audioReadyStatus.innerHTML = `<span class="sync-indicator error" title="${title}">${iconHtml('circle-exclamation', 'mr-1')} 部分音频加载失败（${readyCount}/${items.length}）</span>`;
+          DOM.audioReadyStatus.replaceChildren(
+            createSyncIndicator('error', 'circle-exclamation', 'mr-1', `部分音频加载失败（${readyCount}/${items.length}）`, title)
+          );
           DOM.audioReadyStatus.classList.remove('hidden');
         } else {
           DOM.audioReadyStatus.classList.add('hidden');
@@ -2179,6 +2309,8 @@
         populateTimeSelects();
         setDefaultExamTime();
 
+        const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+        const popups = Array.from(document.querySelectorAll('.custom-select-popup'));
         let previousValue = getExamTimeValue();
 
         function onTimeChanged(isEndField) {
@@ -2206,43 +2338,62 @@
         }
 
         function closeAllPopups() {
-          document.querySelectorAll('.custom-select-popup').forEach(p => p.classList.add('hidden'));
+          popups.forEach(p => {
+            if (supportsPopover) {
+              try {
+                if (p.matches(':popover-open')) p.hidePopover();
+              } catch {}
+            } else {
+              p.classList.add('hidden');
+            }
+          });
+        }
+
+        if (!supportsPopover) {
+          popups.forEach(p => {
+            p.removeAttribute('popover');
+            p.classList.add('custom-select-fallback', 'hidden');
+          });
+          document.addEventListener('click', function (e) {
+            if (!e.target.closest('.custom-select-wrap')) closeAllPopups();
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeAllPopups();
+          });
         }
 
         document.getElementById('examTimeContainer').addEventListener('click', function (e) {
-          const btn = e.target.closest('.custom-select-btn');
-          if (btn) {
-            const popup = btn.parentElement.querySelector('.custom-select-popup');
-            const isOpen = !popup.classList.contains('hidden');
-            closeAllPopups();
-            if (!isOpen) popup.classList.remove('hidden');
-            e.stopPropagation();
-            return;
+          if (!supportsPopover) {
+            const btn = e.target.closest('.custom-select-btn');
+            if (btn) {
+              const popup = btn.parentElement.querySelector('.custom-select-popup');
+              const isOpen = !popup.classList.contains('hidden');
+              closeAllPopups();
+              if (!isOpen) popup.classList.remove('hidden');
+              e.stopPropagation();
+              return;
+            }
           }
           const opt = e.target.closest('.custom-select-popup button');
           if (opt) {
             const wrap = opt.closest('.custom-select-wrap');
-            setFieldValue(wrap.querySelector('.custom-select-btn'), opt.dataset.value);
+            const triggerBtn = wrap.querySelector('.custom-select-btn');
+            setFieldValue(triggerBtn, opt.dataset.value);
             closeAllPopups();
+            triggerBtn.focus();
             onTimeChanged(wrap.dataset.field.startsWith('end'));
             e.stopPropagation();
           }
         });
-
-        document.addEventListener('click', function (e) {
-          if (!e.target.closest('.custom-select-wrap')) closeAllPopups();
-        });
       }
 
       function initTitleButtons() {
-        document.querySelectorAll('.title-btn').forEach(btn => {
-          btn.addEventListener('click', function () {
-            const next = this.nextElementSibling;
-            const focusable = next.matches('input,select') ? next :
-              next.querySelector('input,select,.custom-select-btn');
-            if (focusable) focusable.focus();
+        const examTimeLabel = document.getElementById('examTimeLabel');
+        if (examTimeLabel) {
+          examTimeLabel.addEventListener('click', () => {
+            DOM.startHourBtn.focus();
           });
-        });
+        }
       }
 
       function initThemeSwatches() {
@@ -2321,7 +2472,7 @@
         const container = document.getElementById('disciplineCarousel');
         const slidesWrap = document.getElementById('carouselSlides');
         const dotsWrap = document.getElementById('carouselDots');
-        const counterEl = document.getElementById('carouselCounter');
+        const statusEl = document.getElementById('carouselStatus');
         const prevBtn = document.getElementById('carouselPrevBtn');
         const nextBtn = document.getElementById('carouselNextBtn');
         const toggleBtn = document.getElementById('carouselToggleBtn');
@@ -2365,7 +2516,6 @@
           const dot = document.createElement('button');
           dot.type = 'button';
           dot.className = 'carousel-dot';
-          dot.setAttribute('role', 'tab');
           dot.setAttribute('aria-controls', slide.id);
           dot.setAttribute('aria-label', `查看第 ${idx + 1} 条纪律`);
           dot.addEventListener('click', () => resumeAndGoTo(idx));
@@ -2395,7 +2545,7 @@
           toggleBtn.setAttribute('aria-pressed', String(userPaused));
           toggleBtn.setAttribute('aria-label', userPaused ? '继续轮播' : '暂停轮播');
           toggleBtn.title = userPaused ? '继续轮播' : '暂停轮播';
-          setSvgIcon(toggleIcon, userPaused ? 'play' : 'pause', 'icon');
+          setSvgIcon(toggleIcon, userPaused ? 'carousel-play' : 'carousel-pause', 'icon');
           slidesWrap.setAttribute('aria-live', isPaused() ? 'polite' : 'off');
         }
 
@@ -2425,11 +2575,14 @@
           });
           dots.forEach((dot, i) => {
             const active = i === currentIndex;
-            dot.setAttribute('aria-selected', String(active));
-            dot.tabIndex = active ? 0 : -1;
+            if (active) {
+              dot.setAttribute('aria-current', 'true');
+            } else {
+              dot.removeAttribute('aria-current');
+            }
           });
-          if (counterEl) {
-            counterEl.textContent = `${currentIndex + 1} / ${total}`;
+          if (statusEl && isManual) {
+            statusEl.textContent = `第 ${currentIndex + 1} 条，共 ${total} 条`;
           }
           if (!isPaused()) {
             scheduleNext();
