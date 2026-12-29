@@ -745,6 +745,147 @@
       margin-top: 0.75rem;
     }
 
+    /* ===== 考场纪律轮播区域 ===== */
+    .discipline-carousel {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .carousel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .carousel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #374151;
+      display: inline-flex;
+      align-items: center;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .carousel-counter {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .carousel-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .carousel-btn {
+      width: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: #f8fafc;
+      color: #414c58;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    @media (hover: hover) {
+      .carousel-btn:hover {
+        background: var(--brand-color);
+        border-color: var(--brand-color);
+        color: #fff;
+      }
+    }
+
+    .carousel-btn:focus-visible,
+    .carousel-dot:focus-visible {
+      outline: 2px solid var(--brand-color);
+      outline-offset: 2px;
+    }
+
+    .carousel-slides {
+      display: grid;
+      width: 100%;
+      align-items: center;
+      min-height: 4.5rem;
+    }
+
+    .carousel-slide {
+      grid-area: 1 / 1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 4px;
+      opacity: 0;
+      transform: translateY(8px);
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s ease;
+    }
+
+    .carousel-slide.is-active {
+      opacity: 1;
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .carousel-slide .discipline-number {
+      margin-right: 0;
+      width: 1.75rem;
+      height: 1.75rem;
+      font-size: 0.85rem;
+    }
+
+    .carousel-slide p {
+      margin: 0;
+      line-height: 1.75;
+      color: #1e293b;
+      font-size: clamp(0.95rem, 2.1vw, 1.06rem);
+      text-align: justify;
+    }
+
+    .carousel-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .carousel-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: rgba(0, 0, 0, 0.14);
+      cursor: pointer;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .carousel-dot[aria-selected="true"] {
+      width: 24px;
+      background: var(--brand-color);
+    }
+
     /* 减少动画偏好 */
     @media (prefers-reduced-motion: reduce) {
       *,
@@ -767,7 +908,9 @@
         color: black;
       }
 
-      .bg-orb {
+      .bg-orb,
+      .carousel-controls,
+      .carousel-dots {
         display: none !important;
       }
     }
@@ -781,6 +924,9 @@
     <symbol id="i-calendar-days" viewBox="0 0 448 512"><path d="M128 0c17.7 0 32 14.3 32 32V64H288V32c0-17.7 14.3-32 32-32s32 14.3 32 32V64h48c26.5 0 48 21.5 48 48v48H0V112C0 85.5 21.5 64 48 64H96V32c0-17.7 14.3-32 32-32zM0 192H448V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V192zm64 80v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm128 0v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H208c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V272c0-8.8-7.2-16-16-16H336zM64 400v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H80c-8.8 0-16 7.2-16 16zm144-16c-8.8 0-16 7.2-16 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H208zm112 16v32c0 8.8 7.2 16 16 16h32c8.8 0 16-7.2 16-16V400c0-8.8-7.2-16-16-16H336c-8.8 0-16 7.2-16 16z"/></symbol>
     <symbol id="i-spinner" viewBox="0 0 512 512"><path d="M304 48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zm0 416a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM48 304a48 48 0 1 0 0-96 48 48 0 1 0 0 96zm464-48a48 48 0 1 0 -96 0 48 48 0 1 0 96 0zM142.9 437A48 48 0 1 0 75 369.1 48 48 0 1 0 142.9 437zm0-294.2A48 48 0 1 0 75 75a48 48 0 1 0 67.9 67.9zM369.1 437A48 48 0 1 0 437 369.1 48 48 0 1 0 369.1 437z"/></symbol>
     <symbol id="i-chevron-down" viewBox="0 0 512 512"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 320 512"><path d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z"/></symbol>
     <symbol id="i-play" viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></symbol>
     <symbol id="i-stop" viewBox="0 0 384 512"><path d="M0 128C0 92.7 28.7 64 64 64H320c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z"/></symbol>
     <symbol id="i-repeat" viewBox="0 0 512 512"><path d="M0 224c0 17.7 14.3 32 32 32s32-14.3 32-32c0-53 43-96 96-96H320v32c0 12.9 7.8 24.6 19.8 29.6s25.7 2.2 34.9-6.9l64-64c12.5-12.5 12.5-32.8 0-45.3l-64-64c-9.2-9.2-22.9-11.9-34.9-6.9S320 19.1 320 32V64H160C71.6 64 0 135.6 0 224zm512 64c0-17.7-14.3-32-32-32s-32 14.3-32 32c0 53-43 96-96 96H192V352c0-12.9-7.8-24.6-19.8-29.6s-25.7-2.2-34.9 6.9l-64 64c-12.5 12.5-12.5 32.8 0 45.3l64 64c9.2 9.2 22.9 11.9 34.9 6.9s19.8-16.6 19.8-29.6V448H352c88.4 0 160-71.6 160-160z"/></symbol>
@@ -960,6 +1106,31 @@
               <div id="countdownStatus" class="text-gray-500 mt-1 text-base"></div>
             </div>
           </div>
+        </section>
+
+        <!-- 考场纪律轮播区域 -->
+        <section id="disciplineCarousel" class="card border-t-4 border-primary discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
+          <div class="carousel-header">
+            <div class="carousel-title-wrap">
+              <h3 class="carousel-title">
+                <svg class="icon mr-2 text-primary" aria-hidden="true"><use href="#i-circle-exclamation"/></svg>考场纪律提示
+              </h3>
+              <span id="carouselCounter" class="carousel-counter" aria-live="off">1 / 5</span>
+            </div>
+            <div class="carousel-controls">
+              <button type="button" id="carouselPrevBtn" class="carousel-btn" aria-label="上一条纪律" title="上一条">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+              </button>
+              <button type="button" id="carouselToggleBtn" class="carousel-btn" aria-label="暂停轮播" aria-pressed="false" title="暂停轮播">
+                <svg class="icon" id="carouselToggleIcon" aria-hidden="true"><use href="#i-pause"/></svg>
+              </button>
+              <button type="button" id="carouselNextBtn" class="carousel-btn" aria-label="下一条纪律" title="下一条">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
+          <div id="carouselDots" class="carousel-dots" role="tablist" aria-label="选择纪律条目"></div>
         </section>
       </div>
     </main>
@@ -2094,6 +2265,188 @@
         });
       }
 
+      function initDisciplineCarousel() {
+        const container = document.getElementById('disciplineCarousel');
+        const slidesWrap = document.getElementById('carouselSlides');
+        const dotsWrap = document.getElementById('carouselDots');
+        const counterEl = document.getElementById('carouselCounter');
+        const prevBtn = document.getElementById('carouselPrevBtn');
+        const nextBtn = document.getElementById('carouselNextBtn');
+        const toggleBtn = document.getElementById('carouselToggleBtn');
+        const toggleIcon = document.getElementById('carouselToggleIcon');
+        if (!container || !slidesWrap || !dotsWrap) return;
+
+        const sourceItems = Array.from(document.querySelectorAll('#disciplineCollapse .discipline-item'));
+        if (sourceItems.length === 0) {
+          container.classList.add('hidden');
+          return;
+        }
+
+        const slides = [];
+        const dots = [];
+        const durations = [];
+        const total = sourceItems.length;
+
+        sourceItems.forEach((item, idx) => {
+          const numText = item.querySelector('.discipline-number')?.textContent.trim() || String(idx + 1);
+          const bodyText = item.querySelector('p')?.textContent.trim() || '';
+          durations.push(idx === 1 ? 24000 : 12000);
+
+          const slide = document.createElement('div');
+          slide.className = 'carousel-slide';
+          slide.id = `carousel-slide-${idx + 1}`;
+          slide.setAttribute('role', 'group');
+          slide.setAttribute('aria-roledescription', 'slide');
+          slide.setAttribute('aria-label', `第 ${idx + 1} 条，共 ${total} 条`);
+
+          const badge = document.createElement('span');
+          badge.className = 'discipline-number';
+          badge.textContent = numText;
+
+          const p = document.createElement('p');
+          p.textContent = bodyText;
+
+          slide.append(badge, p);
+          slidesWrap.appendChild(slide);
+          slides.push(slide);
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'carousel-dot';
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-controls', slide.id);
+          dot.setAttribute('aria-label', `查看第 ${idx + 1} 条纪律`);
+          dot.addEventListener('click', () => goTo(idx, true));
+          dotsWrap.appendChild(dot);
+          dots.push(dot);
+        });
+
+        const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+        let currentIndex = 0;
+        let userPaused = Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+        let hoverPaused = false;
+        let focusPaused = false;
+        let timer = null;
+        let startedAt = 0;
+        let remainingMs = durations[0];
+
+        function isPaused() {
+          return userPaused || hoverPaused || focusPaused || document.hidden;
+        }
+
+        function clearTimer() {
+          if (timer) {
+            clearTimeout(timer);
+            timer = null;
+          }
+        }
+
+        function updatePauseUI() {
+          container.classList.toggle('is-paused', isPaused());
+          toggleBtn.setAttribute('aria-pressed', String(userPaused));
+          toggleBtn.setAttribute('aria-label', userPaused ? '继续轮播' : '暂停轮播');
+          toggleBtn.title = userPaused ? '继续轮播' : '暂停轮播';
+          setSvgIcon(toggleIcon, userPaused ? 'play' : 'pause', 'icon');
+          slidesWrap.setAttribute('aria-live', isPaused() ? 'polite' : 'off');
+        }
+
+        function scheduleNext() {
+          clearTimer();
+          if (isPaused()) return;
+          startedAt = Date.now();
+          timer = setTimeout(() => {
+            goTo((currentIndex + 1) % total, false);
+          }, remainingMs);
+        }
+
+        function syncPlaybackState(resetTimer) {
+          if (resetTimer) {
+            remainingMs = durations[currentIndex];
+          }
+          if (isPaused()) {
+            if (timer) {
+              remainingMs = Math.max(200, remainingMs - (Date.now() - startedAt));
+              clearTimer();
+            }
+          } else {
+            scheduleNext();
+          }
+          updatePauseUI();
+        }
+
+        function goTo(index, isManual) {
+          currentIndex = ((index % total) + total) % total;
+          slides.forEach((slide, i) => {
+            const active = i === currentIndex;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', String(!active));
+          });
+          dots.forEach((dot, i) => {
+            const active = i === currentIndex;
+            dot.setAttribute('aria-selected', String(active));
+            dot.tabIndex = active ? 0 : -1;
+          });
+          if (counterEl) {
+            counterEl.textContent = `${currentIndex + 1} / ${total}`;
+          }
+          remainingMs = durations[currentIndex];
+          if (!isPaused()) {
+            scheduleNext();
+          } else if (isManual) {
+            updatePauseUI();
+          }
+        }
+
+        prevBtn.addEventListener('click', () => goTo(currentIndex - 1, true));
+        nextBtn.addEventListener('click', () => goTo(currentIndex + 1, true));
+        toggleBtn.addEventListener('click', () => {
+          userPaused = !userPaused;
+          syncPlaybackState(false);
+        });
+
+        container.addEventListener('mouseenter', () => {
+          hoverPaused = true;
+          syncPlaybackState(false);
+        });
+        container.addEventListener('mouseleave', () => {
+          hoverPaused = false;
+          syncPlaybackState(false);
+        });
+        container.addEventListener('focusin', () => {
+          focusPaused = true;
+          syncPlaybackState(false);
+        });
+        container.addEventListener('focusout', (e) => {
+          if (!container.contains(e.relatedTarget)) {
+            focusPaused = false;
+            syncPlaybackState(false);
+          }
+        });
+        container.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            goTo(currentIndex - 1, true);
+          } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            goTo(currentIndex + 1, true);
+          }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+          syncPlaybackState(false);
+        });
+
+        if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
+          reducedMotionQuery.addEventListener('change', (e) => {
+            userPaused = e.matches;
+            syncPlaybackState(false);
+          });
+        }
+
+        goTo(0, false);
+        updatePauseUI();
+      }
+
       function init() {
         cacheDom();
         initThemeSwatches();
@@ -2104,6 +2457,7 @@
         updateFooterYear(true);
         updateAllClocks();
         setDiscipline(false);
+        initDisciplineCarousel();
         initAudioControls();
         initTimeSync();
         scheduleAutoRefresh();
