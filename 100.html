@@ -219,35 +219,81 @@
     /* ==================== 页脚 ==================== */
     .footer {
       text-align: center;
-      color: var(--brand-color);
-      padding: 12px 0;
-      font-size: 0.9rem;
+      padding: 0.75rem 0 1.25rem;
+      font-size: 0.8rem;
+      color: #64748b;
     }
 
     .footer-content {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
       flex-wrap: wrap;
+      gap: 0.35rem 0.65rem;
+      padding: 0.4rem 0.95rem 0.4rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
 
     .footer-link {
-      color: inherit;
-      text-decoration: none;
-      transition: all var(--transition-fast);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 0.4rem;
+      color: #475569;
+      text-decoration: none;
       font-weight: 500;
+      white-space: nowrap;
+      transition: color var(--transition-fast);
+    }
+
+    .footer-icon-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--brand-color);
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    .footer-link .icon {
+      font-size: 0.88em;
+      color: var(--brand-color);
+      opacity: 0.85;
+    }
+
+    .footer-icon-badge .icon {
+      font-size: 0.75rem;
+      opacity: 1;
     }
 
     .footer-link:hover {
-      text-decoration: underline;
+      color: var(--brand-color);
     }
 
-    .separator {
-      opacity: 0.4;
+    .footer-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.1);
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 480px) {
+      .footer-content {
+        border-radius: 1rem;
+        padding: 0.5rem 0.9rem;
+      }
+
+      .footer-sep {
+        display: none;
+      }
     }
 
     /* ==================== 时间显示 ==================== */
@@ -442,8 +488,360 @@
       .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
+    /* ===== 考试科目与考试时间（紧凑横排布局） ===== */
     .card.exam-info-card {
-      padding: 0.75rem;
+      padding: 0.625rem 0.75rem;
+    }
+
+    .exam-info-form {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    .exam-subject-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: grid;
+      align-items: stretch;
+    }
+
+    .exam-subject-wrap > input.exam-field-control,
+    .exam-subject-sizer {
+      grid-area: 1 / 1;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 3.2vw, 1.55rem);
+      line-height: 1;
+      letter-spacing: inherit;
+    }
+
+    .exam-subject-wrap > input.exam-field-control {
+      min-width: 0;
+      width: 100%;
+    }
+
+    .exam-subject-sizer {
+      visibility: hidden;
+      pointer-events: none;
+      white-space: pre;
+      padding: 0 1.25rem;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .exam-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    @media (min-width: 768px) {
+      .exam-info-form {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+      }
+
+      .exam-field.exam-field-subject {
+        flex: 0 1 auto;
+        min-width: calc(50% - 0.375rem);
+      }
+
+      .exam-field.exam-field-time {
+        flex: 1 0 auto;
+        min-width: fit-content;
+      }
+    }
+
+    .exam-field-row {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      height: 3.125rem;
+      border-radius: 0.5rem;
+      transition: box-shadow var(--transition-fast);
+    }
+
+    @media (min-width: 768px) {
+      .exam-field-row {
+        height: 3.375rem;
+      }
+    }
+
+    .exam-field-row:focus-within {
+      box-shadow: 0 0 0 3px var(--accent-focus);
+    }
+
+    .exam-field-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0 0.875rem;
+      background: var(--brand-color);
+      color: #fff;
+      font-size: clamp(0.95rem, 2.2vw, 1.125rem);
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1.5px solid var(--brand-color);
+      border-radius: 0.5rem 0 0 0.5rem;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .exam-field-label .icon {
+      font-size: 0.95em;
+    }
+
+    .exam-field-control {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 100%;
+      border: 1.5px solid rgb(var(--brand-rgb) / 0.28);
+      border-left: 0;
+      border-radius: 0 0.5rem 0.5rem 0;
+      background: #fff;
+      color: var(--brand-color);
+      font-weight: 700;
+      font-size: clamp(1.15rem, 3.2vw, 1.55rem);
+      line-height: 1;
+      text-align: center;
+      outline: none;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .exam-field-control:focus,
+    .exam-field-control:focus-within {
+      border-color: var(--brand-color);
+    }
+
+    input.exam-field-control {
+      width: 100%;
+      padding: 0 0.75rem;
+    }
+
+    .exam-time-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.1rem;
+      padding: 0 0.75rem;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+      -webkit-user-select: none;
+      white-space: nowrap;
+    }
+
+    .exam-time-control .custom-select-btn {
+      font-size: inherit;
+      font-weight: 700;
+      line-height: 1;
+      padding: 0.25rem 0.22rem;
+      border-radius: 0.375rem;
+      font-variant-numeric: tabular-nums;
+      transition: background-color var(--transition-fast);
+    }
+
+    .exam-time-control .custom-select-btn:hover,
+    .exam-time-control .custom-select-btn:focus-visible {
+      background-color: var(--accent-soft);
+      outline: none;
+    }
+
+    .exam-time-sep {
+      font-size: inherit;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .exam-time-range-sep {
+      font-size: 0.9em;
+      font-weight: 700;
+      line-height: 1;
+      margin: 0 0.35rem;
+      opacity: 0.65;
+    }
+
+    .exam-field #timeError {
+      margin-top: 0.3rem;
+    }
+
+    /* ===== 当前北京时间与考试剩余时间卡片（极简对称设计） ===== */
+    .clocks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.875rem;
+    }
+
+    @media (min-width: 768px) {
+      .clocks-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card.clock-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.125rem 1.25rem 1rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+      transition: box-shadow var(--transition-normal), border-color var(--transition-normal);
+    }
+
+    .card.clock-card--countdown {
+      background: linear-gradient(180deg, #fff 0%, rgb(var(--brand-rgb) / 0.035) 100%);
+      border-color: rgb(var(--brand-rgb) / 0.14);
+    }
+
+    .clock-card-title {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .clock-card--countdown .clock-card-title {
+      color: rgb(var(--brand-rgb) / 0.85);
+    }
+
+    .clock-card-title .icon {
+      margin-right: 0 !important;
+      font-size: 0.95rem;
+    }
+
+    .clock-card-title .icon:not(.text-red-500):not(.text-green-500) {
+      color: currentColor;
+    }
+
+    .clock-digits {
+      font-size: clamp(3.1rem, 7.2vw, 5rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      color: #1d1d1f;
+      padding: 0.65rem 0 0.55rem;
+      margin: 0;
+    }
+
+    .clock-card--countdown .clock-digits:not(.text-accent):not(.text-red-500):not(.text-green-500) {
+      color: var(--brand-color);
+    }
+
+    .clock-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.5rem;
+      min-height: 1.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #64748b;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .clock-meta-sep {
+      opacity: 0.35;
+      user-select: none;
+    }
+
+    .clock-meta #syncStatus {
+      margin-left: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .clock-meta .sync-indicator {
+      padding: 0;
+      background: transparent !important;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #64748b;
+    }
+
+    .clock-meta .sync-indicator.success .icon {
+      color: #10b981;
+    }
+
+    .clock-meta .sync-indicator.warning {
+      color: #d97706;
+    }
+
+    .clock-meta .sync-indicator.error {
+      color: #ef4444;
+    }
+
+    .clock-sync-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.375rem;
+      border: 0;
+      background: transparent;
+      color: var(--brand-color);
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0.85;
+      transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    }
+
+    .clock-sync-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      opacity: 1;
+    }
+
+    .clock-sync-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .clock-alert {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card.clock-card {
+        padding: 0.95rem 0.875rem 0.85rem;
+      }
+
+      .clock-digits {
+        font-size: clamp(2.6rem, 13vw, 3.6rem);
+        padding: 0.5rem 0 0.45rem;
+      }
+
+      .clock-meta {
+        font-size: 0.82rem;
+      }
     }
 
     /* ===== 自定义下拉框（Popover + CSS Anchor Positioning） ===== */
@@ -578,43 +976,91 @@
       50% { border-top-color: #f87171; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 -4px 15px 2px rgba(239, 68, 68, 0.3); }
     }
 
+    /* ===== 考场纪律展开面板（有序平衡卡片） ===== */
+    .discipline-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .discipline-panel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+      }
+
+      .discipline-item:nth-child(1),
+      .discipline-item:nth-child(2),
+      .discipline-item:nth-child(5) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .discipline-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.68rem 1rem 0.68rem 1.05rem;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: #fff;
+      box-shadow: inset 3px 0 0 var(--brand-color), 0 1px 6px rgba(0, 0, 0, 0.03);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .discipline-item:hover {
+      background: #fcfcfd;
+      border-color: rgb(var(--brand-rgb) / 0.22);
+      box-shadow: inset 3px 0 0 var(--brand-color), 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
     .discipline-number {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 1.5rem;
-      height: 1.5rem;
+      width: 1.55rem;
+      height: 1.55rem;
+      margin: 0;
       border-radius: 9999px;
-      color: #fff;
-      font-size: 0.75rem;
-      margin-right: 0.75rem;
+      background: var(--accent-soft);
+      color: var(--brand-color);
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
       flex-shrink: 0;
-      background: var(--brand-color);
-      font-weight: 600;
-    }
-
-    /* ===== 考试纪律条目 ===== */
-    .discipline-item {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      padding: 12px 16px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid #eef2f6;
-      transition: all 0.2s ease;
-    }
-
-    .discipline-item:hover {
-      background: #f1f5f9;
-      border-color: #dbe4ee;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .discipline-item p {
-      line-height: 1.7;
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      line-height: 1.65;
+      letter-spacing: 0.01em;
       color: #334155;
-      font-size: 1rem;
-      text-align: justify;
+      font-size: clamp(0.92rem, 1.3vw, 0.98rem);
+      font-weight: 500;
+      text-align: left;
+    }
+
+    @media (max-width: 480px) {
+      .discipline-item {
+        gap: 0.6rem;
+        padding: 0.65rem 0.85rem 0.65rem 0.9rem;
+      }
+
+      .discipline-number {
+        width: 1.4rem;
+        height: 1.4rem;
+        font-size: 0.74rem;
+      }
+
+      .discipline-item p {
+        font-size: 0.9rem;
+      }
     }
 
     #toggleDisciplineIcon {
@@ -873,11 +1319,9 @@
       }
     }
 
-    /* ===== 白色卡片内部的按钮与文本输入框：取消圆角 ===== */
+    /* ===== 白色卡片内部的旧式标题条与输入框：取消圆角 ===== */
     .card .title-btn,
-    .card .form-input,
-    .card #examTimeContainer,
-    .card .custom-select-btn {
+    .card .form-input {
       border-radius: 0;
     }
 
@@ -905,161 +1349,62 @@
       margin-top: 0.75rem;
     }
 
-    /* ===== 考场纪律轮播区域 ===== */
-    .discipline-carousel {
+    /* ===== 考场纪律轮播区域（横幅公告栏设计） ===== */
+    .card.discipline-carousel {
       position: relative;
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      align-items: stretch;
       overflow: hidden;
-      border: 2px dashed var(--brand-color);
-      background-color: #fff;
-      box-shadow: none;
-      padding: 8px 0.75rem 10px;
+      padding: 0;
+      border-radius: 1rem;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
     }
 
-    .carousel-header {
+    .carousel-aside {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin-bottom: 6px;
-    }
-
-    .carousel-title {
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-      font-weight: 600;
+      gap: 0.2rem;
+      padding: 0.85rem 0.5rem;
+      background: var(--brand-color);
       color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0;
-      padding: 0 4px 0 0;
-      white-space: nowrap;
-      text-align: center;
-    }
-
-    .carousel-badge .icon,
-    #carouselToggleBtn .icon {
-      width: 13px;
-      height: 13px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .carousel-badge {
-      width: 22px;
-      height: 22px;
-      margin-right: 0.35rem;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .carousel-index-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin-left: 0.35rem;
-      border-radius: 9999px;
-      background: #fff;
-      color: var(--brand-color);
-      font-size: 0.78rem;
-      font-weight: 700;
+      font-size: 2rem;
+      font-weight: 800;
       line-height: 1;
-      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
     }
 
-    .carousel-controls {
+    .carousel-title {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex-wrap: wrap;
-      gap: 4px;
-      padding: 2px 4px;
-      border-radius: 9999px;
-      background: var(--brand-color);
-      border: 1px solid var(--brand-color);
-      box-shadow: 0 2px 10px var(--brand-color-glow);
-      max-width: 100%;
-    }
-
-    .carousel-divider {
-      width: 1px;
-      height: 14px;
-      background: rgba(255, 255, 255, 0.3);
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 480px) {
-      .carousel-controls {
-        border-radius: 16px;
-        padding: 3px 5px;
-        gap: 3px;
-      }
-
-      .carousel-title {
-        padding-inline: 4px;
-      }
-    }
-
-    .carousel-btn {
-      width: 24px;
-      height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 9999px;
-      border: 0;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 0.65rem;
-      cursor: pointer;
-      transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast), transform 0.15s ease;
-    }
-
-    .carousel-btn:active {
-      transform: scale(0.92);
-    }
-
-    #carouselToggleBtn,
-    #carouselToggleBtn[aria-pressed="true"] {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-    }
-
-    @media (hover: hover) {
-      .carousel-btn:not(#carouselToggleBtn):hover {
-        background: rgba(255, 255, 255, 0.22);
-        color: #fff;
-      }
-
-      #carouselToggleBtn:hover,
-      #carouselToggleBtn[aria-pressed="true"]:hover {
-        background: rgba(255, 255, 255, 0.32);
-      }
-    }
-
-    .carousel-btn:focus-visible,
-    .carousel-dot:focus-visible {
-      outline: 2px solid #fff;
-      outline-offset: 2px;
+      gap: 0.2rem;
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
     }
 
     .carousel-slides {
       display: grid;
       width: 100%;
       align-items: center;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: #fff;
-      border: 1px solid rgb(var(--brand-rgb) / 0.25);
+      padding: 0.95rem 1.5rem;
+      background: transparent;
+      border: 0;
     }
 
     .carousel-slide {
@@ -1067,7 +1412,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
       width: 100%;
       margin-inline: auto;
       padding: 0;
@@ -1085,72 +1429,167 @@
       pointer-events: auto;
     }
 
-    .carousel-slide .discipline-number {
-      margin-right: 0;
-      width: 2rem;
-      height: 2rem;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--brand-color);
-      background: var(--accent-soft);
-      border: 1px solid rgb(var(--brand-rgb) / 0.22);
-    }
-
     .carousel-slide p {
+      width: fit-content;
+      max-width: 100%;
       margin: 0;
-      line-height: 1.5;
-      color: #374151;
-      font-weight: 600;
-      font-size: clamp(1.125rem, 2.4vw, 1.45rem);
+      line-height: 1.75;
+      letter-spacing: 0.015em;
+      color: #1e293b;
+      font-weight: 500;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
       text-align: left;
+      word-break: break-word;
     }
 
-    @media (max-width: 480px) {
-      .discipline-carousel {
-        padding: 8px 0.75rem;
-      }
+    .carousel-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.75rem 0.95rem;
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+      background: #fafafa;
+      flex-shrink: 0;
+    }
 
-      .carousel-slides {
-        padding: 8px 10px;
-      }
+    .carousel-nav-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
 
-      .carousel-slide {
-        align-items: flex-start;
-        gap: 8px;
-      }
+    .carousel-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      background: #fff;
+      color: #64748b;
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform 0.15s ease;
+    }
 
-      .carousel-slide .discipline-number {
-        width: 1.5rem;
-        height: 1.5rem;
-        font-size: 0.78rem;
-        margin-top: 2px;
+    .carousel-btn:active {
+      transform: scale(0.92);
+    }
+
+    #carouselToggleBtn .icon {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    #carouselToggleBtn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: rgb(var(--brand-rgb) / 0.25);
+      color: var(--brand-color);
+    }
+
+    @media (hover: hover) {
+      .carousel-btn:hover {
+        background: var(--accent-soft);
+        border-color: rgb(var(--brand-rgb) / 0.25);
+        color: var(--brand-color);
       }
+    }
+
+    .carousel-btn:focus-visible,
+    .carousel-dot:focus-visible {
+      outline: 2px solid var(--brand-color);
+      outline-offset: 2px;
     }
 
     .carousel-dots {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0;
-      padding: 0 2px;
+      gap: 3px;
     }
 
     .carousel-dot {
-      box-sizing: border-box;
-      width: 22px;
-      height: 20px;
-      padding: 6px 7px;
+      box-sizing: content-box;
+      width: 6px;
+      height: 6px;
+      padding: 4px 2px;
       border: 0;
       border-radius: 9999px;
-      background-color: rgba(255, 255, 255, 0.45);
+      background-color: rgba(0, 0, 0, 0.15);
       background-clip: content-box;
       cursor: pointer;
       transition: background-color 0.25s ease, width 0.25s ease;
     }
 
     .carousel-dot[aria-current="true"] {
-      width: 30px;
-      background-color: #fff;
+      width: 16px;
+      background-color: var(--brand-color);
+    }
+
+    @media (max-width: 640px) {
+      .card.discipline-carousel {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+          "aside controls"
+          "slides slides";
+      }
+
+      .carousel-aside {
+        grid-area: aside;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 0.5rem;
+        padding: 0.55rem 0.9rem;
+      }
+
+      .carousel-index-badge {
+        font-size: 1.25rem;
+      }
+
+      .carousel-title {
+        font-size: 0.85rem;
+        letter-spacing: 0.04em;
+      }
+
+      .carousel-controls {
+        grid-area: controls;
+        flex-direction: row;
+        gap: 0.5rem;
+        padding: 0.45rem 0.75rem;
+        border-left: 0;
+        background: var(--brand-color);
+      }
+
+      .carousel-dots {
+        display: none;
+      }
+
+      .carousel-btn {
+        width: 26px;
+        height: 26px;
+        border-color: rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+      }
+
+      #carouselToggleBtn[aria-pressed="true"] {
+        background: #fff;
+        border-color: #fff;
+        color: var(--brand-color);
+      }
+
+      .carousel-slides {
+        grid-area: slides;
+        padding: 0.85rem 1rem 0.95rem;
+      }
     }
 
     /* 减少动画偏好 */
@@ -1256,7 +1695,7 @@
           <div id="disciplineMessage" class="text-red-500 text-center text-sm mb-3 hidden" role="alert" aria-live="assertive"></div>
 
           <div id="disciplineCollapse" class="discipline-collapse" inert aria-hidden="true">
-            <div class="space-y-2">
+            <div class="discipline-panel">
               <div class="discipline-item">
                 <span class="discipline-number">1</span>
                 <p>考生须自觉服从监考老师管理，严禁扰乱考场秩序。</p>
@@ -1283,39 +1722,46 @@
 
         <!-- 考试信息设置区域 -->
         <section class="card exam-info-card">
-          <form id="examForm" class="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-3">
+          <form id="examForm" class="exam-info-form">
             <!-- 考试科目输入 -->
-            <div class="input-container">
-              <label for="examSubject" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
-                <svg class="icon mr-2" aria-hidden="true"><use href="#i-book"/></svg>考试科目
-              </label>
-              <input type="text" id="examSubject" class="form-input text-[clamp(1.2rem,5vw,1.8rem)]">
+            <div class="exam-field exam-field-subject">
+              <div class="exam-field-row">
+                <label for="examSubject" class="exam-field-label">
+                  <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>考试科目</span>
+                </label>
+                <div class="exam-subject-wrap">
+                  <span id="examSubjectSizer" class="exam-subject-sizer" aria-hidden="true"></span>
+                  <input type="text" id="examSubject" class="exam-field-control" size="1">
+                </div>
+              </div>
             </div>
 
             <!-- 考试时间输入 -->
-            <div class="input-container">
-              <span id="examTimeLabel" class="title-btn btn--brand h-16 text-[clamp(1.2rem,5vw,1.8rem)]">
-                <svg class="icon mr-2" aria-hidden="true"><use href="#i-clock"/></svg>考试时间
-              </span>
-              <div id="examTimeContainer" role="group" aria-labelledby="examTimeLabel" aria-describedby="timeError" class="w-full h-16 px-2 border border-gray-300 rounded-b-lg transition-smooth outline-none font-bold text-center flex items-center justify-center gap-0 bg-white select-none">
-                <div class="custom-select-wrap relative inline-flex" data-field="startHour">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="startHourPopup" aria-label="开始小时" data-value="09">09</button>
-                  <div id="startHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
-                </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold" aria-hidden="true">:</span>
-                <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="startMinutePopup" aria-label="开始分钟" data-value="00">00</button>
-                  <div id="startMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
-                </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold mx-1" aria-hidden="true">–</span>
-                <div class="custom-select-wrap relative inline-flex" data-field="endHour">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="endHourPopup" aria-label="结束小时" data-value="09">09</button>
-                  <div id="endHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
-                </div>
-                <span class="text-[clamp(1.2rem,4vw,1.8rem)] font-bold" aria-hidden="true">:</span>
-                <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
-                  <button type="button" class="custom-select-btn bg-transparent text-center text-[clamp(1.2rem,4vw,1.8rem)] font-bold outline-none cursor-pointer border-none px-0 py-0 leading-none" popovertarget="endMinutePopup" aria-label="结束分钟" data-value="00">00</button>
-                  <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+            <div class="exam-field exam-field-time">
+              <div class="exam-field-row">
+                <span id="examTimeLabel" class="exam-field-label">
+                  <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>考试时间</span>
+                </span>
+                <div id="examTimeContainer" role="group" aria-labelledby="examTimeLabel" aria-describedby="timeError" class="exam-field-control exam-time-control">
+                  <div class="custom-select-wrap relative inline-flex" data-field="startHour">
+                    <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="startHourPopup" aria-label="开始小时" data-value="09">09</button>
+                    <div id="startHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                  </div>
+                  <span class="exam-time-sep" aria-hidden="true">:</span>
+                  <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
+                    <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="startMinutePopup" aria-label="开始分钟" data-value="00">00</button>
+                    <div id="startMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                  </div>
+                  <span class="exam-time-range-sep" aria-hidden="true">–</span>
+                  <div class="custom-select-wrap relative inline-flex" data-field="endHour">
+                    <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="endHourPopup" aria-label="结束小时" data-value="09">09</button>
+                    <div id="endHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                  </div>
+                  <span class="exam-time-sep" aria-hidden="true">:</span>
+                  <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
+                    <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="endMinutePopup" aria-label="结束分钟" data-value="00">00</button>
+                    <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                  </div>
                 </div>
               </div>
               <div id="timeError" class="text-danger text-xs hidden text-center" role="alert" aria-live="polite">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
@@ -1325,71 +1771,65 @@
         </section>
 
         <!-- 时钟显示区域 -->
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section class="clocks-grid" aria-label="时间与倒计时">
           <!-- 当前时间卡片 -->
-          <div id="currentTimeCard" class="card border-t-4 border-primary">
-            <div class="text-center">
-              <h2 class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center flex-wrap">
-                <svg class="icon mr-2 text-primary" aria-hidden="true"><use href="#i-clock"/></svg>当前北京时间
-                <span id="syncStatus" class="ml-2">
-                  <span class="sync-indicator warning">
-                    <svg class="icon icon-spin mr-1" aria-hidden="true"><use href="#i-spinner"/></svg> 同步中…
-                  </span>
+          <div id="currentTimeCard" class="card clock-card">
+            <h2 class="clock-card-title">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>当前北京时间</span>
+            </h2>
+            <div id="currentTime" class="clock-digits" role="timer" aria-label="当前北京时间"></div>
+            <div class="clock-meta">
+              <span id="currentDate"></span>
+              <span class="clock-meta-sep" aria-hidden="true">·</span>
+              <span id="syncStatus">
+                <span class="sync-indicator warning">
+                  <svg class="icon icon-spin mr-1" aria-hidden="true"><use href="#i-spinner"/></svg> 同步中…
                 </span>
-                <button id="syncNowBtn" type="button" class="ml-2 text-xs text-primary hover:text-primary/80 transition-smooth bg-transparent border-none cursor-pointer" title="立即同步">
-                  <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg> 立即同步
-                </button>
-              </h2>
-              <div class="time-glow">
-                <div id="currentTime" class="text-[clamp(3rem,12vw,5rem)] font-bold text-gray-800 tabular-nums" role="timer" aria-label="当前北京时间"></div>
-              </div>
-              <div id="currentDate" class="text-gray-500 mt-1 text-base"></div>
-              <div id="localTimeWarning" class="hidden mt-2 text-sm text-warning" role="status" aria-live="polite">
-                <svg class="icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
-                <span>使用本机时间，可能存在误差</span>
-              </div>
-              <div id="syncErrorMessage" class="hidden mt-2 text-sm text-danger" role="alert" aria-live="assertive"></div>
+              </span>
+              <button id="syncNowBtn" type="button" class="clock-sync-btn" title="立即同步">
+                <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg> 立即同步
+              </button>
             </div>
+            <div id="localTimeWarning" class="clock-alert text-warning hidden" role="status" aria-live="polite">
+              <svg class="icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
+              <span>使用本机时间，可能存在误差</span>
+            </div>
+            <div id="syncErrorMessage" class="clock-alert text-danger hidden" role="alert" aria-live="assertive"></div>
           </div>
 
           <!-- 剩余时间卡片 -->
-          <div id="countdownCard" class="card border-t-4 border-primary">
-            <div class="text-center">
-              <h2 id="countdownTitle" class="text-base font-semibold mb-2 text-gray-700 flex items-center justify-center">
-                <svg class="icon mr-2 text-primary" id="countdownIcon" aria-hidden="true"><use href="#i-hourglass-half"/></svg><span id="countdownHeader">考试剩余时间</span>
-              </h2>
-              <div class="time-glow">
-                <div id="countdown" class="text-[clamp(3rem,12vw,5rem)] font-bold text-primary tabular-nums" role="timer" aria-label="考试倒计时"></div>
-              </div>
-              <div id="countdownStatus" class="text-gray-500 mt-1 text-base"></div>
+          <div id="countdownCard" class="card clock-card clock-card--countdown">
+            <h2 id="countdownTitle" class="clock-card-title">
+              <svg class="icon text-primary" id="countdownIcon" aria-hidden="true"><use href="#i-hourglass-half"/></svg><span id="countdownHeader">考试剩余时间</span>
+            </h2>
+            <div id="countdown" class="clock-digits text-primary" role="timer" aria-label="考试倒计时"></div>
+            <div class="clock-meta">
+              <span id="countdownStatus"></span>
             </div>
           </div>
         </section>
 
         <!-- 考场纪律轮播区域 -->
         <section id="disciplineCarousel" class="card discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
-          <div class="carousel-header">
-            <div class="carousel-controls">
-              <h2 class="carousel-title">
-                <span class="carousel-badge" aria-hidden="true">
-                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
-                </span>考场纪律<span id="carouselIndexBadge" class="carousel-index-badge" aria-hidden="true">1</span>
-              </h2>
-              <span class="carousel-divider" aria-hidden="true"></span>
+          <div class="carousel-aside">
+            <span id="carouselIndexBadge" class="carousel-index-badge" aria-hidden="true">1</span>
+            <h2 class="carousel-title">考场纪律</h2>
+          </div>
+          <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
+          <div class="carousel-controls">
+            <div class="carousel-nav-row">
               <button type="button" id="carouselPrevBtn" class="carousel-btn" aria-label="上一条纪律" title="上一条">
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
               </button>
-              <nav id="carouselDots" class="carousel-dots" aria-label="选择纪律条目"></nav>
-              <button type="button" id="carouselNextBtn" class="carousel-btn" aria-label="下一条纪律" title="下一条">
-                <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-              </button>
-              <span class="carousel-divider" aria-hidden="true"></span>
               <button type="button" id="carouselToggleBtn" class="carousel-btn" aria-label="暂停轮播" aria-pressed="false" title="暂停轮播">
                 <svg class="icon" id="carouselToggleIcon" aria-hidden="true"><use href="#i-carousel-pause"/></svg>
               </button>
+              <button type="button" id="carouselNextBtn" class="carousel-btn" aria-label="下一条纪律" title="下一条">
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
             </div>
+            <nav id="carouselDots" class="carousel-dots" aria-label="选择纪律条目"></nav>
           </div>
-          <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
           <p id="carouselStatus" class="visually-hidden" role="status" aria-live="polite"></p>
         </section>
       </div>
@@ -1397,10 +1837,14 @@
 
     <footer class="footer">
       <div class="footer-content">
-        <span><a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg> © <span id="footerYear">2026</span> 学府路1号 xuefulu.ai</a></span>
-        <span class="separator" aria-hidden="true">|</span>
+        <a href="https://xuefulu.ai" class="footer-link" target="_blank" rel="noopener noreferrer">
+          <span class="footer-icon-badge" aria-hidden="true"><svg class="icon"><use href="#i-graduation-cap"/></svg></span>
+          <span>© <span id="footerYear">2026</span> 学府路 1 号 xuefulu.ai</span>
+        </a>
+        <span class="footer-sep" aria-hidden="true"></span>
         <a href="mailto:ai@xuefulu.ai" class="footer-link">
-          <svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg> ai@xuefulu.ai
+          <svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg>
+          <span>ai@xuefulu.ai</span>
         </a>
       </div>
     </footer>
@@ -2395,9 +2839,17 @@
       }
 
       function initExamSubject() {
+        const sizer = document.getElementById('examSubjectSizer');
+        const syncSubjectWidth = () => {
+          if (sizer) sizer.textContent = DOM.examSubject.value;
+        };
         const savedSubject = loadExamSubject();
         if (savedSubject) DOM.examSubject.value = savedSubject;
-        DOM.examSubject.addEventListener('input', function () { saveExamSubject(this.value.trim()); });
+        syncSubjectWidth();
+        DOM.examSubject.addEventListener('input', function () {
+          syncSubjectWidth();
+          saveExamSubject(this.value.trim());
+        });
       }
 
       function populateTimeSelects() {
