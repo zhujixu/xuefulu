@@ -1444,11 +1444,11 @@
 
     .carousel-controls {
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
-      padding: 0.75rem 0.95rem;
+      gap: 0.5rem;
+      padding: 0.65rem 0.75rem;
       border-left: 1px solid rgba(0, 0, 0, 0.05);
       background: #fafafa;
       flex-shrink: 0;
@@ -1456,8 +1456,14 @@
 
     .carousel-nav-row {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       gap: 0.25rem;
+    }
+
+    #carouselPrevBtn .icon,
+    #carouselNextBtn .icon {
+      transform: rotate(90deg);
     }
 
     .carousel-btn {
@@ -1511,6 +1517,7 @@
 
     .carousel-dots {
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 3px;
@@ -1520,17 +1527,17 @@
       box-sizing: content-box;
       width: 6px;
       height: 6px;
-      padding: 4px 2px;
+      padding: 2px 4px;
       border: 0;
       border-radius: 9999px;
       background-color: rgba(0, 0, 0, 0.15);
       background-clip: content-box;
       cursor: pointer;
-      transition: background-color 0.25s ease, width 0.25s ease;
+      transition: background-color 0.25s ease, height 0.25s ease;
     }
 
     .carousel-dot[aria-current="true"] {
-      width: 16px;
+      height: 16px;
       background-color: var(--brand-color);
     }
 
@@ -1566,6 +1573,15 @@
         padding: 0.45rem 0.75rem;
         border-left: 0;
         background: var(--brand-color);
+      }
+
+      .carousel-nav-row {
+        flex-direction: row;
+      }
+
+      #carouselPrevBtn .icon,
+      #carouselNextBtn .icon {
+        transform: none;
       }
 
       .carousel-dots {
@@ -3216,10 +3232,10 @@
           }
         });
         container.addEventListener('keydown', (e) => {
-          if (e.key === 'ArrowLeft') {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
             e.preventDefault();
             goTo(currentIndex - 1, true);
-          } else if (e.key === 'ArrowRight') {
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
             e.preventDefault();
             goTo(currentIndex + 1, true);
           }
