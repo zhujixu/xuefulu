@@ -1902,18 +1902,6 @@
       };
       const TIME_SOURCES = [
         {
-          name: '学府路 1 号',
-          url: '/api/time',
-          method: 'GET',
-          async parse(res) {
-            const data = await res.json();
-            const raw = Number(data && data.t);
-            if (!Number.isFinite(raw)) return null;
-            const serverTime = raw < 1e12 ? Math.round(raw * 1000) : raw;
-            return { serverTime, precision: 'ms' };
-          }
-        },
-        {
           name: '京东',
           url: 'https://api.m.jd.com/',
           method: 'HEAD',
@@ -1934,6 +1922,18 @@
             const data = await res.json();
             const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
             return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
+          }
+        },
+        {
+          name: '学府路 1 号',
+          url: 'https://xuefulu.ai/api/time',
+          method: 'GET',
+          async parse(res) {
+            const data = await res.json();
+            const raw = Number(data && data.t);
+            if (!Number.isFinite(raw)) return null;
+            const serverTime = raw < 1e12 ? Math.round(raw * 1000) : raw;
+            return { serverTime, precision: 'ms' };
           }
         }
       ];
