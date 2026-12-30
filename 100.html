@@ -85,7 +85,7 @@
       background: var(--page-bg);
       color: var(--text-primary);
       min-height: 100dvh;
-      padding: clamp(6px, 1.5vw, 12px) clamp(10px, 3vw, 20px) 0;
+      padding: 0 clamp(10px, 3vw, 20px) 0;
       overflow-x: hidden;
       line-height: 1.6;
     }
@@ -642,124 +642,197 @@
     .discipline-actions {
       display: flex;
       flex-wrap: wrap;
-      align-items: stretch;
-      justify-content: center;
+      align-items: center;
+      justify-content: space-between;
       width: 100%;
       max-width: 100%;
       margin-inline: auto;
-      gap: 8px;
-      padding: 5px;
-      border-radius: 9px;
+      gap: 12px 16px;
+      padding: 10px 16px;
+      border-radius: 0.75rem;
       background: #fff;
-      border: 1px solid rgba(9, 14, 22, 0.1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+      border: 1px solid var(--border-subtle);
     }
 
-    .discipline-actions .toolbar-logo {
+    .toolbar-brand {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      padding: 0 10px 0 8px;
-      font-size: 36px;
+      gap: 10px;
+      text-decoration: none;
+      color: #1f2937;
+      padding: 4px 6px;
+      border-radius: 10px;
+      transition: background-color var(--transition-fast);
+      flex-shrink: 0;
+    }
+
+    .toolbar-brand:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    .toolbar-logo-icon {
+      font-size: 48px;
       line-height: 1;
       color: var(--brand-color);
       filter: drop-shadow(0 0 6px var(--brand-color-glow));
-    }
-
-    .discipline-actions .toolbar-logo .icon {
       animation: pulse 2s ease-in-out infinite;
     }
 
-    .discipline-actions :is(button, a) {
-      appearance: none;
-      cursor: pointer;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 640;
-      line-height: 1.5;
-      padding: 5px 15px;
-      border-radius: 7px;
-      align-content: center;
-      text-align: center;
-      text-decoration: none;
+    .toolbar-brand-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
       white-space: nowrap;
-      background: transparent;
-      border: 0;
-      color: #414c58;
     }
 
-    @media (hover: hover) {
-      .discipline-actions a:not(.toolbar-logo):hover,
-      .discipline-actions button:not(:disabled):not([data-theme-choice]):hover {
-        background: var(--accent-hover);
-        color: #fff;
-      }
-
-      .discipline-actions .toolbar-logo:hover {
-        background: var(--accent-soft);
-      }
+    .toolbar-brand-text .brand-accent {
+      font-weight: 900;
     }
 
-    .discipline-actions .home-link,
-    .discipline-actions button:not([data-theme-choice]) {
-      background: var(--accent);
-      color: #fff;
-    }
-
-    .discipline-actions button[aria-expanded="true"],
-    .discipline-actions button[data-state="playing"] {
-      background: var(--accent-hover);
-      box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
-    }
-
-    .discipline-actions .home-link .domain-highlight {
+    .domain-highlight {
       display: inline-block;
       color: #111827;
       background: #fde047;
-      padding: 3px 8px;
-      border-radius: 5px;
-      line-height: 1.25;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 9999px;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
     }
 
-    .discipline-actions button:disabled {
-      opacity: 0.5;
+    .toolbar-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f5f3ef;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+    }
+
+    .toolbar-nav :is(button, a) {
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 7px 14px;
+      border-radius: 7px;
+      text-decoration: none;
+      white-space: nowrap;
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      color: #374151;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform 0.15s ease;
+    }
+
+    .toolbar-nav :is(button, a):active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    @media (hover: hover) {
+      .toolbar-nav a:hover,
+      .toolbar-nav button:not(:disabled):hover {
+        background: var(--accent-soft);
+        color: var(--brand-color);
+        border-color: rgb(var(--brand-rgb) / 0.25);
+        box-shadow: 0 2px 6px var(--accent-soft);
+      }
+    }
+
+    .toolbar-nav button[aria-expanded="true"],
+    .toolbar-nav button[data-state="playing"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 2px 8px var(--brand-color-glow);
+    }
+
+    @media (hover: hover) {
+      .toolbar-nav button[aria-expanded="true"]:hover,
+      .toolbar-nav button[data-state="playing"]:hover {
+        background: var(--accent-hover);
+        color: #fff;
+        border-color: transparent;
+      }
+    }
+
+    .toolbar-nav button:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
     .discipline-actions :is(button, a):focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: -3px;
+      outline: 2px solid var(--brand-color);
+      outline-offset: 2px;
     }
 
     .theme-swatches {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 9999px;
+      background: #f5f3ef;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      flex-shrink: 0;
     }
 
-    .discipline-actions .theme-swatches button {
+    .theme-swatches button {
+      appearance: none;
+      cursor: pointer;
       display: grid;
       place-items: center;
-      min-width: 32px;
-      min-height: 32px;
+      width: 28px;
+      height: 28px;
       padding: 0;
+      border: 0;
+      border-radius: 9999px;
+      background: transparent;
+      transition: background-color var(--transition-fast), transform 0.15s ease;
     }
 
-    .discipline-actions .theme-swatches button[aria-pressed="true"] {
-      background: var(--accent-soft);
+    .theme-swatches button:hover {
+      transform: scale(1.1);
+    }
+
+    .theme-swatches button[aria-pressed="true"] {
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     }
 
     .theme-swatches button::before {
       content: "";
-      width: 18px;
-      height: 18px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: rgb(var(--swatch-rgb));
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
     }
 
     [data-theme-choice="xiaohongshu"] { --swatch-rgb: var(--xiaohongshu-rgb); }
     [data-theme-choice="apple"] { --swatch-rgb: var(--apple-rgb); }
     [data-theme-choice="azi"] { --swatch-rgb: var(--azi-rgb); }
     [data-theme-choice="orange"] { --swatch-rgb: var(--orange-rgb); }
+
+    @media (max-width: 860px) {
+      .discipline-actions {
+        justify-content: center;
+      }
+    }
 
     @media (max-width: 480px) {
       .logo {
@@ -775,30 +848,28 @@
       .separator {
         display: none;
       }
-
-      .discipline-actions :is(button, a) {
-        padding-inline: 5px;
-      }
     }
 
     @media (max-width: 640px) {
       .discipline-actions {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .toolbar-nav {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
       }
 
-      .discipline-actions .toolbar-logo,
-      .discipline-actions .toolbar-logo + .home-link {
-        grid-column: 1 / -1;
-      }
-
-      .theme-swatches {
-        grid-column: 1 / -1;
+      .toolbar-nav :is(button, a) {
+        padding: 8px 10px;
+        font-size: 13px;
       }
     }
 
     @media (max-width: 420px) {
-      .discipline-actions :is(button, a) .icon {
+      .toolbar-nav :is(button, a) .icon {
         margin-right: 4px;
       }
     }
@@ -1150,20 +1221,22 @@
         <!-- 考试纪律区域 -->
         <section>
           <div class="discipline-actions" role="group" aria-label="首页、监考日程、考试纪律与配色">
-            <a class="toolbar-logo" href="https://xuefulu.ai/" aria-label="学府路 1 号首页">
-              <svg class="icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg>
+            <a class="toolbar-brand" href="https://xuefulu.ai/" aria-label="学府路 1 号首页">
+              <svg class="icon toolbar-logo-icon" aria-hidden="true"><use href="#i-graduation-cap"/></svg>
+              <span class="toolbar-brand-text"><span>学府路 <span class="brand-accent">1</span> 号</span> <mark class="domain-highlight">xuefulu.ai</mark></span>
             </a>
-            <a class="home-link" href="https://xuefulu.ai/">学府路 1 号 · <mark class="domain-highlight">xuefulu.ai</mark></a>
-            <a class="home-link" href="https://xuefulu.ai/101.html"><svg class="icon mr-2" aria-hidden="true"><use href="#i-calendar-days"/></svg>监考日程</a>
-            <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
-              <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span id="toggleDisciplineLabel">考场纪律</span>
-            </button>
-            <button type="button" id="playOnceBtn">
-              <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>单次播放
-            </button>
-            <button type="button" id="playLoopBtn">
-              <svg class="icon mr-2" aria-hidden="true"><use href="#i-repeat"/></svg>循环播放
-            </button>
+            <div class="toolbar-nav">
+              <a class="home-link" href="https://xuefulu.ai/101.html"><svg class="icon mr-2" aria-hidden="true"><use href="#i-calendar-days"/></svg>监考日程</a>
+              <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
+                <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span id="toggleDisciplineLabel">考场纪律</span>
+              </button>
+              <button type="button" id="playOnceBtn">
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>单次播放
+              </button>
+              <button type="button" id="playLoopBtn">
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-repeat"/></svg>循环播放
+              </button>
+            </div>
             <div class="theme-swatches" role="group" aria-label="配色">
               <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
               <button type="button" data-theme-choice="apple" aria-label="苹果蓝" aria-pressed="false"></button>
