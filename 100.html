@@ -8,6 +8,7 @@
   <link rel="dns-prefetch" href="https://api.shijian.online">
   <link rel="dns-prefetch" href="https://api.m.jd.com">
   <link rel="preconnect" href="https://api.shijian.online" crossorigin>
+  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
   <title>学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -2275,50 +2276,33 @@
       async function syncInternetTime(isManual = false) {
         if (!isManual) updateSyncStatus('syncing', '同步中…');
 
-        // 按顺序尝试国内多时间源，首个成功立即生效
+        // 并发探测全部时间源：首个有效结果立即生效，后续更优（高精度/低 RTT）自动覆盖
         let best = null;
-        let firstIdx = -1;
-        for (let i = 0; i < TIME_SOURCES.length; i++) {
-          const probe = await singleProbe(TIME_SOURCES[i]);
-          if (probe) {
-            best = probe;
-            firstIdx = i;
-            break;
-          }
-        }
-        if (best) {
+        await Promise.all(TIME_SOURCES.map(async (source) => {
+          const probe = await singleProbe(source);
+          if (!isBetterProbe(probe, best)) return;
+          const isFirstSuccess = !best;
+          best = probe;
           timeOffset = best.offset;
           lastSyncAt = Date.now();
           isSynced = true;
           retryCount = 0;
           updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
-          toggleLocalTimeWarning(false);
-          if (DOM.syncErrorMessage) {
-            DOM.syncErrorMessage.textContent = '';
-            DOM.syncErrorMessage.classList.add('hidden');
+          if (isFirstSuccess) {
+            toggleLocalTimeWarning(false);
+            if (DOM.syncErrorMessage) {
+              DOM.syncErrorMessage.textContent = '';
+              DOM.syncErrorMessage.classList.add('hidden');
+            }
+            updateFooterYear(false);
+            resetSyncInterval();
           }
-          updateFooterYear(false);
           updateAllClocks();
           scheduleClockTick();
-          resetSyncInterval();
+        }));
 
-          // 若首个源仅秒级精度（如 Date 响应头回退），继续尝试后续源以升级到毫秒级精度
-          if (best.precision !== 'ms') {
-            for (let i = firstIdx + 1; i < TIME_SOURCES.length; i++) {
-              const upgrade = await singleProbe(TIME_SOURCES[i]);
-              if (upgrade && isBetterProbe(upgrade, best)) {
-                best = upgrade;
-                timeOffset = best.offset;
-                lastSyncAt = Date.now();
-                updateSyncStatus('success', '已同步网络时间', `时间源：${best.source.name}`);
-                updateAllClocks();
-                scheduleClockTick();
-                if (best.precision === 'ms') break;
-              }
-            }
-          }
-
-          // 利用已预热的 keep-alive 连接再采样 2 次，取最低 RTT 结果进一步降低误差
+        if (best) {
+          // 利用已预热的 keep-alive 连接对最优源再采样 2 次，取最低 RTT 结果进一步降低误差
           for (let k = 0; k < 2; k++) {
             const refined = await singleProbe(best.source);
             if (isBetterProbe(refined, best)) {
