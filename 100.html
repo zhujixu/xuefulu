@@ -5,9 +5,9 @@
   <meta charset="UTF-8">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="dns-prefetch" href="https://api.m.jd.com">
   <link rel="dns-prefetch" href="https://api.shijian.online">
-  <link rel="preconnect" href="https://api.m.jd.com" crossorigin>
+  <link rel="dns-prefetch" href="https://api.m.jd.com">
+  <link rel="preconnect" href="https://api.shijian.online" crossorigin>
   <title>学府路1号 xuefulu.ai</title>
   <script>
     (() => {
@@ -1902,6 +1902,16 @@
       };
       const TIME_SOURCES = [
         {
+          name: '时间在线',
+          url: 'https://api.shijian.online/timestamp/',
+          method: 'GET',
+          async parse(res) {
+            const data = await res.json();
+            const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
+            return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
+          }
+        },
+        {
           name: '京东',
           url: 'https://api.m.jd.com/',
           method: 'HEAD',
@@ -1912,16 +1922,6 @@
             const dateHeader = res.headers.get('Date');
             const parsed = dateHeader ? Date.parse(dateHeader) : NaN;
             return Number.isFinite(parsed) ? { serverTime: parsed + 500, precision: 's' } : null;
-          }
-        },
-        {
-          name: '时间在线',
-          url: 'https://api.shijian.online/timestamp/',
-          method: 'GET',
-          async parse(res) {
-            const data = await res.json();
-            const ts = (data.status === 1 && data.data) ? Number(data.data.timestamp) : NaN;
-            return Number.isFinite(ts) ? { serverTime: ts, precision: 'ms' } : null;
           }
         },
         {
