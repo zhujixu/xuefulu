@@ -699,7 +699,6 @@
     }
 
     .card.clock-card--countdown {
-      background: linear-gradient(180deg, #fff 0%, rgb(var(--brand-rgb) / 0.035) 100%);
       border-color: rgb(var(--brand-rgb) / 0.14);
     }
 
@@ -743,6 +742,18 @@
 
     .clock-card--countdown .clock-digits:not(.text-accent):not(.text-red-500):not(.text-green-500) {
       color: var(--brand-color);
+    }
+
+    .clock-card--countdown .clock-digits.text-accent {
+      color: #f97316;
+    }
+
+    .clock-card--countdown .clock-digits.text-red-500 {
+      color: #ef4444;
+    }
+
+    .clock-card--countdown .clock-digits.text-green-500 {
+      color: #22c55e;
     }
 
     .clock-meta {
@@ -1369,7 +1380,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 0.2rem;
+      gap: 0.4rem;
       padding: 0.85rem 0.5rem;
       background: var(--brand-color);
       color: #fff;
@@ -1377,26 +1388,21 @@
       -webkit-user-select: none;
     }
 
-    .carousel-index-badge {
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+    .carousel-icon {
+      font-size: 1.35rem;
+      opacity: 0.92;
     }
 
     .carousel-title {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.2rem;
       margin: 0;
-      font-size: 0.72rem;
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
       font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: 0.08em;
-      color: rgba(255, 255, 255, 0.9);
-      white-space: nowrap;
+      line-height: 1;
+      letter-spacing: 0.12em;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      color: rgba(255, 255, 255, 0.95);
+      text-align: center;
     }
 
     .carousel-slides {
@@ -1558,12 +1564,13 @@
         padding: 0.55rem 0.9rem;
       }
 
-      .carousel-index-badge {
-        font-size: 1.25rem;
+      .carousel-icon {
+        font-size: 1.1rem;
       }
 
       .carousel-title {
-        font-size: 0.85rem;
+        writing-mode: horizontal-tb;
+        font-size: clamp(1rem, 1.8vw, 1.2rem);
         letter-spacing: 0.04em;
       }
 
@@ -1829,7 +1836,7 @@
         <!-- 考场纪律轮播区域 -->
         <section id="disciplineCarousel" class="card discipline-carousel" role="region" aria-roledescription="carousel" aria-label="考场纪律轮播">
           <div class="carousel-aside">
-            <span id="carouselIndexBadge" class="carousel-index-badge" aria-hidden="true">1</span>
+            <svg class="icon carousel-icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
             <h2 class="carousel-title">考场纪律</h2>
           </div>
           <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
@@ -3087,15 +3094,11 @@
         const slides = [];
         const dots = [];
         const durations = [];
-        const numbers = [];
-        const indexBadge = document.getElementById('carouselIndexBadge');
         const total = sourceItems.length;
 
         sourceItems.forEach((item, idx) => {
-          const numText = item.querySelector('.discipline-number')?.textContent.trim() || String(idx + 1);
           const bodyText = item.querySelector('p')?.textContent.trim() || '';
           durations.push(idx === 1 ? 24000 : 12000);
-          numbers.push(numText);
 
           const slide = document.createElement('div');
           slide.className = 'carousel-slide';
@@ -3166,9 +3169,6 @@
 
         function goTo(index, isManual) {
           currentIndex = ((index % total) + total) % total;
-          if (indexBadge) {
-            indexBadge.textContent = numbers[currentIndex] || String(currentIndex + 1);
-          }
           slides.forEach((slide, i) => {
             const active = i === currentIndex;
             slide.classList.toggle('is-active', active);
