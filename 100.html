@@ -640,10 +640,11 @@
     }
 
     .discipline-actions {
-      display: grid;
-      grid-template-columns: auto auto repeat(4, minmax(0, 1fr)) auto;
+      display: flex;
+      flex-wrap: wrap;
       align-items: stretch;
-      width: fit-content;
+      justify-content: center;
+      width: 100%;
       max-width: 100%;
       margin-inline: auto;
       gap: 3px;
@@ -777,6 +778,7 @@
 
     @media (max-width: 640px) {
       .discipline-actions {
+        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
