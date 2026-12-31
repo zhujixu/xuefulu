@@ -25,9 +25,6 @@
     :root {
       --page-bg: #f5f3ef;
       --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
-      --glass-bg: rgba(255, 255, 255, 0.85);
-      --glass-hover: rgba(255, 255, 255, 0.95);
       --accent: var(--brand-color);
       --xiaohongshu-rgb: 255 36 66;
       --apple-rgb: 0 113 227;
@@ -38,20 +35,10 @@
       --brand-color-glow: rgb(var(--brand-rgb) / 0.22);
       --accent-hover: #e91e3b;
       --accent-soft: rgb(var(--brand-rgb) / 0.1);
-      --accent-glow: rgb(var(--brand-rgb) / 0.3);
       --accent-focus: rgb(var(--brand-rgb) / 0.12);
       --border-subtle: rgba(0, 0, 0, 0.06);
-      --bg-subtle: rgba(0, 0, 0, 0.05);
-      --bg-active: rgba(0, 0, 0, 0.1);
-      --glass-border: var(--border-subtle);
-      --btn-shadow: var(--accent-glow);
-      --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.06);
-      --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.1);
       --transition-fast: 0.2s ease;
       --transition-normal: 0.3s ease;
-      --radius-sm: 10px;
-      --radius-md: 15px;
-      --radius-lg: 20px;
       interpolate-size: allow-keywords;
     }
 
@@ -204,7 +191,7 @@
       justify-content: center;
       flex-wrap: wrap;
       gap: 0.35rem 0.65rem;
-      padding: 0.4rem 0.95rem 0.4rem 0.5rem;
+      padding: 0.35rem 0.95rem 0.35rem 0.4rem;
       border-radius: 9999px;
       background: rgba(255, 255, 255, 0.72);
       -webkit-backdrop-filter: blur(8px);
@@ -228,12 +215,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 22px;
-      height: 22px;
+      width: 26px;
+      height: 26px;
       border-radius: 9999px;
-      background: var(--accent-soft);
-      color: var(--brand-color);
-      font-size: 0.72rem;
+      background: var(--brand-color);
+      color: #fff;
+      font-size: 1rem;
       flex-shrink: 0;
     }
 
@@ -244,7 +231,8 @@
     }
 
     .footer-icon-badge .icon {
-      font-size: 0.75rem;
+      font-size: 1rem;
+      color: #fff;
       opacity: 1;
     }
 
@@ -280,16 +268,6 @@
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     }
 
-    .auto-adjust-hint {
-      font-size: 0.75rem;
-      line-height: 1rem;
-      color: #6b7280;
-      font-style: italic;
-      text-align: center;
-      margin-top: 0.25rem;
-      display: none;
-    }
-
     .mx-auto { margin-left: auto; margin-right: auto; }
     .mr-1 { margin-right: 0.25rem; }
     .mr-2 { margin-right: 0.5rem; }
@@ -301,8 +279,6 @@
 
     .w-full { width: 100%; }
     .max-w-5xl { max-width: 64rem; }
-    .max-h-\[24rem\] { max-height: 24rem; }
-    .min-w-\[3\.2rem\] { min-width: 3.2rem; }
 
     .block { display: block; }
     .flex { display: flex; }
@@ -314,7 +290,6 @@
     .gap-y-3 { row-gap: 0.75rem; }
 
     .relative { position: relative; }
-    .overflow-y-auto { overflow-y: auto; }
     .cursor-pointer { cursor: pointer; }
     .outline-none { outline: none; }
 
@@ -328,7 +303,6 @@
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
     .text-\[18px\] { font-size: 18px; }
 
-    .bg-white { background-color: #fff; }
     .bg-transparent { background-color: transparent; }
     .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
 
@@ -340,14 +314,7 @@
     .text-red-500 { color: #ef4444; }
     .text-green-500 { color: #22c55e; }
 
-    .border { border-width: 1px; border-style: solid; }
     .border-none { border: 0; }
-    .border-gray-200 { border-color: #e5e7eb; }
-
-    .rounded-lg { border-radius: 0.5rem; }
-    .shadow-lg {
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-    }
 
     @media (min-width: 768px) {
       .card { padding: 0.75rem 1.5rem; }
@@ -766,11 +733,6 @@
 
     /* ===== 自定义下拉框（Popover + CSS Anchor Positioning） ===== */
     .custom-select-popup {
-      scrollbar-width: thin;
-      scrollbar-color: #d1d5db transparent;
-    }
-
-    .custom-select-popup[popover] {
       padding: 0.25rem 0;
       border: 1px solid #e5e7eb;
       border-radius: 0.5rem;
@@ -780,6 +742,8 @@
       max-height: 24rem;
       min-width: 3.5rem;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #d1d5db transparent;
     }
 
     .custom-select-popup[popover]:not(:popover-open) {
@@ -1218,7 +1182,7 @@
     /* ===== 考试纪律折叠动画 ===== */
     .discipline-collapse {
       overflow: hidden;
-      transition: block-size 0.4s ease, opacity 0.3s ease, padding-top 0.3s ease, margin-top 0.3s ease, border-color 0.3s ease;
+      transition: block-size 0.4s ease, opacity 0.3s ease, margin-top 0.3s ease;
       block-size: 0;
       opacity: 0;
     }
@@ -1557,7 +1521,7 @@
             <div class="toolbar-nav">
               <a class="home-link" href="https://xuefulu.ai/101.html"><svg class="icon mr-2" aria-hidden="true"><use href="#i-calendar-days"/></svg>监考日程</a>
               <button type="button" id="toggleDisciplineBtn" aria-expanded="false" aria-controls="disciplineCollapse">
-                <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span id="toggleDisciplineLabel">考场纪律</span>
+                <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span>考场纪律</span>
               </button>
               <button type="button" id="playOnceBtn">
                 <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>单次播放
@@ -1639,22 +1603,22 @@
                 <div id="examTimeContainer" role="group" aria-labelledby="examTimeLabel" aria-describedby="timeError" class="exam-field-control exam-time-control">
                   <div class="custom-select-wrap relative inline-flex" data-field="startHour">
                     <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="startHourPopup" aria-label="开始小时" data-value="09">09</button>
-                    <div id="startHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                    <div id="startHourPopup" popover="auto" class="custom-select-popup"></div>
                   </div>
                   <span class="exam-time-sep" aria-hidden="true">:</span>
                   <div class="custom-select-wrap relative inline-flex" data-field="startMinute">
                     <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="startMinutePopup" aria-label="开始分钟" data-value="00">00</button>
-                    <div id="startMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                    <div id="startMinutePopup" popover="auto" class="custom-select-popup"></div>
                   </div>
                   <span class="exam-time-range-sep" aria-hidden="true">–</span>
                   <div class="custom-select-wrap relative inline-flex" data-field="endHour">
                     <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="endHourPopup" aria-label="结束小时" data-value="09">09</button>
-                    <div id="endHourPopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                    <div id="endHourPopup" popover="auto" class="custom-select-popup"></div>
                   </div>
                   <span class="exam-time-sep" aria-hidden="true">:</span>
                   <div class="custom-select-wrap relative inline-flex" data-field="endMinute">
                     <button type="button" class="custom-select-btn bg-transparent text-center font-bold outline-none cursor-pointer border-none leading-none" popovertarget="endMinutePopup" aria-label="结束分钟" data-value="00">00</button>
-                    <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
+                    <div id="endMinutePopup" popover="auto" class="custom-select-popup"></div>
                   </div>
                 </div>
                 <button type="button" id="resetCacheBtn" class="exam-time-reset-btn" title="重置考试时间" aria-label="重置考试时间">
@@ -1662,7 +1626,6 @@
                 </button>
               </div>
               <div id="timeError" class="text-danger text-xs hidden text-center" role="alert" aria-live="polite">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
-              <div id="autoAdjustHint" class="auto-adjust-hint">修改起始时间将自动调整结束时间（2小时后）</div>
             </div>
           </form>
         </section>
@@ -1696,7 +1659,7 @@
 
           <!-- 剩余时间卡片 -->
           <div id="countdownCard" class="card clock-card clock-card--countdown">
-            <h2 id="countdownTitle" class="clock-card-title">
+            <h2 class="clock-card-title">
               <svg class="icon text-primary" id="countdownIcon" aria-hidden="true"><use href="#i-hourglass-half"/></svg><span id="countdownHeader">考试剩余时间</span>
             </h2>
             <div id="countdown" class="clock-digits text-primary" role="timer" aria-label="考试倒计时"></div>
@@ -1841,7 +1804,6 @@
       let _disciplineUserOverride = false;
       let _timeErrorDirty = false;
       let _preExamAuto = null;
-      let _adjustTimer = null;
 
       // ===== 零依赖北京时间工具（替代 dayjs + utc + timezone） =====
       const pad2 = n => String(n).padStart(2, '0');
@@ -1940,7 +1902,6 @@
         DOM.endHourBtn = document.querySelector('[data-field="endHour"] .custom-select-btn');
         DOM.endMinuteBtn = document.querySelector('[data-field="endMinute"] .custom-select-btn');
         DOM.timeError = document.getElementById('timeError');
-        DOM.autoAdjustHint = document.getElementById('autoAdjustHint');
         DOM.countdownHeader = document.getElementById('countdownHeader');
         DOM.countdownIcon = document.getElementById('countdownIcon');
         DOM.countdownEl = document.getElementById('countdown');
@@ -1953,7 +1914,6 @@
         DOM.toggleDisciplineBtn = document.getElementById('toggleDisciplineBtn');
         DOM.disciplineCollapse = document.getElementById('disciplineCollapse');
         DOM.toggleDisciplineIcon = document.getElementById('toggleDisciplineIcon');
-        DOM.toggleDisciplineLabel = document.getElementById('toggleDisciplineLabel');
         DOM.audioReadyStatus = document.getElementById('audioReadyStatus');
         DOM.disciplineMessage = document.getElementById('disciplineMessage');
       }
@@ -2044,7 +2004,6 @@
         _timeErrorDirty = false;
         DOM.timeError.classList.add('hidden');
         resetReminders();
-        DOM.autoAdjustHint.classList.remove('hidden');
         updateCountdown();
         setDiscipline(false);
       }
@@ -2604,25 +2563,21 @@
           resetAudioSourceIfNeeded(DOM.disciplineAudio);
           DOM.disciplineAudio.loop = false;
           safeResetAudioTime(DOM.disciplineAudio);
+          const stopPreExamWithError = (message, collapseDiscipline = false) => {
+            cleanupPreExamAuto();
+            showAudioMessage(message);
+            if (collapseDiscipline) setDiscipline(false);
+            updateButtonStates(false);
+            setCurrentTimeCardPulse(null);
+          };
+          const retryErrors = {
+            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放', true),
+            onExhausted: () => stopPreExamWithError('音频播放失败：所有音频源均无法访问，请检查网络', true)
+          };
           const handler = function () {
             if (!_preExamAuto || ++_preExamAuto.count < 2) {
               safeResetAudioTime(DOM.disciplineAudio);
-              playAudioWithFallback(DOM.disciplineAudio, {
-                onAutoplayBlocked: () => {
-                  cleanupPreExamAuto();
-                  showAudioMessage('考前自动播放被浏览器阻止，请手动点击播放');
-                  setDiscipline(false);
-                  updateButtonStates(false);
-                  setCurrentTimeCardPulse(null);
-                },
-                onExhausted: () => {
-                  cleanupPreExamAuto();
-                  showAudioMessage('音频播放失败：所有音频源均无法访问，请检查网络');
-                  setDiscipline(false);
-                  updateButtonStates(false);
-                  setCurrentTimeCardPulse(null);
-                }
-              });
+              playAudioWithFallback(DOM.disciplineAudio, retryErrors);
             } else {
               cleanupPreExamAuto();
               stopDisciplineAudio();
@@ -2640,18 +2595,8 @@
               updateButtonStates(true, DOM.playOnceBtn);
               setCurrentTimeCardPulse('reminder-pulse-brand');
             },
-            onAutoplayBlocked: () => {
-              cleanupPreExamAuto();
-              showAudioMessage('考前自动播放被浏览器阻止，请手动点击播放');
-              updateButtonStates(false);
-              setCurrentTimeCardPulse(null);
-            },
-            onExhausted: () => {
-              cleanupPreExamAuto();
-              showAudioMessage('音频播放失败：所有音频源均无法访问，请检查网络');
-              updateButtonStates(false);
-              setCurrentTimeCardPulse(null);
-            }
+            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放'),
+            onExhausted: () => stopPreExamWithError('音频播放失败：所有音频源均无法访问，请检查网络')
           });
         }
         autoToggleDiscipline('upcoming');
@@ -2799,7 +2744,6 @@
         if (savedTime && validateExamTime(savedTime)) {
           setExamTimeSelects(savedTime);
           userModifiedEndTime = false;
-          DOM.autoAdjustHint.classList.remove('hidden');
           updateCountdown();
         } else {
           setDefaultExamTime();
@@ -2817,25 +2761,16 @@
           }
           _timeErrorDirty = true;
 
+          let finalValue = newValue;
           if (isEndField) {
             userModifiedEndTime = true;
-            DOM.autoAdjustHint.classList.add('hidden');
-            if (validateExamTime(newValue)) saveExamTime(newValue);
-            updateCountdown();
           } else if (!userModifiedEndTime) {
-            if (_adjustTimer) {
-              clearTimeout(_adjustTimer);
-              _adjustTimer = null;
-            }
             adjustEndTimeWhenStartChanges();
-            const adjusted = getExamTimeValue();
-            previousValue = adjusted;
-            if (validateExamTime(adjusted)) saveExamTime(adjusted);
-            updateCountdown();
-          } else {
-            if (validateExamTime(newValue)) saveExamTime(newValue);
-            updateCountdown();
+            finalValue = getExamTimeValue();
+            previousValue = finalValue;
           }
+          if (validateExamTime(finalValue)) saveExamTime(finalValue);
+          updateCountdown();
         }
 
         function closeAllPopups() {
@@ -2919,15 +2854,15 @@
 
       function initTitleButtons() {
         const randomizeTheme = () => {
-          const themes = ['xiaohongshu', 'apple', 'orange', 'azi'];
+          const swatches = Array.from(document.querySelectorAll('[data-theme-choice]'));
           const current = document.documentElement.dataset.theme;
-          const candidates = themes.filter(t => t !== current);
+          const candidates = swatches.map(s => s.dataset.themeChoice).filter(t => t !== current);
           const next = candidates[Math.floor(Math.random() * candidates.length)];
           try {
             localStorage.removeItem(STORAGE_KEY_THEME);
           } catch (e) {}
           document.documentElement.dataset.theme = next;
-          document.querySelectorAll('[data-theme-choice]').forEach(swatch => {
+          swatches.forEach(swatch => {
             swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === next));
           });
         };
@@ -3091,7 +3026,6 @@
         }
 
         function updatePauseUI() {
-          container.classList.toggle('is-paused', isPaused());
           toggleBtn.setAttribute('aria-pressed', String(userPaused));
           toggleBtn.setAttribute('aria-label', userPaused ? '继续轮播' : '暂停轮播');
           toggleBtn.title = userPaused ? '继续轮播' : '暂停轮播';
