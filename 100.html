@@ -1193,7 +1193,7 @@
     .card.discipline-carousel {
       position: relative;
       display: grid;
-      grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+      grid-template-columns: 5.5rem minmax(0, 1fr) 5.5rem;
       align-items: stretch;
       overflow: hidden;
       padding: 0;
@@ -1212,6 +1212,7 @@
       padding: 0.85rem 0.5rem;
       background: var(--brand-color);
       color: #fff;
+      cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
     }
@@ -1240,6 +1241,7 @@
       padding: 0.95rem 1.5rem;
       background: transparent;
       border: 0;
+      cursor: pointer;
     }
 
     .carousel-slide {
@@ -1318,6 +1320,38 @@
 
     .carousel-btn:active {
       transform: scale(0.92);
+    }
+
+    #carouselLoopBtn {
+      border-color: rgb(var(--brand-rgb) / 0.25);
+      background: var(--accent-soft);
+      color: var(--brand-color);
+    }
+
+    #carouselLoopBtn[data-state="playing"] {
+      background: var(--brand-color);
+      border-color: var(--brand-color);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--brand-color-glow);
+    }
+
+    #carouselLoopBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @media (hover: hover) {
+      #carouselLoopBtn:not(:disabled):not([data-state="playing"]):hover {
+        background: var(--brand-color);
+        border-color: var(--brand-color);
+        color: #fff;
+      }
+
+      #carouselLoopBtn:not(:disabled)[data-state="playing"]:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: #fff;
+      }
     }
 
     #carouselToggleBtn .icon {
@@ -1432,6 +1466,13 @@
         color: #fff;
       }
 
+      #carouselLoopBtn {
+        border-color: rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.22);
+        color: #fff;
+      }
+
+      #carouselLoopBtn[data-state="playing"],
       #carouselToggleBtn[aria-pressed="true"] {
         background: #fff;
         border-color: #fff;
@@ -1520,10 +1561,10 @@
                 <svg class="icon mr-2" id="toggleDisciplineIcon" aria-hidden="true"><use href="#i-chevron-down"/></svg><span>考场纪律</span>
               </button>
               <button type="button" id="playOnceBtn">
-                <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>单次播放
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-play"/></svg>语音提醒
               </button>
               <button type="button" id="playLoopBtn">
-                <svg class="icon mr-2" aria-hidden="true"><use href="#i-repeat"/></svg>循环播放
+                <svg class="icon mr-2" aria-hidden="true"><use href="#i-repeat"/></svg>循环提醒
               </button>
             </div>
             <div class="theme-swatches" role="group" aria-label="配色">
@@ -1682,6 +1723,9 @@
               </button>
               <button type="button" id="carouselNextBtn" class="carousel-btn" aria-label="下一条纪律" title="下一条">
                 <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+              </button>
+              <button type="button" id="carouselLoopBtn" class="carousel-btn" data-state="stopped" aria-label="语音提醒" title="语音提醒">
+                <svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg>
               </button>
             </div>
             <nav id="carouselDots" class="carousel-dots" aria-label="选择纪律条目"></nav>
@@ -1907,6 +1951,7 @@
         DOM.reminderAudio = document.getElementById('reminderAudio');
         DOM.playOnceBtn = document.getElementById('playOnceBtn');
         DOM.playLoopBtn = document.getElementById('playLoopBtn');
+        DOM.carouselLoopBtn = document.getElementById('carouselLoopBtn');
         DOM.toggleDisciplineBtn = document.getElementById('toggleDisciplineBtn');
         DOM.disciplineCollapse = document.getElementById('disciplineCollapse');
         DOM.toggleDisciplineIcon = document.getElementById('toggleDisciplineIcon');
@@ -2198,9 +2243,11 @@
       const _audioSourceIndex = new WeakMap();
       const _audioExhausted = new WeakSet();
       const _audioUnlocked = new WeakSet();
+      const _audioUnlocking = new WeakSet();
       const _audioActivePlay = new WeakSet();
       const _audioPlayToken = new WeakMap();
       const _audioPlayTimer = new WeakMap();
+      const _audioPreloadTimer = new WeakMap();
 
       function safeResetAudioTime(audioEl) {
         if (!audioEl || audioEl.readyState === 0) return;
@@ -2217,7 +2264,16 @@
         return _audioSourceIndex.get(audioEl) ?? 0;
       }
 
+      function clearAudioPreloadTimer(audioEl) {
+        const timer = _audioPreloadTimer.get(audioEl);
+        if (timer) {
+          clearTimeout(timer);
+          _audioPreloadTimer.delete(audioEl);
+        }
+      }
+
       function cancelAudioAttempt(audioEl) {
+        clearAudioPreloadTimer(audioEl);
         const nextToken = (_audioPlayToken.get(audioEl) ?? 0) + 1;
         _audioPlayToken.set(audioEl, nextToken);
         const timer = _audioPlayTimer.get(audioEl);
@@ -2301,6 +2357,7 @@
           return null;
         }
         _audioSourceIndex.set(audioEl, nextIndex);
+        _audioUnlocked.delete(audioEl);
         audioEl.src = sources[nextIndex];
         audioEl.load();
         updateAudioReadyStatus();
@@ -2342,6 +2399,7 @@
           cancelAudioAttempt(audioEl);
           _audioExhausted.delete(audioEl);
           _audioUnlocked.add(audioEl);
+          cleanupUnlockListenersIfDone();
           if (onSuccess) onSuccess();
         }).catch(err => {
           if (!isCurrent()) return;
@@ -2361,20 +2419,32 @@
       }
 
       // ===== 音频解锁（浏览器自动播放策略） =====
+      function cleanupUnlockListenersIfDone() {
+        const allUnlocked = [DOM.disciplineAudio, DOM.reminderAudio].every(el => !el || _audioUnlocked.has(el));
+        if (allUnlocked) {
+          document.removeEventListener('click', unlockAllAudio);
+          document.removeEventListener('keydown', unlockAllAudio);
+        }
+      }
+
       function unlockAudioElement(audioEl) {
-        if (!audioEl || _audioUnlocked.has(audioEl) || _audioActivePlay.has(audioEl) || !audioEl.paused) {
+        if (!audioEl || _audioUnlocked.has(audioEl) || _audioUnlocking.has(audioEl) || _audioActivePlay.has(audioEl) || !audioEl.paused) {
           return;
         }
+        _audioUnlocking.add(audioEl);
         const prevMuted = audioEl.muted;
         audioEl.muted = true;
         audioEl.play().then(() => {
+          _audioUnlocking.delete(audioEl);
           if (!_audioActivePlay.has(audioEl)) {
             audioEl.pause();
             safeResetAudioTime(audioEl);
           }
           audioEl.muted = prevMuted;
           _audioUnlocked.add(audioEl);
+          cleanupUnlockListenersIfDone();
         }).catch(() => {
+          _audioUnlocking.delete(audioEl);
           audioEl.muted = prevMuted;
         });
       }
@@ -2382,17 +2452,50 @@
       function unlockAllAudio() {
         unlockAudioElement(DOM.disciplineAudio);
         unlockAudioElement(DOM.reminderAudio);
+        cleanupUnlockListenersIfDone();
       }
 
-      // 空闲时完整预加载音频，避免考前/结束提醒临时拉取失败
+      function probeAudioForPreload(audioEl) {
+        if (!audioEl || _audioExhausted.has(audioEl) || _audioActivePlay.has(audioEl) || !audioEl.paused) {
+          return;
+        }
+        if (audioEl.readyState >= 2) {
+          clearAudioPreloadTimer(audioEl);
+          return;
+        }
+        clearAudioPreloadTimer(audioEl);
+        const attemptIndex = getAudioSourceIndex(audioEl);
+        const timer = setTimeout(() => {
+          _audioPreloadTimer.delete(audioEl);
+          if (_audioActivePlay.has(audioEl) || !audioEl.paused || audioEl.readyState >= 2) return;
+          if (getAudioSourceIndex(audioEl) !== attemptIndex) return;
+          const nextUrl = switchToNextAudioSource(audioEl, attemptIndex);
+          if (nextUrl) probeAudioForPreload(audioEl);
+        }, AUDIO_PLAY_TIMEOUT);
+        _audioPreloadTimer.set(audioEl, timer);
+        try {
+          audioEl.preload = 'auto';
+          audioEl.load();
+        } catch (e) {}
+      }
+
+      // 空闲时预加载并提前测通可用音频源，避免考前/结束提醒或点击播放时超时切源
       function preloadAudioOnIdle() {
         const warm = () => {
           [DOM.disciplineAudio, DOM.reminderAudio].forEach(audioEl => {
-            if (!audioEl || _audioActivePlay.has(audioEl) || !audioEl.paused) return;
-            try {
-              audioEl.preload = 'auto';
-              audioEl.load();
-            } catch (e) {}
+            if (!audioEl) return;
+            const onReady = () => clearAudioPreloadTimer(audioEl);
+            const onError = () => {
+              if (_audioActivePlay.has(audioEl) || !audioEl.paused) return;
+              clearAudioPreloadTimer(audioEl);
+              const failedIdx = getAudioSourceIndex(audioEl);
+              const nextUrl = switchToNextAudioSource(audioEl, failedIdx);
+              if (nextUrl) probeAudioForPreload(audioEl);
+            };
+            audioEl.addEventListener('canplay', onReady);
+            audioEl.addEventListener('loadeddata', onReady);
+            audioEl.addEventListener('error', onError);
+            probeAudioForPreload(audioEl);
           });
         };
         if ('requestIdleCallback' in window) {
@@ -2430,19 +2533,40 @@
 
       function updateButtonStates(isPlaying, activeBtn = null) {
         const resetBtn = (btn, icon, label) => {
+          if (!btn) return;
           btn.innerHTML = `${iconHtml(icon, 'mr-2')}${label}`;
           btn.dataset.state = 'stopped';
           btn.disabled = false;
         };
 
-        resetBtn(DOM.playOnceBtn, 'play', '单次播放');
-        resetBtn(DOM.playLoopBtn, 'repeat', '循环播放');
+        const setCarouselLoopBtn = (icon, label, state, disabled) => {
+          const btn = DOM.carouselLoopBtn;
+          if (!btn) return;
+          btn.innerHTML = iconHtml(icon);
+          btn.dataset.state = state;
+          btn.disabled = disabled;
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+        };
+
+        resetBtn(DOM.playOnceBtn, 'play', '语音提醒');
+        resetBtn(DOM.playLoopBtn, 'repeat', '循环提醒');
+        setCarouselLoopBtn('repeat', '语音提醒', 'stopped', false);
 
         if (isPlaying && activeBtn) {
-          activeBtn.innerHTML = `${iconHtml('stop', 'mr-2')}停止播放`;
-          activeBtn.dataset.state = 'playing';
-          const otherBtn = activeBtn === DOM.playOnceBtn ? DOM.playLoopBtn : DOM.playOnceBtn;
-          otherBtn.disabled = true;
+          const isLoopActive = activeBtn === DOM.playLoopBtn || activeBtn === DOM.carouselLoopBtn;
+          if (isLoopActive) {
+            DOM.playLoopBtn.innerHTML = `${iconHtml('stop', 'mr-2')}关闭提醒`;
+            DOM.playLoopBtn.dataset.state = 'playing';
+            DOM.playLoopBtn.disabled = false;
+            setCarouselLoopBtn('stop', '关闭提醒', 'playing', false);
+            DOM.playOnceBtn.disabled = true;
+          } else {
+            activeBtn.innerHTML = `${iconHtml('stop', 'mr-2')}关闭提醒`;
+            activeBtn.dataset.state = 'playing';
+            DOM.playLoopBtn.disabled = true;
+            setCarouselLoopBtn('repeat', '语音提醒', 'stopped', true);
+          }
         }
       }
 
@@ -2679,24 +2803,6 @@
       }
 
       // ===== 初始化 =====
-      function scheduleAutoRefresh() {
-        const now = getBeijingNow();
-        const refreshHours = [0, 6, 12, 18];
-        const nextHour = refreshHours.find(h => h > now.hour);
-        const nextRefresh = nextHour !== undefined
-          ? beijingTimeToEpoch(now.year, now.month, now.date, nextHour, 0)
-          : beijingTimeToEpoch(now.year, now.month, now.date, 0, 0) + MS_DAY;
-        const attemptReload = () => {
-          const isAudioPlaying = (DOM.disciplineAudio && !DOM.disciplineAudio.paused) ||
-            (DOM.reminderAudio && !DOM.reminderAudio.paused);
-          if (currentExamPhase === 'during' || isAudioPlaying) {
-            setTimeout(attemptReload, 5 * MS_MINUTE);
-            return;
-          }
-          location.reload();
-        };
-        setTimeout(attemptReload, Math.max(1000, nextRefresh - now.epochMs));
-      }
 
       function initExamSubject() {
         const sizer = document.getElementById('examSubjectSizer');
@@ -2919,8 +3025,27 @@
         _audioSourceIndex.set(DOM.disciplineAudio, 0);
         _audioSourceIndex.set(DOM.reminderAudio, 0);
 
+        const loopToggleHandler = createPlayHandler(true);
         DOM.playOnceBtn.addEventListener('click', createPlayHandler(false));
-        DOM.playLoopBtn.addEventListener('click', createPlayHandler(true));
+        DOM.playLoopBtn.addEventListener('click', loopToggleHandler);
+        if (DOM.carouselLoopBtn) {
+          DOM.carouselLoopBtn.addEventListener('click', loopToggleHandler);
+        }
+        const carouselToggleClick = (e) => {
+          if (DOM.playLoopBtn.disabled) return;
+          if (window.getSelection && window.getSelection().toString()) return;
+          loopToggleHandler(e);
+        };
+        const carouselAside = document.querySelector('#disciplineCarousel .carousel-aside');
+        const carouselSlides = document.getElementById('carouselSlides');
+        if (carouselAside) {
+          carouselAside.title = '点击开启或关闭语音提醒';
+          carouselAside.addEventListener('click', carouselToggleClick);
+        }
+        if (carouselSlides) {
+          carouselSlides.title = '点击开启或关闭语音提醒';
+          carouselSlides.addEventListener('click', carouselToggleClick);
+        }
         DOM.disciplineAudio.addEventListener('ended', function () {
           if (!DOM.disciplineAudio.loop && !_preExamAuto) {
             updateButtonStates(false);
@@ -2970,13 +3095,91 @@
         const slides = [];
         const dots = [];
         const durations = [];
+        const charCounts = [];
+        const customDurations = [];
+        const starts = [];
         const total = sourceItems.length;
+
+        function rebuildStarts() {
+          starts.length = 0;
+          let acc = 0;
+          for (let i = 0; i < durations.length; i++) {
+            starts.push(acc);
+            acc += durations[i];
+          }
+          starts.push(acc);
+        }
+
+        function applyAudioDurations() {
+          const audioEl = DOM.disciplineAudio;
+          const audioSec = audioEl && audioEl.duration;
+          if (!Number.isFinite(audioSec) || audioSec <= 0) return;
+
+          const totalAudioMs = audioSec * 1000;
+          let customTotalMs = 0;
+          let dynamicCharSum = 0;
+          for (let i = 0; i < total; i++) {
+            if (customDurations[i] > 0) {
+              customTotalMs += customDurations[i];
+            } else {
+              dynamicCharSum += charCounts[i];
+            }
+          }
+
+          if (dynamicCharSum > 0) {
+            const remainingMs = Math.max(0, totalAudioMs - customTotalMs);
+            if (remainingMs > 0) {
+              for (let i = 0; i < total; i++) {
+                durations[i] = customDurations[i] > 0
+                  ? customDurations[i]
+                  : remainingMs * (charCounts[i] / dynamicCharSum);
+              }
+            }
+          }
+
+          rebuildStarts();
+          if (isAudioSyncActive()) {
+            syncToAudioTime();
+          } else if (!isPaused()) {
+            scheduleNext();
+          }
+        }
+
+        function isAudioSyncActive() {
+          const audioEl = DOM.disciplineAudio;
+          return Boolean(
+            audioEl &&
+            !audioEl.paused &&
+            !audioEl.ended &&
+            Number.isFinite(audioEl.duration) &&
+            audioEl.duration > 0
+          );
+        }
+
+        function getSlideIndexForTime(currentTimeSec) {
+          const ms = Math.max(0, currentTimeSec * 1000);
+          for (let i = total - 1; i >= 0; i--) {
+            if (ms >= starts[i]) return i;
+          }
+          return 0;
+        }
+
+        function syncToAudioTime() {
+          if (!isAudioSyncActive() || userPaused || focusPaused || document.hidden) return;
+          const targetIdx = getSlideIndexForTime(DOM.disciplineAudio.currentTime);
+          if (targetIdx !== currentIndex) {
+            goTo(targetIdx, false);
+          }
+        }
 
         sourceItems.forEach((item, idx) => {
           const bodyText = item.querySelector('p')?.textContent.trim() || '';
           const customDuration = Number(item.dataset.duration);
-          const duration = Number.isFinite(customDuration) && customDuration > 0
-            ? customDuration
+          const validCustom = Number.isFinite(customDuration) && customDuration > 0 ? customDuration : 0;
+          customDurations.push(validCustom);
+          charCounts.push(Math.max(1, bodyText.length));
+          const duration = validCustom > 0
+            ? validCustom
             : Math.min(28000, Math.max(10000, bodyText.length * 180));
           durations.push(duration);
 
@@ -3003,6 +3206,7 @@
           dotsWrap.appendChild(dot);
           dots.push(dot);
         });
+        rebuildStarts();
 
         const reducedMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
         let currentIndex = 0;
@@ -3031,15 +3235,16 @@
 
         function scheduleNext() {
           clearTimer();
-          if (isPaused()) return;
+          if (isPaused() || isAudioSyncActive()) return;
           timer = setTimeout(() => {
             goTo((currentIndex + 1) % total, false);
           }, durations[currentIndex]);
         }
 
         function syncPlaybackState() {
-          if (isPaused()) {
+          if (isPaused() || isAudioSyncActive()) {
             clearTimer();
+            if (isAudioSyncActive()) syncToAudioTime();
           } else if (!timer) {
             scheduleNext();
           }
@@ -3120,6 +3325,19 @@
           syncPlaybackState();
         });
 
+        if (DOM.disciplineAudio) {
+          DOM.disciplineAudio.addEventListener('loadedmetadata', applyAudioDurations);
+          DOM.disciplineAudio.addEventListener('durationchange', applyAudioDurations);
+          DOM.disciplineAudio.addEventListener('play', () => {
+            clearTimer();
+            syncToAudioTime();
+          });
+          DOM.disciplineAudio.addEventListener('timeupdate', syncToAudioTime);
+          DOM.disciplineAudio.addEventListener('pause', syncPlaybackState);
+          DOM.disciplineAudio.addEventListener('ended', syncPlaybackState);
+          applyAudioDurations();
+        }
+
         if (reducedMotionQuery && typeof reducedMotionQuery.addEventListener === 'function') {
           reducedMotionQuery.addEventListener('change', (e) => {
             userPaused = e.matches;
@@ -3144,10 +3362,9 @@
         initDisciplineCarousel();
         initAudioControls();
         initTimeSync();
-        scheduleAutoRefresh();
 
-        document.addEventListener('click', unlockAllAudio, { once: true });
-        document.addEventListener('keydown', unlockAllAudio, { once: true });
+        document.addEventListener('click', unlockAllAudio);
+        document.addEventListener('keydown', unlockAllAudio);
 
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
