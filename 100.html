@@ -1215,6 +1215,13 @@
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
+      transition: filter var(--transition-fast);
+    }
+
+    @media (hover: hover) {
+      .carousel-aside:hover {
+        filter: brightness(0.94);
+      }
     }
 
     .carousel-icon {
@@ -1235,13 +1242,119 @@
     }
 
     .carousel-slides {
+      position: relative;
       display: grid;
-      width: 100%;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
       align-items: center;
-      padding: 0.95rem 1.5rem;
+      row-gap: 0.45rem;
+      width: 100%;
+      padding: 0.95rem 1.5rem 0.6rem;
       background: transparent;
       border: 0;
       cursor: pointer;
+      transition: background-color var(--transition-fast);
+    }
+
+    @media (hover: hover) {
+      .carousel-slides:hover {
+        background-color: rgb(var(--brand-rgb) / 0.035);
+      }
+
+      .carousel-slides:hover .carousel-click-watermark {
+        opacity: 0.95;
+      }
+    }
+
+    .carousel-click-watermark {
+      grid-row: 2;
+      grid-column: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: 9999px;
+      background: rgb(var(--brand-rgb) / 0.05);
+      color: rgba(100, 116, 139, 0.78);
+      font-size: 0.74rem;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 0.72;
+      transition: opacity var(--transition-normal), visibility var(--transition-normal);
+    }
+
+    .carousel-watermark-hand {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      color: rgb(var(--brand-rgb) / 0.65);
+    }
+
+    .carousel-watermark-hand::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid rgb(var(--brand-rgb) / 0.45);
+      opacity: 0;
+      transform: scale(0.4);
+      animation: watermark-ripple 2.6s ease-out infinite;
+    }
+
+    .carousel-watermark-hand svg {
+      position: relative;
+      z-index: 1;
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    @keyframes watermark-ripple {
+      0% {
+        transform: scale(0.35);
+        opacity: 0.7;
+      }
+      70% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.65);
+        opacity: 0;
+      }
+    }
+
+    .discipline-carousel.is-audio-playing .carousel-click-watermark {
+      opacity: 0.58;
+      visibility: visible;
+    }
+
+    .discipline-carousel.is-audio-playing .carousel-watermark-hand::before {
+      animation: none;
+      opacity: 0;
+    }
+
+    .discipline-carousel.is-audio-disabled .carousel-click-watermark {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-watermark-hand::before {
+        animation: none;
+        opacity: 0;
+      }
     }
 
     .carousel-slide {
@@ -1712,7 +1825,14 @@
             <svg class="icon carousel-icon" aria-hidden="true"><use href="#i-triangle-exclamation"/></svg>
             <h2 class="carousel-title">考场纪律</h2>
           </div>
-          <div id="carouselSlides" class="carousel-slides" aria-live="off"></div>
+          <div id="carouselSlides" class="carousel-slides" aria-live="off">
+            <span class="carousel-click-watermark" aria-hidden="true">
+              <span class="carousel-watermark-hand">
+                <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 1 0-9 0c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6a1.5 1.5 0 0 0-3 0v10.74l-3.43-.72a1.48 1.48 0 0 0-1.36.41l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
+              </span>
+              <span>点击开启语音提醒</span>
+            </span>
+          </div>
           <div class="carousel-controls">
             <div class="carousel-nav-row">
               <button type="button" id="carouselPrevBtn" class="carousel-btn" aria-label="上一条纪律" title="上一条">
@@ -2539,6 +2659,8 @@
           btn.disabled = false;
         };
 
+        const carouselEl = document.getElementById('disciplineCarousel');
+        const watermarkText = carouselEl && carouselEl.querySelector('.carousel-click-watermark > span:last-child');
         const setCarouselLoopBtn = (icon, label, state, disabled) => {
           const btn = DOM.carouselLoopBtn;
           if (!btn) return;
@@ -2547,6 +2669,13 @@
           btn.disabled = disabled;
           btn.title = label;
           btn.setAttribute('aria-label', label);
+          if (carouselEl) {
+            carouselEl.classList.toggle('is-audio-playing', state === 'playing');
+            carouselEl.classList.toggle('is-audio-disabled', Boolean(isPlaying && disabled));
+          }
+          if (watermarkText) {
+            watermarkText.textContent = state === 'playing' ? '点击关闭语音提醒' : '点击开启语音提醒';
+          }
         };
 
         resetBtn(DOM.playOnceBtn, 'play', '语音提醒');
