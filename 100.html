@@ -166,6 +166,14 @@
       opacity: 1;
     }
 
+    #examSubject.audio-unlock-placeholder::placeholder {
+      color: #64748b;
+      opacity: 0.72;
+      font-size: 0.72em;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
     #examTimeContainer .custom-select-btn {
       color: inherit;
     }
@@ -803,6 +811,34 @@
     .sync-indicator.error {
       background-color: rgba(239, 68, 68, 0.1);
       color: #ef4444;
+    }
+
+    .audio-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      margin-left: 0.35rem;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.375rem;
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: opacity var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    .audio-action-btn:hover {
+      opacity: 0.85;
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    .audio-action-btn:focus-visible {
+      outline: 2px solid var(--brand-color);
+      outline-offset: 1px;
     }
 
     /* ===== 紧迫感呼吸光晕 ===== */
@@ -2380,13 +2416,25 @@
         return nextToken;
       }
 
-      function showAudioMessage(message) {
-        DOM.disciplineMessage.textContent = message;
+      function showAudioMessage(message, retryAction = null, retryLabel = '点此立即播放') {
+        DOM.disciplineMessage.replaceChildren(document.createTextNode(message));
+        if (typeof retryAction === 'function') {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'audio-action-btn';
+          btn.textContent = retryLabel;
+          btn.addEventListener('click', () => {
+            unlockAllAudio();
+            retryAction();
+          });
+          DOM.disciplineMessage.appendChild(btn);
+        }
         DOM.disciplineMessage.classList.remove('hidden');
       }
 
       function hideAudioMessage() {
         DOM.disciplineMessage.classList.add('hidden');
+        DOM.disciplineMessage.replaceChildren();
       }
 
       function getAudioSourceHost(audioEl) {
@@ -2414,6 +2462,7 @@
           return `${label}：${status}（${getAudioSourceHost(el)}）`;
         }).join('；');
 
+        const hasAudioError = failedItems.length > 0;
         if (failedItems.length === items.length) {
           DOM.audioReadyStatus.replaceChildren(
             createSyncIndicator('error', 'circle-xmark', 'mr-1', '音频加载失败，请按 F5 刷新页面', title)
@@ -2427,6 +2476,14 @@
         } else {
           DOM.audioReadyStatus.classList.add('hidden');
           DOM.audioReadyStatus.replaceChildren();
+        }
+        if (DOM.examSubject) {
+          const needUnlockHint = !hasAudioError && !areAllAudioUnlocked();
+          DOM.examSubject.placeholder = needUnlockHint ? 'xuefulu.ai' : '';
+          DOM.examSubject.classList.toggle('audio-unlock-placeholder', needUnlockHint);
+          if (DOM.examSubjectSizer) {
+            DOM.examSubjectSizer.textContent = DOM.examSubject.value || DOM.examSubject.placeholder || '';
+          }
         }
       }
 
@@ -2453,6 +2510,7 @@
         }
         _audioSourceIndex.set(audioEl, nextIndex);
         _audioUnlocked.delete(audioEl);
+        ensureUnlockListeners();
         audioEl.src = sources[nextIndex];
         audioEl.load();
         updateAudioReadyStatus();
@@ -2495,6 +2553,7 @@
           _audioExhausted.delete(audioEl);
           _audioUnlocked.add(audioEl);
           cleanupUnlockListenersIfDone();
+          updateAudioReadyStatus();
           if (onSuccess) onSuccess();
         }).catch(err => {
           if (!isCurrent()) return;
@@ -2514,12 +2573,27 @@
       }
 
       // ===== 音频解锁（浏览器自动播放策略） =====
+      const UNLOCK_EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'];
+      let _unlockListenersAttached = false;
+
+      function areAllAudioUnlocked() {
+        return [DOM.disciplineAudio, DOM.reminderAudio].every(el => !el || _audioUnlocked.has(el));
+      }
+
+      function ensureUnlockListeners() {
+        if (_unlockListenersAttached || areAllAudioUnlocked()) return;
+        UNLOCK_EVENTS.forEach(evt => {
+          document.addEventListener(evt, unlockAllAudio, evt === 'touchend' ? { passive: true } : undefined);
+        });
+        _unlockListenersAttached = true;
+      }
+
       function cleanupUnlockListenersIfDone() {
-        const allUnlocked = [DOM.disciplineAudio, DOM.reminderAudio].every(el => !el || _audioUnlocked.has(el));
-        if (allUnlocked) {
-          document.removeEventListener('click', unlockAllAudio);
-          document.removeEventListener('keydown', unlockAllAudio);
-        }
+        if (!_unlockListenersAttached || !areAllAudioUnlocked()) return;
+        UNLOCK_EVENTS.forEach(evt => {
+          document.removeEventListener(evt, unlockAllAudio);
+        });
+        _unlockListenersAttached = false;
       }
 
       function unlockAudioElement(audioEl) {
@@ -2538,6 +2612,7 @@
           audioEl.muted = prevMuted;
           _audioUnlocked.add(audioEl);
           cleanupUnlockListenersIfDone();
+          updateAudioReadyStatus();
         }).catch(() => {
           _audioUnlocking.delete(audioEl);
           audioEl.muted = prevMuted;
@@ -2548,6 +2623,7 @@
         unlockAudioElement(DOM.disciplineAudio);
         unlockAudioElement(DOM.reminderAudio);
         cleanupUnlockListenersIfDone();
+        updateAudioReadyStatus();
       }
 
       function probeAudioForPreload(audioEl) {
@@ -2609,7 +2685,10 @@
         playAudioWithFallback(DOM.disciplineAudio, {
           onSuccess: hideAudioMessage,
           onAutoplayBlocked: () => {
-            showAudioMessage('音频播放被浏览器阻止，请先点击页面后重试');
+            showAudioMessage('音频播放被浏览器阻止，请先点击页面后重试', () => {
+              playDisciplineAudio(loop);
+              updateButtonStates(true, loop ? DOM.playLoopBtn : DOM.playOnceBtn);
+            });
             updateButtonStates(false);
           },
           onExhausted: () => {
@@ -2788,15 +2867,19 @@
           resetAudioSourceIfNeeded(DOM.disciplineAudio);
           DOM.disciplineAudio.loop = false;
           safeResetAudioTime(DOM.disciplineAudio);
-          const stopPreExamWithError = (message, collapseDiscipline = false) => {
+          const stopPreExamWithError = (message, collapseDiscipline = false, retryAction = null) => {
             cleanupPreExamAuto();
-            showAudioMessage(message);
+            showAudioMessage(message, retryAction);
             if (collapseDiscipline) setDiscipline(false);
             updateButtonStates(false);
             setCurrentTimeCardPulse(null);
           };
+          const retryPreExamPlay = () => {
+            playDisciplineAudio(false);
+            updateButtonStates(true, DOM.playOnceBtn);
+          };
           const retryErrors = {
-            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放', true),
+            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放', true, retryPreExamPlay),
             onExhausted: () => stopPreExamWithError('音频播放失败：所有音频源均无法访问，请检查网络', true)
           };
           const handler = function () {
@@ -2819,7 +2902,7 @@
               updateButtonStates(true, DOM.playOnceBtn);
               setCurrentTimeCardPulse('reminder-pulse-brand');
             },
-            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放'),
+            onAutoplayBlocked: () => stopPreExamWithError('考前自动播放被浏览器阻止，请手动点击播放', false, retryPreExamPlay),
             onExhausted: () => stopPreExamWithError('音频播放失败：所有音频源均无法访问，请检查网络')
           });
         }
@@ -2847,17 +2930,20 @@
 
         if (crossedEnd && !preEndReminderTriggered) {
           preEndReminderTriggered = true;
-          resetAudioSourceIfNeeded(DOM.reminderAudio);
-          safeResetAudioTime(DOM.reminderAudio);
-          playAudioWithFallback(DOM.reminderAudio, {
-            onSuccess: hideAudioMessage,
-            onAutoplayBlocked: () => {
-              showAudioMessage('结束前 15 分钟提醒被浏览器阻止自动播放');
-            },
-            onExhausted: () => {
-              showAudioMessage('提醒音频播放失败：所有音频源均无法访问，请检查网络');
-            }
-          });
+          const playEndReminder = () => {
+            resetAudioSourceIfNeeded(DOM.reminderAudio);
+            safeResetAudioTime(DOM.reminderAudio);
+            playAudioWithFallback(DOM.reminderAudio, {
+              onSuccess: hideAudioMessage,
+              onAutoplayBlocked: () => {
+                showAudioMessage('结束前 15 分钟提醒被浏览器阻止自动播放', playEndReminder);
+              },
+              onExhausted: () => {
+                showAudioMessage('提醒音频播放失败：所有音频源均无法访问，请检查网络');
+              }
+            });
+          };
+          playEndReminder();
         }
         autoToggleDiscipline('during');
       }
@@ -2908,7 +2994,9 @@
 
       function initExamSubject() {
         const syncSubjectWidth = () => {
-          if (DOM.examSubjectSizer) DOM.examSubjectSizer.textContent = DOM.examSubject.value;
+          if (DOM.examSubjectSizer) {
+            DOM.examSubjectSizer.textContent = DOM.examSubject.value || DOM.examSubject.placeholder || '';
+          }
         };
         const savedSubject = loadExamSubject();
         if (savedSubject) DOM.examSubject.value = savedSubject;
@@ -3513,8 +3601,7 @@
         initAudioControls();
         initTimeSync();
 
-        document.addEventListener('click', unlockAllAudio);
-        document.addEventListener('keydown', unlockAllAudio);
+        ensureUnlockListeners();
 
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
