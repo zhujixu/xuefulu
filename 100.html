@@ -1955,6 +1955,8 @@
       let lastSyncAt = 0;
       let isSynced = false;
       let currentExamPhase = 'upcoming';
+      let _lastThemeSwitchAt = 0;
+      let _lastThemeQuarterBucket = '';
 
       let userModifiedEndTime = false;
       let preExamReminderTriggered = false;
@@ -3131,8 +3133,12 @@
         const root = document.documentElement;
         const swatches = Array.from(document.querySelectorAll('[data-theme-choice]'));
         const themeOrder = swatches.map(s => s.dataset.themeChoice);
-        const THEME_CYCLE_INTERVAL_MS = 15 * MS_MINUTE;
+        const QUARTER_HOUR_MS = 15 * MS_MINUTE;
         let themeCycleTimer = null;
+
+        function getQuarterBucket(bjNow) {
+          return `${bjNow.year}-${bjNow.month}-${bjNow.date}-${bjNow.hour}-${Math.floor(bjNow.minute / 15)}`;
+        }
 
         function updateThemeSwatches() {
           const theme = root.dataset.theme || 'xiaohongshu';
@@ -3141,30 +3147,56 @@
           }
         }
 
-        function cycleToNextTheme() {
+        function cycleToNextTheme(reason = 'quarter') {
           if (themeOrder.length <= 1) return;
+          const nowMs = Date.now();
+          const bjNow = getBeijingNow();
+          const bucket = getQuarterBucket(bjNow);
+          if (reason === 'quarter' && bucket === _lastThemeQuarterBucket) return;
+          if (nowMs - _lastThemeSwitchAt < 10000) return;
+          _lastThemeQuarterBucket = bucket;
+          _lastThemeSwitchAt = nowMs;
           const currentIdx = themeOrder.indexOf(root.dataset.theme);
           const nextTheme = themeOrder[(currentIdx + 1 + themeOrder.length) % themeOrder.length];
           root.dataset.theme = nextTheme;
           updateThemeSwatches();
         }
 
-        function resetThemeCycleTimer() {
-          if (themeCycleTimer) clearInterval(themeCycleTimer);
-          themeCycleTimer = setInterval(cycleToNextTheme, THEME_CYCLE_INTERVAL_MS);
+        function scheduleNextQuarterTheme() {
+          if (themeCycleTimer) clearTimeout(themeCycleTimer);
+          const bjNow = getBeijingNow();
+          const msInQuarter = (((bjNow.epochMs + BJ_OFFSET_MS) % QUARTER_HOUR_MS) + QUARTER_HOUR_MS) % QUARTER_HOUR_MS;
+          const delay = QUARTER_HOUR_MS - msInQuarter + 80;
+          themeCycleTimer = setTimeout(() => {
+            themeCycleTimer = null;
+            cycleToNextTheme('quarter');
+            scheduleNextQuarterTheme();
+          }, delay);
         }
+
+        _lastThemeQuarterBucket = getQuarterBucket(getBeijingNow());
 
         for (const swatch of swatches) {
           swatch.addEventListener('click', () => {
             const theme = swatch.dataset.themeChoice;
             root.dataset.theme = theme;
             try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
+            _lastThemeQuarterBucket = getQuarterBucket(getBeijingNow());
+            _lastThemeSwitchAt = Date.now();
             updateThemeSwatches();
-            resetThemeCycleTimer();
+            scheduleNextQuarterTheme();
           });
         }
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            cycleToNextTheme('quarter');
+            scheduleNextQuarterTheme();
+          }
+        });
+
         updateThemeSwatches();
-        resetThemeCycleTimer();
+        scheduleNextQuarterTheme();
       }
 
       function initAudioControls() {
