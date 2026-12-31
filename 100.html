@@ -166,14 +166,6 @@
       opacity: 1;
     }
 
-    #examSubject.audio-unlock-placeholder::placeholder {
-      color: #64748b;
-      opacity: 0.72;
-      font-size: 0.72em;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-    }
-
     #examTimeContainer .custom-select-btn {
       color: inherit;
     }
@@ -1747,7 +1739,7 @@
                 </a>
                 <div class="exam-subject-wrap">
                   <span id="examSubjectSizer" class="exam-subject-sizer" aria-hidden="true"></span>
-                  <input type="text" id="examSubject" class="exam-field-control" size="1" aria-label="考试科目">
+                  <input type="text" id="examSubject" class="exam-field-control" size="1" placeholder="xuefulu.ai" aria-label="考试科目">
                 </div>
                 <button type="button" id="resetSubjectCacheBtn" class="exam-time-reset-btn" title="清空考试科目" aria-label="清空考试科目">
                   <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg>
@@ -2462,7 +2454,6 @@
           return `${label}：${status}（${getAudioSourceHost(el)}）`;
         }).join('；');
 
-        const hasAudioError = failedItems.length > 0;
         if (failedItems.length === items.length) {
           DOM.audioReadyStatus.replaceChildren(
             createSyncIndicator('error', 'circle-xmark', 'mr-1', '音频加载失败，请按 F5 刷新页面', title)
@@ -2476,14 +2467,6 @@
         } else {
           DOM.audioReadyStatus.classList.add('hidden');
           DOM.audioReadyStatus.replaceChildren();
-        }
-        if (DOM.examSubject) {
-          const needUnlockHint = !hasAudioError && !areAllAudioUnlocked();
-          DOM.examSubject.placeholder = needUnlockHint ? 'xuefulu.ai' : '';
-          DOM.examSubject.classList.toggle('audio-unlock-placeholder', needUnlockHint);
-          if (DOM.examSubjectSizer) {
-            DOM.examSubjectSizer.textContent = DOM.examSubject.value || DOM.examSubject.placeholder || '';
-          }
         }
       }
 
