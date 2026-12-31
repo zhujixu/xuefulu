@@ -181,9 +181,13 @@
       opacity: 1;
     }
 
-    #examTimeContainer .custom-select-btn,
-    #examTimeContainer .custom-select-popup button {
+    #examTimeContainer .custom-select-btn {
       color: inherit;
+    }
+
+    #examTimeContainer .custom-select-popup,
+    #examTimeContainer .custom-select-popup button {
+      color: var(--brand-color);
     }
 
     /* ==================== 页脚 ==================== */
@@ -457,6 +461,10 @@
       font-size: 0.95em;
     }
 
+    a.exam-field-label {
+      text-decoration: none;
+    }
+
     .exam-field-control {
       flex: 1 1 auto;
       min-width: 0;
@@ -525,6 +533,41 @@
       line-height: 1;
       margin: 0 0.35rem;
       opacity: 0.65;
+    }
+
+    .exam-field-subject .exam-field-control,
+    .exam-field-time .exam-field-control {
+      border-right: 0;
+      border-radius: 0;
+    }
+
+    .exam-time-reset-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.75rem;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1.5px solid rgb(var(--brand-rgb) / 0.28);
+      border-left: 1px solid rgb(var(--brand-rgb) / 0.16);
+      border-radius: 0 0.5rem 0.5rem 0;
+      color: var(--brand-color);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .exam-time-reset-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .exam-time-reset-btn:active .icon {
+      transform: scale(0.9);
+    }
+
+    .exam-time-reset-btn:focus-visible {
+      outline: 2px solid var(--brand-color);
+      outline-offset: -2px;
     }
 
     .exam-field #timeError {
@@ -732,6 +775,7 @@
       border: 1px solid #e5e7eb;
       border-radius: 0.5rem;
       background-color: #fff;
+      color: var(--brand-color);
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
       max-height: 24rem;
       min-width: 3.5rem;
@@ -1573,13 +1617,16 @@
             <!-- 考试科目输入 -->
             <div class="exam-field exam-field-subject">
               <div class="exam-field-row">
-                <label for="examSubject" class="exam-field-label">
+                <a href="https://xuefulu.ai/" class="exam-field-label" aria-label="考试科目（学府路 1 号首页）">
                   <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>考试科目</span>
-                </label>
+                </a>
                 <div class="exam-subject-wrap">
                   <span id="examSubjectSizer" class="exam-subject-sizer" aria-hidden="true"></span>
-                  <input type="text" id="examSubject" class="exam-field-control" size="1">
+                  <input type="text" id="examSubject" class="exam-field-control" size="1" aria-label="考试科目">
                 </div>
+                <button type="button" id="resetSubjectCacheBtn" class="exam-time-reset-btn" title="清除缓存并刷新" aria-label="清除缓存并刷新">
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg>
+                </button>
               </div>
             </div>
 
@@ -1610,6 +1657,9 @@
                     <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                   </div>
                 </div>
+                <button type="button" id="resetCacheBtn" class="exam-time-reset-btn" title="清除缓存并刷新" aria-label="清除缓存并刷新">
+                  <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg>
+                </button>
               </div>
               <div id="timeError" class="text-danger text-xs hidden text-center" role="alert" aria-live="polite">开始和结束时间不能相同；支持跨日，如 22:00-00:30</div>
               <div id="autoAdjustHint" class="auto-adjust-hint">修改起始时间将自动调整结束时间（2小时后）</div>
@@ -2748,8 +2798,8 @@
         const savedTime = loadExamTime();
         if (savedTime && validateExamTime(savedTime)) {
           setExamTimeSelects(savedTime);
-          userModifiedEndTime = true;
-          DOM.autoAdjustHint.classList.add('hidden');
+          userModifiedEndTime = false;
+          DOM.autoAdjustHint.classList.remove('hidden');
           updateCountdown();
         } else {
           setDefaultExamTime();
@@ -2773,14 +2823,15 @@
             if (validateExamTime(newValue)) saveExamTime(newValue);
             updateCountdown();
           } else if (!userModifiedEndTime) {
-            if (_adjustTimer) clearTimeout(_adjustTimer);
-            _adjustTimer = setTimeout(() => {
+            if (_adjustTimer) {
+              clearTimeout(_adjustTimer);
               _adjustTimer = null;
-              adjustEndTimeWhenStartChanges();
-              const adjusted = getExamTimeValue();
-              if (validateExamTime(adjusted)) saveExamTime(adjusted);
-              updateCountdown();
-            }, 500);
+            }
+            adjustEndTimeWhenStartChanges();
+            const adjusted = getExamTimeValue();
+            previousValue = adjusted;
+            if (validateExamTime(adjusted)) saveExamTime(adjusted);
+            updateCountdown();
           } else {
             if (validateExamTime(newValue)) saveExamTime(newValue);
             updateCountdown();
@@ -2873,6 +2924,17 @@
             DOM.startHourBtn.focus();
           });
         }
+        document.querySelectorAll('.exam-time-reset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            try {
+              localStorage.removeItem(STORAGE_KEY_SUBJECT);
+              localStorage.removeItem(STORAGE_KEY_EXAM_TIME);
+              localStorage.removeItem(STORAGE_KEY_THEME);
+              sessionStorage.clear();
+            } catch (e) {}
+            location.reload();
+          });
+        });
       }
 
       function initThemeSwatches() {
