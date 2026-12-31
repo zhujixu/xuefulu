@@ -2840,7 +2840,6 @@
           playAudioWithFallback(DOM.disciplineAudio, {
             onSuccess: () => {
               hideAudioMessage();
-              setDiscipline(true);
               updateButtonStates(true, DOM.playOnceBtn);
               setCurrentTimeCardPulse('reminder-pulse-brand');
             },
@@ -3130,7 +3129,10 @@
 
       function initThemeSwatches() {
         const root = document.documentElement;
-        const swatches = document.querySelectorAll('[data-theme-choice]');
+        const swatches = Array.from(document.querySelectorAll('[data-theme-choice]'));
+        const themeOrder = swatches.map(s => s.dataset.themeChoice);
+        const THEME_CYCLE_INTERVAL_MS = 15 * MS_MINUTE;
+        let themeCycleTimer = null;
 
         function updateThemeSwatches() {
           const theme = root.dataset.theme || 'xiaohongshu';
@@ -3139,15 +3141,30 @@
           }
         }
 
+        function cycleToNextTheme() {
+          if (themeOrder.length <= 1) return;
+          const currentIdx = themeOrder.indexOf(root.dataset.theme);
+          const nextTheme = themeOrder[(currentIdx + 1 + themeOrder.length) % themeOrder.length];
+          root.dataset.theme = nextTheme;
+          updateThemeSwatches();
+        }
+
+        function resetThemeCycleTimer() {
+          if (themeCycleTimer) clearInterval(themeCycleTimer);
+          themeCycleTimer = setInterval(cycleToNextTheme, THEME_CYCLE_INTERVAL_MS);
+        }
+
         for (const swatch of swatches) {
           swatch.addEventListener('click', () => {
             const theme = swatch.dataset.themeChoice;
             root.dataset.theme = theme;
             try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
             updateThemeSwatches();
+            resetThemeCycleTimer();
           });
         }
         updateThemeSwatches();
+        resetThemeCycleTimer();
       }
 
       function initAudioControls() {
