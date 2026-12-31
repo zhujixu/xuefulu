@@ -13,7 +13,11 @@
   <script>
     (() => {
       const themes = ['xiaohongshu', 'apple', 'orange', 'azi'];
-      document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
+      let saved = null;
+      try { saved = localStorage.getItem('exam_clock_theme'); } catch (e) {}
+      document.documentElement.dataset.theme = themes.includes(saved)
+        ? saved
+        : themes[Math.floor(Math.random() * themes.length)];
     })();
   </script>
   <style>
@@ -151,39 +155,15 @@
       z-index: 1;
     }
 
-    /* ==================== 头部 ==================== */
-    header {
-      text-align: center;
-      padding: clamp(8px, 2vw, 14px) 20px 0;
-      color: var(--text-primary);
-      margin-bottom: 0;
+    /* ==================== 主内容区 ==================== */
+    .main-content {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
     }
 
-    .logo {
-      font-size: clamp(1.8rem, 5vw, 2.8rem);
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 15px;
-      text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    }
-
-    .logo .icon {
-      color: var(--brand-color);
-      filter: drop-shadow(0 0 8px var(--brand-color-glow));
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    .header-logo-link {
-      text-decoration: none;
-      color: inherit;
-      display: block;
+    .main-content > div > section:first-child {
+      margin-bottom: -4px;
     }
 
     .brand-accent {
@@ -204,17 +184,6 @@
     #examTimeContainer .custom-select-btn,
     #examTimeContainer .custom-select-popup button {
       color: inherit;
-    }
-
-    /* ==================== 主内容区 ==================== */
-    .main-content {
-      display: flex;
-      flex-direction: column;
-      gap: 30px;
-    }
-
-    .main-content > div > section:first-child {
-      margin-bottom: -4px;
     }
 
     /* ==================== 页脚 ==================== */
@@ -288,6 +257,8 @@
 
     @media (max-width: 480px) {
       .footer-content {
+        flex-direction: column;
+        gap: 8px;
         border-radius: 1rem;
         padding: 0.5rem 0.9rem;
       }
@@ -297,80 +268,12 @@
       }
     }
 
-    /* ==================== 时间显示 ==================== */
-    .time-display {
-      text-align: center;
-      padding: 4px 0 0;
-      color: var(--text-secondary);
-      position: relative;
-      z-index: 1;
-    }
-
-    .time-display .time-main {
-      font-size: 1.05rem;
-      font-weight: 400;
-      letter-spacing: 0.5px;
-    }
-
-    .time-display .time-sync-status {
-      font-size: 0.7rem;
-      opacity: 0.5;
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-
     /* ==================== 静态工具类（替代 Tailwind Play CDN） ==================== */
-    .card-shadow {
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    .transition-smooth {
-      transition: all 0.3s ease-in-out;
-    }
-
     .card {
       background-color: #fff;
       border-radius: 0.75rem;
       padding: 0.75rem 1rem;
       box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    .input-container {
-      width: 100%;
-    }
-
-    .input-container > * + * {
-      margin-top: 0.5rem;
-    }
-
-    .title-btn {
-      width: 100%;
-      font-weight: 700;
-      border-top-left-radius: 0.5rem;
-      border-top-right-radius: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.3s ease-in-out;
-      padding-left: 0.75rem;
-      padding-right: 0.75rem;
-      color: #fff;
-      cursor: pointer;
-    }
-
-    .form-input {
-      width: 100%;
-      height: 4rem;
-      padding-left: 0.75rem;
-      padding-right: 0.75rem;
-      border: 1px solid #d1d5db;
-      border-bottom-left-radius: 0.5rem;
-      border-bottom-right-radius: 0.5rem;
-      transition: all 0.3s ease-in-out;
-      outline: none;
-      font-weight: 700;
-      text-align: center;
-      background-color: #fff;
     }
 
     .auto-adjust-hint {
@@ -384,25 +287,15 @@
     }
 
     .mx-auto { margin-left: auto; margin-right: auto; }
-    .mx-1 { margin-left: 0.25rem; margin-right: 0.25rem; }
-    .ml-2 { margin-left: 0.5rem; }
     .mr-1 { margin-right: 0.25rem; }
     .mr-2 { margin-right: 0.5rem; }
-    .mt-1 { margin-top: 0.25rem; }
     .mt-2 { margin-top: 0.5rem; }
-    .mb-2 { margin-bottom: 0.5rem; }
     .mb-3 { margin-bottom: 0.75rem; }
-    .px-0 { padding-left: 0; padding-right: 0; }
-    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
-    .py-0 { padding-top: 0; padding-bottom: 0; }
     .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
     .pt-2 { padding-top: 0.5rem; }
-    .pt-3 { padding-top: 0.75rem; }
-    .pt-4 { padding-top: 1rem; }
 
     .w-full { width: 100%; }
-    .h-16 { height: 4rem; }
     .max-w-5xl { max-width: 64rem; }
     .max-h-\[24rem\] { max-height: 24rem; }
     .min-w-\[3\.2rem\] { min-width: 3.2rem; }
@@ -414,57 +307,29 @@
     .hidden { display: none !important; }
 
     .flex-col { flex-direction: column; }
-    .flex-wrap { flex-wrap: wrap; }
-    .items-center { align-items: center; }
-    .justify-center { justify-content: center; }
-    .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
-
-    .gap-0 { gap: 0; }
-    .gap-4 { gap: 1rem; }
-    .gap-x-3 { column-gap: 0.75rem; }
-    .gap-x-4 { column-gap: 1rem; }
     .gap-y-3 { row-gap: 0.75rem; }
-    .gap-y-4 { row-gap: 1rem; }
-
-    .space-y-2 > * + * { margin-top: 0.5rem; }
 
     .relative { position: relative; }
-    .absolute { position: absolute; }
-    .top-full { top: 100%; }
-    .left-1\/2 { left: 50%; }
-    .-translate-x-1\/2 { transform: translateX(-50%); }
-    .z-50 { z-index: 50; }
     .overflow-y-auto { overflow-y: auto; }
-    .select-none { user-select: none; -webkit-user-select: none; }
     .cursor-pointer { cursor: pointer; }
     .outline-none { outline: none; }
 
     .font-sans { font-family: Inter, system-ui, 'Segoe UI', 'Microsoft YaHei', -apple-system, sans-serif; }
-    .font-semibold { font-weight: 600; }
     .font-bold { font-weight: 700; }
     .leading-none { line-height: 1; }
     .leading-normal { line-height: 1.5; }
     .text-center { text-align: center; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
 
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-    .text-base { font-size: 1rem; line-height: 1.5rem; }
     .text-\[18px\] { font-size: 18px; }
-    .text-\[clamp\(1\.2rem\,4vw\,1\.8rem\)\] { font-size: clamp(1.2rem, 4vw, 1.8rem); }
-    .text-\[clamp\(1\.2rem\,5vw\,1\.8rem\)\] { font-size: clamp(1.2rem, 5vw, 1.8rem); }
-    .text-\[clamp\(3rem\,12vw\,5rem\)\] { font-size: clamp(3rem, 12vw, 5rem); line-height: 1.15; }
 
     .bg-white { background-color: #fff; }
     .bg-transparent { background-color: transparent; }
     .hover\:bg-gray-100:hover { background-color: #f3f4f6; }
 
     .text-dark { color: #1e293b; }
-    .text-gray-500 { color: #6b7280; }
-    .text-gray-700 { color: #374151; }
-    .text-gray-800 { color: #1f2937; }
     .text-primary { color: var(--brand-color); }
-    .hover\:text-primary\/80:hover { color: rgb(var(--brand-rgb) / 0.8); }
     .text-accent { color: #f97316; }
     .text-danger { color: #ef4444; }
     .text-warning { color: #f59e0b; }
@@ -473,20 +338,15 @@
 
     .border { border-width: 1px; border-style: solid; }
     .border-none { border: 0; }
-    .border-t-4 { border-top-width: 4px; border-top-style: solid; }
     .border-gray-200 { border-color: #e5e7eb; }
-    .border-gray-300 { border-color: #d1d5db; }
-    .border-primary { border-color: var(--brand-color); }
 
     .rounded-lg { border-radius: 0.5rem; }
-    .rounded-b-lg { border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
     .shadow-lg {
       box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
     }
 
     @media (min-width: 768px) {
       .card { padding: 0.75rem 1.5rem; }
-      .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* ===== 考试科目与考试时间（紧凑横排布局） ===== */
@@ -720,7 +580,7 @@
     }
 
     .clock-card-title .icon {
-      margin-right: 0 !important;
+      margin-right: 0;
       font-size: 0.95rem;
     }
 
@@ -783,10 +643,15 @@
 
     .clock-meta .sync-indicator {
       padding: 0;
-      background: transparent !important;
       font-size: 0.8rem;
       font-weight: 500;
       color: #64748b;
+    }
+
+    .clock-meta .sync-indicator.success,
+    .clock-meta .sync-indicator.warning,
+    .clock-meta .sync-indicator.error {
+      background-color: transparent;
     }
 
     .clock-meta .sync-indicator.success .icon {
@@ -893,6 +758,11 @@
     .custom-select-popup::-webkit-scrollbar-thumb {
       background: #d1d5db;
       border-radius: 2px;
+    }
+
+    .custom-select-popup button[aria-selected="true"] {
+      background-color: var(--accent-soft);
+      font-weight: 700;
     }
 
     .custom-select-fallback {
@@ -1081,20 +951,6 @@
 
     #toggleDisciplineIcon.open {
       transform: rotate(180deg);
-    }
-
-    /* ===== 当前时间卡片内层光晕 ===== */
-    .time-glow {
-      position: relative;
-    }
-
-    .time-glow::after {
-      content: '';
-      position: absolute;
-      inset: -8px;
-      border-radius: 12px;
-      background: radial-gradient(ellipse at center, rgb(var(--brand-rgb) / 0.04) 0%, transparent 70%);
-      pointer-events: none;
     }
 
     .discipline-actions {
@@ -1291,22 +1147,6 @@
       }
     }
 
-    @media (max-width: 480px) {
-      .logo {
-        flex-direction: column;
-        gap: 10px;
-      }
-
-      .footer-content {
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .separator {
-        display: none;
-      }
-    }
-
     @media (max-width: 640px) {
       .discipline-actions {
         padding: 10px 12px;
@@ -1329,22 +1169,6 @@
       .toolbar-nav :is(button, a) .icon {
         margin-right: 4px;
       }
-    }
-
-    /* ===== 白色卡片内部的旧式标题条与输入框：取消圆角 ===== */
-    .card .title-btn,
-    .card .form-input {
-      border-radius: 0;
-    }
-
-    /* 考试科目与考试时间标题条 */
-    .title-btn.btn--brand,
-    .title-btn.btn--brand:hover,
-    .title-btn.btn--brand:active {
-      background: var(--brand-color);
-      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08), 0 2px 10px var(--brand-color-glow);
-      border: 1px solid transparent;
-      transform: none;
     }
 
     /* ===== 考试纪律折叠动画 ===== */
@@ -1655,7 +1479,6 @@
     <symbol id="i-chevron-down" viewBox="0 0 512 512"><path d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"/></symbol>
     <symbol id="i-chevron-left" viewBox="0 0 320 512"><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z"/></symbol>
     <symbol id="i-chevron-right" viewBox="0 0 320 512"><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/></symbol>
-    <symbol id="i-pause" viewBox="0 0 320 512"><path d="M48 64C21.5 64 0 85.5 0 112V400c0 26.5 21.5 48 48 48H80c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H48zm192 0c-26.5 0-48 21.5-48 48V400c0 26.5 21.5 48 48 48h32c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48H240z"/></symbol>
     <symbol id="i-carousel-pause" viewBox="0 0 24 24"><path d="M9 6v12"/><path d="M15 6v12"/></symbol>
     <symbol id="i-carousel-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
     <symbol id="i-play" viewBox="0 0 384 512"><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></symbol>
@@ -1700,10 +1523,10 @@
               </button>
             </div>
             <div class="theme-swatches" role="group" aria-label="配色">
-              <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" aria-pressed="true"></button>
-              <button type="button" data-theme-choice="apple" aria-label="苹果蓝" aria-pressed="false"></button>
+              <button type="button" data-theme-choice="xiaohongshu" aria-label="小红" title="小红" aria-pressed="true"></button>
+              <button type="button" data-theme-choice="apple" aria-label="苹果蓝" title="苹果蓝" aria-pressed="false"></button>
               <button type="button" data-theme-choice="orange" aria-label="活力橙" title="活力橙" aria-pressed="false"></button>
-              <button type="button" data-theme-choice="azi" aria-label="阿紫" aria-pressed="false"></button>
+              <button type="button" data-theme-choice="azi" aria-label="阿紫" title="阿紫" aria-pressed="false"></button>
             </div>
           </div>
 
@@ -1894,6 +1717,8 @@
       const FETCH_TIMEOUT = 3000;
       const AUDIO_PLAY_TIMEOUT = 4000;
       const STORAGE_KEY_SUBJECT = 'exam_clock_subject';
+      const STORAGE_KEY_EXAM_TIME = 'exam_clock_time';
+      const STORAGE_KEY_THEME = 'exam_clock_theme';
       const AUDIO_SOURCES = {
         discipline: [
           'https://xuefulu.ai/Attention.mp3',
@@ -1950,10 +1775,13 @@
       // ===== 状态变量 =====
       let timeOffset = 0;
       let retryCount = 0;
+      let retryTimer = null;
+      let syncGeneration = 0;
       let syncInterval = null;
       let clockTickTimer = null;
       let lastSyncAt = 0;
       let isSynced = false;
+      let currentExamPhase = 'upcoming';
 
       let userModifiedEndTime = false;
       let preExamReminderTriggered = false;
@@ -1988,8 +1816,7 @@
           second,
           hhmm: `${pad2(hour)}:${pad2(minute)}`,
           hhmmss: `${pad2(hour)}:${pad2(minute)}:${pad2(second)}`,
-          dateStr: `${year}年${month}月${date}日 ${WEEKDAYS[day]}`,
-          headerStr: `${year}年${pad2(month)}月${pad2(date)}日 ${WEEKDAYS[day]} ${pad2(hour)}:${pad2(minute)}:${pad2(second)}`
+          dateStr: `${year}年${month}月${date}日 ${WEEKDAYS[day]}`
         };
       }
 
@@ -2049,8 +1876,6 @@
       const DOM = {};
 
       function cacheDom() {
-        DOM.headerDateTime = document.getElementById('currentDateTime');
-        DOM.headerSyncStatus = document.getElementById('timeSyncStatus');
         DOM.footerYear = document.getElementById('footerYear');
         DOM.currentTime = document.getElementById('currentTime');
         DOM.currentDate = document.getElementById('currentDate');
@@ -2183,6 +2008,14 @@
         try { return localStorage.getItem(STORAGE_KEY_SUBJECT); } catch (e) { return null; }
       }
 
+      function saveExamTime(timeStr) {
+        try { localStorage.setItem(STORAGE_KEY_EXAM_TIME, timeStr); } catch (e) {}
+      }
+
+      function loadExamTime() {
+        try { return localStorage.getItem(STORAGE_KEY_EXAM_TIME); } catch (e) { return null; }
+      }
+
       // ===== 统一互联网时间同步（合并双份重复请求与定时器） =====
       function updateFooterYear(useLocal) {
         if (!DOM.footerYear) return;
@@ -2199,21 +2032,6 @@
         const [iconName, iconClass] = iconMap[status] || iconMap.warning;
         const variant = status === 'syncing' ? 'warning' : status;
         DOM.syncStatus.replaceChildren(createSyncIndicator(variant, iconName, iconClass, message, title));
-
-        if (DOM.headerSyncStatus) {
-          if (status === 'syncing') {
-            DOM.headerSyncStatus.replaceChildren(createSvgIcon('spinner', 'icon-spin'));
-          } else if (status === 'success') {
-            DOM.headerSyncStatus.replaceChildren();
-          } else {
-            const warnSpan = document.createElement('span');
-            warnSpan.style.color = '#f59e0b';
-            warnSpan.style.opacity = '0.8';
-            warnSpan.title = '时间同步失败，显示为本机时间';
-            warnSpan.appendChild(createSvgIcon('circle-exclamation'));
-            DOM.headerSyncStatus.replaceChildren(warnSpan);
-          }
-        }
       }
 
       function toggleLocalTimeWarning(show) {
@@ -2225,8 +2043,19 @@
         const opts = { ...options };
         if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
           opts.signal = AbortSignal.timeout(timeout);
+          return fetch(url, opts);
         }
-        return fetch(url, opts);
+        if (typeof AbortController === 'undefined') {
+          return fetch(url, opts);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeout);
+        opts.signal = controller.signal;
+        try {
+          return await fetch(url, opts);
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       function scheduleClockTick() {
@@ -2280,14 +2109,23 @@
         return candidate.roundTrip < current.roundTrip;
       }
 
+      function clearRetryTimer() {
+        if (retryTimer) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+      }
+
       async function syncInternetTime(isManual = false) {
+        clearRetryTimer();
+        const myGen = ++syncGeneration;
         if (!isManual) updateSyncStatus('syncing', '同步中…');
 
         // 并发探测全部时间源：首个有效结果立即生效，后续更优（高精度/低 RTT）自动覆盖
         let best = null;
         await Promise.all(TIME_SOURCES.map(async (source) => {
           const probe = await singleProbe(source);
-          if (!isBetterProbe(probe, best)) return;
+          if (myGen !== syncGeneration || !isBetterProbe(probe, best)) return;
           const isFirstSuccess = !best;
           best = probe;
           timeOffset = best.offset;
@@ -2308,10 +2146,13 @@
           scheduleClockTick();
         }));
 
+        if (myGen !== syncGeneration) return;
+
         if (best) {
           // 利用已预热的 keep-alive 连接对最优源再采样 2 次，取最低 RTT 结果进一步降低误差
           for (let k = 0; k < 2; k++) {
             const refined = await singleProbe(best.source);
+            if (myGen !== syncGeneration) return;
             if (isBetterProbe(refined, best)) {
               best = refined;
               timeOffset = best.offset;
@@ -2333,7 +2174,10 @@
         } else if (retryCount <= MAX_RETRY) {
           const delay = RETRY_DELAY_BASE * Math.pow(2, retryCount - 1);
           updateSyncStatus('warning', `重试中 (${retryCount}/${MAX_RETRY})`);
-          setTimeout(() => syncInternetTime(), delay);
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            syncInternetTime();
+          }, delay);
         } else {
           updateSyncStatus('warning', '本机时间');
         }
@@ -2352,6 +2196,13 @@
       const _audioActivePlay = new WeakSet();
       const _audioPlayToken = new WeakMap();
       const _audioPlayTimer = new WeakMap();
+
+      function safeResetAudioTime(audioEl) {
+        if (!audioEl || audioEl.readyState === 0) return;
+        try {
+          audioEl.currentTime = 0;
+        } catch (e) {}
+      }
 
       function getAudioSources(audioEl) {
         return audioEl === DOM.reminderAudio ? AUDIO_SOURCES.reminder : AUDIO_SOURCES.discipline;
@@ -2466,7 +2317,7 @@
           cancelAudioAttempt(audioEl);
           const nextUrl = switchToNextAudioSource(audioEl, attemptIndex);
           if (nextUrl) {
-            audioEl.currentTime = 0;
+            safeResetAudioTime(audioEl);
             playAudioWithFallback(audioEl, { onSuccess, onAutoplayBlocked, onExhausted });
           } else if (onExhausted) {
             onExhausted();
@@ -2514,7 +2365,7 @@
         audioEl.play().then(() => {
           if (!_audioActivePlay.has(audioEl)) {
             audioEl.pause();
-            audioEl.currentTime = 0;
+            safeResetAudioTime(audioEl);
           }
           audioEl.muted = prevMuted;
           _audioUnlocked.add(audioEl);
@@ -2523,18 +2374,7 @@
         });
       }
 
-      function ensureAudioContext() {
-        if (!window._audioCtx) {
-          try {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            window._audioCtx = new AC();
-          } catch (e) {
-            // 仍继续解锁 <audio> 元素
-          }
-        }
-        if (window._audioCtx && window._audioCtx.state === 'suspended') {
-          window._audioCtx.resume().catch(() => {});
-        }
+      function unlockAllAudio() {
         unlockAudioElement(DOM.disciplineAudio);
         unlockAudioElement(DOM.reminderAudio);
       }
@@ -2561,7 +2401,7 @@
       function playDisciplineAudio(loop = false) {
         resetAudioSourceIfNeeded(DOM.disciplineAudio);
         DOM.disciplineAudio.loop = loop;
-        DOM.disciplineAudio.currentTime = 0;
+        safeResetAudioTime(DOM.disciplineAudio);
         hideAudioMessage();
         playAudioWithFallback(DOM.disciplineAudio, {
           onSuccess: hideAudioMessage,
@@ -2579,7 +2419,7 @@
       function stopDisciplineAudio() {
         cancelAudioAttempt(DOM.disciplineAudio);
         DOM.disciplineAudio.pause();
-        DOM.disciplineAudio.currentTime = 0;
+        safeResetAudioTime(DOM.disciplineAudio);
         hideAudioMessage();
       }
 
@@ -2629,7 +2469,6 @@
       // ===== 时间显示更新 =====
       function updateCurrentTime(now) {
         if (!now) now = getBeijingNow();
-        if (DOM.headerDateTime) DOM.headerDateTime.textContent = now.headerStr;
         DOM.currentTime.textContent = now.hhmmss;
         DOM.currentDate.textContent = now.dateStr;
       }
@@ -2692,6 +2531,7 @@
       }
 
       function updateUpcoming(diff, startHHMM) {
+        currentExamPhase = 'upcoming';
         _lastDuringDiff = null;
         DOM.countdownHeader.textContent = '即将开始考试';
         setSvgIcon(DOM.countdownIcon, 'hourglass-start', 'icon mr-2 text-primary');
@@ -2713,10 +2553,10 @@
           cleanupPreExamAuto();
           resetAudioSourceIfNeeded(DOM.disciplineAudio);
           DOM.disciplineAudio.loop = false;
-          DOM.disciplineAudio.currentTime = 0;
+          safeResetAudioTime(DOM.disciplineAudio);
           const handler = function () {
             if (!_preExamAuto || ++_preExamAuto.count < 2) {
-              DOM.disciplineAudio.currentTime = 0;
+              safeResetAudioTime(DOM.disciplineAudio);
               playAudioWithFallback(DOM.disciplineAudio, {
                 onAutoplayBlocked: () => {
                   cleanupPreExamAuto();
@@ -2768,6 +2608,7 @@
       }
 
       function updateDuring(diff, endHHMM) {
+        currentExamPhase = 'during';
         _lastUpcomingDiff = null;
         const crossedEnd = _lastDuringDiff !== null && _lastDuringDiff > PRE_END_REMINDER_MS && diff <= PRE_END_REMINDER_MS && diff > 0;
         _lastDuringDiff = diff;
@@ -2789,7 +2630,7 @@
         if (crossedEnd && !preEndReminderTriggered) {
           preEndReminderTriggered = true;
           resetAudioSourceIfNeeded(DOM.reminderAudio);
-          DOM.reminderAudio.currentTime = 0;
+          safeResetAudioTime(DOM.reminderAudio);
           playAudioWithFallback(DOM.reminderAudio, {
             onSuccess: hideAudioMessage,
             onAutoplayBlocked: () => {
@@ -2804,6 +2645,7 @@
       }
 
       function updateEnded(endHHMM) {
+        currentExamPhase = 'ended';
         _lastUpcomingDiff = null;
         _lastDuringDiff = null;
         DOM.countdownHeader.textContent = '考试已结束';
@@ -2823,7 +2665,6 @@
         DOM.toggleDisciplineIcon.classList.toggle('open', show);
         DOM.disciplineCollapse.toggleAttribute('inert', !show);
         DOM.disciplineCollapse.setAttribute('aria-hidden', String(!show));
-        DOM.toggleDisciplineLabel.textContent = '考场纪律';
       }
 
       function toggleDiscipline() {
@@ -2854,7 +2695,16 @@
         const nextRefresh = nextHour !== undefined
           ? beijingTimeToEpoch(now.year, now.month, now.date, nextHour, 0)
           : beijingTimeToEpoch(now.year, now.month, now.date, 0, 0) + MS_DAY;
-        setTimeout(() => location.reload(), Math.max(1000, nextRefresh - now.epochMs));
+        const attemptReload = () => {
+          const isAudioPlaying = (DOM.disciplineAudio && !DOM.disciplineAudio.paused) ||
+            (DOM.reminderAudio && !DOM.reminderAudio.paused);
+          if (currentExamPhase === 'during' || isAudioPlaying) {
+            setTimeout(attemptReload, 5 * MS_MINUTE);
+            return;
+          }
+          location.reload();
+        };
+        setTimeout(attemptReload, Math.max(1000, nextRefresh - now.epochMs));
       }
 
       function initExamSubject() {
@@ -2895,7 +2745,15 @@
 
       function initExamTime() {
         populateTimeSelects();
-        setDefaultExamTime();
+        const savedTime = loadExamTime();
+        if (savedTime && validateExamTime(savedTime)) {
+          setExamTimeSelects(savedTime);
+          userModifiedEndTime = true;
+          DOM.autoAdjustHint.classList.add('hidden');
+          updateCountdown();
+        } else {
+          setDefaultExamTime();
+        }
 
         const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
         const popups = Array.from(document.querySelectorAll('.custom-select-popup'));
@@ -2912,15 +2770,19 @@
           if (isEndField) {
             userModifiedEndTime = true;
             DOM.autoAdjustHint.classList.add('hidden');
+            if (validateExamTime(newValue)) saveExamTime(newValue);
             updateCountdown();
           } else if (!userModifiedEndTime) {
             if (_adjustTimer) clearTimeout(_adjustTimer);
             _adjustTimer = setTimeout(() => {
               _adjustTimer = null;
               adjustEndTimeWhenStartChanges();
+              const adjusted = getExamTimeValue();
+              if (validateExamTime(adjusted)) saveExamTime(adjusted);
               updateCountdown();
             }, 500);
           } else {
+            if (validateExamTime(newValue)) saveExamTime(newValue);
             updateCountdown();
           }
         }
@@ -2937,11 +2799,22 @@
           });
         }
 
-        function scrollPopupToMiddle(popup) {
+        function scrollPopupToSelected(popup) {
+          const wrap = popup.closest('.custom-select-wrap');
+          const triggerBtn = wrap && wrap.querySelector('.custom-select-btn');
+          const currentVal = triggerBtn ? getFieldValue(triggerBtn) : null;
+          let selectedOpt = null;
+          popup.querySelectorAll('button').forEach(opt => {
+            const isSelected = currentVal !== null && opt.dataset.value === currentVal;
+            opt.setAttribute('aria-selected', String(isSelected));
+            if (isSelected) selectedOpt = opt;
+          });
           requestAnimationFrame(() => {
-            const maxScroll = popup.scrollHeight - popup.clientHeight;
-            if (maxScroll > 0) {
-              popup.scrollTop = Math.round(maxScroll / 2);
+            if (selectedOpt) {
+              popup.scrollTop = Math.max(0, selectedOpt.offsetTop - (popup.clientHeight - selectedOpt.offsetHeight) / 2);
+            } else {
+              const maxScroll = popup.scrollHeight - popup.clientHeight;
+              if (maxScroll > 0) popup.scrollTop = Math.round(maxScroll / 2);
             }
           });
         }
@@ -2949,7 +2822,7 @@
         if (supportsPopover) {
           popups.forEach(p => {
             p.addEventListener('toggle', e => {
-              if (e.newState === 'open') scrollPopupToMiddle(p);
+              if (e.newState === 'open') scrollPopupToSelected(p);
             });
           });
         } else {
@@ -2974,7 +2847,7 @@
               closeAllPopups();
               if (!isOpen) {
                 popup.classList.remove('hidden');
-                scrollPopupToMiddle(popup);
+                scrollPopupToSelected(popup);
               }
               e.stopPropagation();
               return;
@@ -3015,7 +2888,9 @@
 
         for (const swatch of swatches) {
           swatch.addEventListener('click', () => {
-            root.dataset.theme = swatch.dataset.themeChoice;
+            const theme = swatch.dataset.themeChoice;
+            root.dataset.theme = theme;
+            try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
             updateThemeSwatches();
           });
         }
@@ -3034,26 +2909,9 @@
           }
         });
         [DOM.disciplineAudio, DOM.reminderAudio].forEach(audioEl => {
-          ['loadeddata', 'canplay', 'canplaythrough'].forEach(evt => {
+          ['loadeddata', 'canplay', 'canplaythrough', 'error'].forEach(evt => {
             audioEl.addEventListener(evt, updateAudioReadyStatus);
           });
-        });
-        DOM.disciplineAudio.addEventListener('error', function () {
-          if (_audioActivePlay.has(DOM.disciplineAudio)) return;
-          const failedIndex = getAudioSourceIndex(DOM.disciplineAudio);
-          const nextUrl = switchToNextAudioSource(DOM.disciplineAudio, failedIndex);
-          if (!nextUrl) {
-            showAudioMessage('音频文件无法播放：所有音频源均无法访问，请检查网络');
-            updateButtonStates(false);
-          }
-        });
-        DOM.reminderAudio.addEventListener('error', function () {
-          if (_audioActivePlay.has(DOM.reminderAudio)) return;
-          const failedIndex = getAudioSourceIndex(DOM.reminderAudio);
-          const nextUrl = switchToNextAudioSource(DOM.reminderAudio, failedIndex);
-          if (!nextUrl) {
-            showAudioMessage('提醒音频文件无法播放：所有音频源均无法访问，请检查网络');
-          }
         });
         updateAudioReadyStatus();
         updateButtonStates(false);
@@ -3098,7 +2956,11 @@
 
         sourceItems.forEach((item, idx) => {
           const bodyText = item.querySelector('p')?.textContent.trim() || '';
-          durations.push(idx === 1 ? 24000 : 12000);
+          const customDuration = Number(item.dataset.duration);
+          const duration = Number.isFinite(customDuration) && customDuration > 0
+            ? customDuration
+            : Math.min(28000, Math.max(10000, bodyText.length * 180));
+          durations.push(duration);
 
           const slide = document.createElement('div');
           slide.className = 'carousel-slide';
@@ -3267,8 +3129,8 @@
         initTimeSync();
         scheduleAutoRefresh();
 
-        document.addEventListener('click', ensureAudioContext, { once: true });
-        document.addEventListener('keydown', ensureAudioContext, { once: true });
+        document.addEventListener('click', unlockAllAudio, { once: true });
+        document.addEventListener('keydown', unlockAllAudio, { once: true });
 
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
