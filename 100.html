@@ -1624,7 +1624,7 @@
                   <span id="examSubjectSizer" class="exam-subject-sizer" aria-hidden="true"></span>
                   <input type="text" id="examSubject" class="exam-field-control" size="1" aria-label="考试科目">
                 </div>
-                <button type="button" id="resetSubjectCacheBtn" class="exam-time-reset-btn" title="清除缓存并刷新" aria-label="清除缓存并刷新">
+                <button type="button" id="resetSubjectCacheBtn" class="exam-time-reset-btn" title="清空考试科目" aria-label="清空考试科目">
                   <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg>
                 </button>
               </div>
@@ -1657,7 +1657,7 @@
                     <div id="endMinutePopup" popover="auto" class="custom-select-popup bg-white border border-gray-200 rounded-lg shadow-lg max-h-[24rem] overflow-y-auto min-w-[3.2rem]"></div>
                   </div>
                 </div>
-                <button type="button" id="resetCacheBtn" class="exam-time-reset-btn" title="清除缓存并刷新" aria-label="清除缓存并刷新">
+                <button type="button" id="resetCacheBtn" class="exam-time-reset-btn" title="重置考试时间" aria-label="重置考试时间">
                   <svg class="icon" aria-hidden="true"><use href="#i-arrows-rotate"/></svg>
                 </button>
               </div>
@@ -2918,23 +2918,48 @@
       }
 
       function initTitleButtons() {
+        const randomizeTheme = () => {
+          const themes = ['xiaohongshu', 'apple', 'orange', 'azi'];
+          const current = document.documentElement.dataset.theme;
+          const candidates = themes.filter(t => t !== current);
+          const next = candidates[Math.floor(Math.random() * candidates.length)];
+          try {
+            localStorage.removeItem(STORAGE_KEY_THEME);
+          } catch (e) {}
+          document.documentElement.dataset.theme = next;
+          document.querySelectorAll('[data-theme-choice]').forEach(swatch => {
+            swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === next));
+          });
+        };
         const examTimeLabel = document.getElementById('examTimeLabel');
         if (examTimeLabel) {
           examTimeLabel.addEventListener('click', () => {
             DOM.startHourBtn.focus();
           });
         }
-        document.querySelectorAll('.exam-time-reset-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+        const resetSubjectCacheBtn = document.getElementById('resetSubjectCacheBtn');
+        if (resetSubjectCacheBtn) {
+          resetSubjectCacheBtn.addEventListener('click', () => {
             try {
               localStorage.removeItem(STORAGE_KEY_SUBJECT);
-              localStorage.removeItem(STORAGE_KEY_EXAM_TIME);
-              localStorage.removeItem(STORAGE_KEY_THEME);
-              sessionStorage.clear();
             } catch (e) {}
-            location.reload();
+            DOM.examSubject.value = '';
+            const sizer = document.getElementById('examSubjectSizer');
+            if (sizer) sizer.textContent = '';
+            randomizeTheme();
+            DOM.examSubject.focus();
           });
-        });
+        }
+        const resetCacheBtn = document.getElementById('resetCacheBtn');
+        if (resetCacheBtn) {
+          resetCacheBtn.addEventListener('click', () => {
+            try {
+              localStorage.removeItem(STORAGE_KEY_EXAM_TIME);
+            } catch (e) {}
+            setDefaultExamTime();
+            randomizeTheme();
+          });
+        }
       }
 
       function initThemeSwatches() {
