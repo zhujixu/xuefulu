@@ -359,11 +359,6 @@
       padding: 0;
     }
 
-    .page.is-empty {
-      max-width: 100%;
-      padding: 0;
-    }
-
     /* Hero Empty State (full-width stacked cards matching 100.html) */
     .hero-empty {
       width: 100%;
@@ -1050,32 +1045,12 @@
       min-inline-size: 0;
     }
 
-    .day-label-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding-inline: 4px;
-      min-block-size: 20px;
-    }
-
-    .day-week-text {
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
     .tag {
       font-size: 0.71rem;
       font-weight: 650;
       padding: 2px 9px;
       border-radius: 999px;
       white-space: nowrap;
-    }
-
-    .tag-warn {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border: 1px solid var(--warn-border);
     }
 
     .tag-neutral {
@@ -1347,15 +1322,6 @@
       font-weight: 500;
     }
 
-    .time-range {
-      font-family: var(--font-mono);
-      font-size: 0.89rem;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-    }
-
     .slot-pill {
       display: inline-flex;
       align-items: center;
@@ -1379,15 +1345,6 @@
     .slot-morning { background: var(--morning-accent); color: #fff; }
     .slot-afternoon { background: var(--afternoon-accent); color: #fff; }
     .slot-evening { background: var(--evening-accent); color: #fff; }
-
-    .course-title {
-      font-size: 0.98rem;
-      font-weight: 650;
-      letter-spacing: -0.012em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
 
     .course-teachers {
       white-space: nowrap;
@@ -1557,11 +1514,6 @@
     }
 
     @media (max-width: 640px) {
-      .hero-empty {
-        padding: 24px 18px;
-        border-radius: 14px;
-      }
-
       .day-block {
         grid-template-columns: 1fr;
         gap: 8px;
@@ -2099,7 +2051,7 @@
     updateDisplay();
     scheduleClockTick();
     syncTime();
-    setInterval(syncTime, TIME.SYNC_INTERVAL_MS);
+    resetSyncInterval();
 
     // ===== Schedule App =====
     const STORAGE_KEYS = {
@@ -2590,7 +2542,6 @@
     }
 
     render();
-    setInterval(syncPastView, 60000);
 
     // ===== Pure-JS Offline XLSX / CSV Parser =====
     async function readZipEntries(arrayBuffer) {
