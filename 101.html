@@ -983,9 +983,12 @@
 
     .day-block {
       display: grid;
-      grid-template-columns: 96px 1fr;
+      grid-template-columns: 96px minmax(0, 1fr);
       gap: 18px;
       align-items: center;
+      inline-size: fit-content;
+      max-inline-size: 100%;
+      margin-inline: auto;
     }
 
     .day-block:not(:last-child) {
@@ -1119,9 +1122,8 @@
         max-content
         var(--col-time, max-content)
         var(--col-room, max-content)
-        var(--col-course, max-content)
-        var(--col-teachers, max-content)
-        minmax(0, 1fr);
+        minmax(0, var(--col-course, max-content))
+        minmax(0, var(--col-teachers, max-content));
       gap: 8px 12px;
       align-items: center;
       padding: 12px 18px 12px 16px;
@@ -1587,6 +1589,7 @@
       .day-block {
         grid-template-columns: 1fr;
         gap: 8px;
+        inline-size: 100%;
       }
 
       .day-chip {
