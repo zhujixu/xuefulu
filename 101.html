@@ -884,16 +884,27 @@
       white-space: nowrap;
     }
 
-    .spotlight-chip svg {
-      width: 13px;
-      height: 13px;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-
     .spotlight-chip.is-time,
     .spotlight-chip.is-room {
       font-variant-numeric: tabular-nums;
+    }
+
+    .spotlight-chip.is-time {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 0;
+      opacity: 1;
+    }
+
+    .spotlight-chip.is-time.slot-morning { background: var(--morning-bg); color: var(--morning); }
+    .spotlight-chip.is-time.slot-afternoon { background: var(--afternoon-bg); color: var(--afternoon); }
+    .spotlight-chip.is-time.slot-evening { background: var(--evening-bg); color: var(--evening); }
+
+    .spotlight-chip.is-room {
+      background: #fde047;
+      border-color: rgba(17, 24, 39, 0.08);
+      color: #111827;
+      opacity: 1;
     }
 
     .spotlight-right {
@@ -932,6 +943,15 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       letter-spacing: -0.01em;
+    }
+
+    .countdown-room {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background: #fde047;
+      color: #111827;
+      line-height: 1.3;
     }
 
     @media (max-width: 640px) {
@@ -1152,16 +1172,6 @@
       max-inline-size: 100%;
     }
 
-    .exam-chip svg {
-      width: 13px;
-      height: 13px;
-      flex-shrink: 0;
-    }
-
-    .row-morning .exam-chip svg { color: var(--morning-accent); }
-    .row-afternoon .exam-chip svg { color: var(--afternoon-accent); }
-    .row-evening .exam-chip svg { color: var(--evening-accent); }
-
     .exam-chip.is-room {
       grid-column: 2;
       font-variant-numeric: tabular-nums;
@@ -1182,10 +1192,6 @@
     .row-afternoon .exam-chip.course-teachers { background: var(--afternoon-bg); color: var(--afternoon); }
     .row-evening .exam-course,
     .row-evening .exam-chip.course-teachers { background: var(--evening-bg); color: var(--evening); }
-
-    .exam-row .exam-chip.course-teachers svg {
-      color: currentColor;
-    }
 
     /* Collapsible Expired Schedule */
     .past-section {
@@ -1354,13 +1360,6 @@
       line-height: 1.35;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
-    }
-
-    .slot-pill svg {
-      width: 13px;
-      height: 13px;
-      flex-shrink: 0;
-      color: currentColor;
     }
 
     .slot-pill.slot-morning { background: var(--morning-bg); color: var(--morning); }
@@ -2244,7 +2243,7 @@
       const now = Date.now() + TIME.offset;
       const next = STATE.exams.find((e) => toMs(e.date, e.end || e.start) > now);
       const pill = document.getElementById("cd-pill");
-      if (next && pill) pill.textContent = formatCountdown(toMs(next.date, next.start));
+      if (next && pill) pill.innerHTML = formatCountdown(toMs(next.date, next.start), next.room);
       const fill = document.getElementById("cd-progress-fill");
       if (next && fill) fill.style.width = `${calcSpotlightProgress(STATE.exams, next, now)}%`;
 
@@ -2273,11 +2272,13 @@
 
     const ARRIVE_EARLY_MS = 30 * 60 * 1000;
 
-    function formatCountdown(startMs) {
+    function formatCountdown(startMs, room = "") {
       const now = Date.now() + TIME.offset;
       if (now >= startMs) return "进行中";
       const diff = startMs - ARRIVE_EARLY_MS - now;
-      if (diff <= 0) return "请尽快奔赴考场监考";
+      const roomText = room ? String(room).trim() : "";
+      const dest = roomText ? ` <mark class="countdown-room">${esc(roomText)}</mark> 考场` : "考场";
+      if (diff <= 0) return `请尽快奔赴${dest}监考`;
       const totalSecs = Math.floor(diff / 1000);
       const days = Math.floor(totalSecs / 86400);
       const hours = Math.floor((totalSecs % 86400) / 3600);
@@ -2286,10 +2287,10 @@
       const hh = String(hours).padStart(2, "0");
       const mm = String(mins).padStart(2, "0");
       const ss = String(secs).padStart(2, "0");
-      if (days >= 1) return `${days} 天 ${hh} 时 ${mm} 分 ${ss} 秒后奔赴考场监考`;
-      if (hours >= 1) return `${hh} 时 ${mm} 分 ${ss} 秒后奔赴考场监考`;
-      if (mins >= 1) return `${mm} 分 ${ss} 秒后奔赴考场监考`;
-      return `${secs} 秒后奔赴考场监考`;
+      if (days >= 1) return `${days} 天 ${hh} 时 ${mm} 分 ${ss} 秒后奔赴${dest}监考`;
+      if (hours >= 1) return `${hh} 时 ${mm} 分 ${ss} 秒后奔赴${dest}监考`;
+      if (mins >= 1) return `${mm} 分 ${ss} 秒后奔赴${dest}监考`;
+      return `${secs} 秒后奔赴${dest}监考`;
     }
 
     function showToast(msg) {
@@ -2371,14 +2372,14 @@
               <span class="stat-pill is-${nextSlot.key}">${esc(weekPart)}${esc(next.day || "")}${weekPart || next.day ? " " : ""}${nextSlot.label}</span>
             </div>
             <div class="spotlight-meta">
-              <span class="spotlight-chip is-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${esc(next.date)} ${esc(next.start)}${next.end ? "–" + esc(next.end) : ""}</span>
-              ${next.room ? `<span class="spotlight-chip is-room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(next.room)}</span>` : ""}
+              <span class="spotlight-chip is-time slot-${nextSlot.key}">${esc(next.date)} ${esc(next.start)}${next.end ? "–" + esc(next.end) : ""}</span>
+              ${next.room ? `<span class="spotlight-chip is-room">${esc(next.room)}</span>` : ""}
               <span class="spotlight-course">${esc(next.course)}</span>
-              ${next.teachers?.length ? `<span class="spotlight-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>${esc(next.teachers.join("、"))}</span>` : ""}
+              ${next.teachers?.length ? `<span class="spotlight-chip">${esc(next.teachers.join("、"))}</span>` : ""}
             </div>
           </div>
           <div class="spotlight-right">
-            <span class="countdown-pill" id="cd-pill">${formatCountdown(toMs(next.date, next.start))}</span>
+            <span class="countdown-pill" id="cd-pill">${formatCountdown(toMs(next.date, next.start), next.room)}</span>
           </div>
           <span class="spotlight-progress-track" aria-hidden="true"><span class="spotlight-progress-fill" id="cd-progress-fill" style="width:${cdPct}%"></span></span>
         `;
@@ -2405,12 +2406,12 @@
 
         return `
           <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
-            <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${slot.label}${timeText ? `<span class="slot-time">${esc(timeText)}</span>` : ""}</span>
-            ${e.room ? `<span class="exam-chip is-room room-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(e.room)}</span>` : `<span></span>`}
+            <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}>${slot.label}${timeText ? `<span class="slot-time">${esc(timeText)}</span>` : ""}</span>
+            ${e.room ? `<span class="exam-chip is-room room-badge">${esc(e.room)}</span>` : `<span></span>`}
             <div class="exam-info">
               <span class="exam-course" title="${esc(e.course)}">${esc(e.course)}</span>
               <div class="exam-meta">
-                ${teachersHtml ? `<span class="exam-chip course-teachers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>${teachersHtml}</span></span>` : ""}
+                ${teachersHtml ? `<span class="exam-chip course-teachers"><span>${teachersHtml}</span></span>` : ""}
               </div>
             </div>
           </div>
