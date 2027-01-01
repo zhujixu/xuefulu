@@ -1331,13 +1331,11 @@
       align-items: center;
       justify-self: start;
       gap: 5px;
-      padding: 4px 10px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      color: var(--text-body-secondary);
-      opacity: 0.85;
-      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 0;
+      opacity: 1;
+      font-size: 0.78rem;
       font-weight: 600;
       line-height: 1.35;
       white-space: nowrap;
@@ -1348,11 +1346,12 @@
       width: 13px;
       height: 13px;
       flex-shrink: 0;
+      color: currentColor;
     }
 
-    .slot-pill.slot-morning svg { color: var(--morning-accent); }
-    .slot-pill.slot-afternoon svg { color: var(--afternoon-accent); }
-    .slot-pill.slot-evening svg { color: var(--evening-accent); }
+    .slot-pill.slot-morning { background: var(--morning-bg); color: var(--morning); }
+    .slot-pill.slot-afternoon { background: var(--afternoon-bg); color: var(--afternoon); }
+    .slot-pill.slot-evening { background: var(--evening-bg); color: var(--evening); }
 
     .slot-time {
       margin-inline-start: 1px;
