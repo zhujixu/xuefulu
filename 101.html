@@ -1070,8 +1070,7 @@
     .exam-row {
       display: grid;
       grid-template-columns:
-        max-content
-        var(--col-time, max-content)
+        var(--col-slot, max-content)
         var(--col-room, max-content)
         minmax(0, var(--col-course, max-content))
         minmax(0, var(--col-teachers, max-content));
@@ -1160,13 +1159,19 @@
     .row-afternoon .exam-chip svg { color: var(--afternoon-accent); }
     .row-evening .exam-chip svg { color: var(--evening-accent); }
 
-    .exam-chip.is-time {
+    .exam-chip.is-room {
+      grid-column: 2;
       font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      opacity: 1;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
     }
 
-    .exam-chip.is-room {
-      grid-column: 3;
-      font-variant-numeric: tabular-nums;
+    .exam-row .exam-chip.is-room svg {
+      color: #fff;
     }
 
     /* Collapsible Expired Schedule */
@@ -1325,26 +1330,38 @@
     .slot-pill {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
+      justify-self: start;
       gap: 5px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: var(--text-body-secondary);
+      opacity: 0.85;
+      font-size: 0.82rem;
+      font-weight: 600;
+      line-height: 1.35;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .slot-pill::before {
-      content: "";
-      inline-size: 6px;
-      block-size: 6px;
-      border-radius: 50%;
-      background: currentColor;
+    .slot-pill svg {
+      width: 13px;
+      height: 13px;
+      flex-shrink: 0;
     }
 
-    .slot-morning { background: var(--morning-accent); color: #fff; }
-    .slot-afternoon { background: var(--afternoon-accent); color: #fff; }
-    .slot-evening { background: var(--evening-accent); color: #fff; }
+    .slot-pill.slot-morning svg { color: var(--morning-accent); }
+    .slot-pill.slot-afternoon svg { color: var(--afternoon-accent); }
+    .slot-pill.slot-evening svg { color: var(--evening-accent); }
+
+    .slot-time {
+      margin-inline-start: 1px;
+      padding-inline-start: 6px;
+      border-inline-start: 1px solid rgba(15, 23, 42, 0.14);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
 
     .course-teachers {
       white-space: nowrap;
@@ -2366,6 +2383,7 @@
 
       const renderExamRow = (e, isPast) => {
         const slot = getSlot(e.start);
+        const timeText = e.start ? `${e.start}${e.end ? "–" + e.end : ""}` : "";
         const teachersHtml = (e.teachers || []).map((name) => {
           return STATE.title && name === STATE.title
             ? `<span class="me">${esc(name)}</span>`
@@ -2374,8 +2392,7 @@
 
         return `
           <div class="exam-row row-${slot.key} ${isPast ? "is-past" : ""}">
-            <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}>${slot.label}</span>
-            <span class="exam-chip is-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${esc(e.start)}${e.end ? "–" + esc(e.end) : ""}</span>
+            <span class="slot-pill slot-${slot.key}"${e.room ? ` data-room="${esc(e.room)}"` : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${slot.label}${timeText ? `<span class="slot-time">${esc(timeText)}</span>` : ""}</span>
             ${e.room ? `<span class="exam-chip is-room room-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${esc(e.room)}</span>` : `<span></span>`}
             <div class="exam-info">
               <span class="exam-course" title="${esc(e.course)}">${esc(e.course)}</span>
@@ -2488,14 +2505,14 @@
       // Sync column widths across ALL date cards so every field stays tightly left-aligned
       const syncExamColumns = () => {
         if (window.innerWidth <= 640) {
-          for (const k of ["--col-course", "--col-time", "--col-teachers", "--col-room"]) {
+          for (const k of ["--col-course", "--col-slot", "--col-teachers", "--col-room"]) {
             scheduleEl.style.removeProperty(k);
           }
           return;
         }
         const cols = [
           ["--col-course", ".exam-course"],
-          ["--col-time", ".exam-chip.is-time"],
+          ["--col-slot", ".slot-pill"],
           ["--col-teachers", ".exam-chip.course-teachers"],
           ["--col-room", ".exam-chip.is-room"]
         ];
@@ -2516,7 +2533,7 @@
           const el = document.getElementById("schedule");
           if (!el || !STATE.exams.length) return;
           if (window.innerWidth <= 640) {
-            for (const k of ["--col-course", "--col-time", "--col-teachers", "--col-room"]) el.style.removeProperty(k);
+            for (const k of ["--col-course", "--col-slot", "--col-teachers", "--col-room"]) el.style.removeProperty(k);
           }
         });
       }
