@@ -18,33 +18,9 @@
         savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
       } catch {}
 
-      if (savedTheme && themes.includes(savedTheme)) {
-        document.documentElement.dataset.theme = savedTheme;
-      } else if (!document.documentElement.dataset.theme) {
-        document.documentElement.dataset.theme = themes[Math.floor(Math.random() * themes.length)];
-      }
-      document.addEventListener('DOMContentLoaded', () => {
-        updateThemeButtons(document.querySelector('.theme-swatches'));
-      });
-
-      function updateThemeButtons(group) {
-        if (!group) return;
-        const theme = document.documentElement.dataset.theme;
-        for (const button of group.querySelectorAll('[data-theme-choice]')) {
-          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
-        }
-      }
-
-      document.addEventListener('click', (event) => {
-        const button = event.target.closest('.theme-swatches button[data-theme-choice]');
-        if (!button) return;
-        const theme = button.dataset.themeChoice;
-        document.documentElement.dataset.theme = theme;
-        try {
-          localStorage.setItem(THEME_STORAGE_KEY, theme);
-        } catch {}
-        updateThemeButtons(button.parentElement);
-      });
+      document.documentElement.dataset.theme = savedTheme && themes.includes(savedTheme)
+        ? savedTheme
+        : themes[Math.floor(Math.random() * themes.length)];
     })();
   </script>
   <style>
@@ -2131,6 +2107,79 @@
       theme: "xuefulu_invigilation_theme_v1",
       past: "xuefulu_invigilation_past_v1"
     };
+
+    // ===== 主题色切换与每刻钟（15 分钟）自动轮换（同步自 100.html） =====
+    (function initThemeSwatches() {
+      const root = document.documentElement;
+      const swatches = Array.from(document.querySelectorAll('[data-theme-choice]'));
+      const themeOrder = swatches.map((s) => s.dataset.themeChoice);
+      const QUARTER_HOUR_MS = 15 * 60 * 1000;
+      let themeCycleTimer = null;
+      let lastThemeSwitchAt = 0;
+      let lastThemeQuarterBucket = '';
+
+      function getQuarterBucket() {
+        const d = new Date(Date.now() + TIME.offset + BJ_OFFSET_MS);
+        return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}-${d.getUTCHours()}-${Math.floor(d.getUTCMinutes() / 15)}`;
+      }
+
+      function updateThemeSwatches() {
+        const theme = root.dataset.theme || 'xiaohongshu';
+        for (const swatch of swatches) {
+          swatch.setAttribute('aria-pressed', String(swatch.dataset.themeChoice === theme));
+        }
+      }
+
+      function cycleToNextTheme(reason = 'quarter') {
+        if (themeOrder.length <= 1) return;
+        const nowMs = Date.now();
+        const bucket = getQuarterBucket();
+        if (reason === 'quarter' && bucket === lastThemeQuarterBucket) return;
+        if (nowMs - lastThemeSwitchAt < 10000) return;
+        lastThemeQuarterBucket = bucket;
+        lastThemeSwitchAt = nowMs;
+        const currentIdx = themeOrder.indexOf(root.dataset.theme);
+        const nextTheme = themeOrder[(currentIdx + 1 + themeOrder.length) % themeOrder.length];
+        root.dataset.theme = nextTheme;
+        updateThemeSwatches();
+      }
+
+      function scheduleNextQuarterTheme() {
+        if (themeCycleTimer) clearTimeout(themeCycleTimer);
+        const bjEpoch = Date.now() + TIME.offset + BJ_OFFSET_MS;
+        const msInQuarter = ((bjEpoch % QUARTER_HOUR_MS) + QUARTER_HOUR_MS) % QUARTER_HOUR_MS;
+        const delay = QUARTER_HOUR_MS - msInQuarter + 80;
+        themeCycleTimer = setTimeout(() => {
+          themeCycleTimer = null;
+          cycleToNextTheme('quarter');
+          scheduleNextQuarterTheme();
+        }, delay);
+      }
+
+      lastThemeQuarterBucket = getQuarterBucket();
+
+      for (const swatch of swatches) {
+        swatch.addEventListener('click', () => {
+          const theme = swatch.dataset.themeChoice;
+          root.dataset.theme = theme;
+          try { localStorage.setItem(STORAGE_KEYS.theme, theme); } catch {}
+          lastThemeQuarterBucket = getQuarterBucket();
+          lastThemeSwitchAt = Date.now();
+          updateThemeSwatches();
+          scheduleNextQuarterTheme();
+        });
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          cycleToNextTheme('quarter');
+          scheduleNextQuarterTheme();
+        }
+      });
+
+      updateThemeSwatches();
+      scheduleNextQuarterTheme();
+    })();
 
     function readStorageJson(key) {
       try {
