@@ -813,8 +813,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      font-size: 0.95rem;
+      font-weight: 400;
       color: #64748b;
     }
 
@@ -826,7 +826,13 @@
       border-radius: 9999px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-weight: 700;
+      font-weight: 400;
+    }
+
+    .spotlight-kicker .stat-pill {
+      font-size: inherit;
+      font-weight: 400;
+      padding: 2px 9px;
     }
 
     .pulse-dot {
@@ -845,8 +851,8 @@
       border-radius: 7px;
       background: var(--accent-soft);
       border: 1px solid rgb(var(--accent-rgb) / 0.16);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       color: var(--text-body-secondary);
       opacity: 0.9;
       line-height: 1.35;
@@ -858,7 +864,7 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px 8px;
-      font-size: 0.82rem;
+      font-size: 14px;
       color: #475569;
     }
 
@@ -872,8 +878,8 @@
       border: 1px solid rgb(var(--accent-rgb) / 0.16);
       color: var(--text-body-secondary);
       opacity: 0.9;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       line-height: 1.35;
       white-space: nowrap;
     }
@@ -920,8 +926,8 @@
     }
 
     .countdown-pill {
-      font-size: 0.96rem;
-      font-weight: 800;
+      font-size: 16px;
+      font-weight: 400;
       color: var(--accent);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -998,12 +1004,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .day-chip.is-peak .day-chip-head {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-bottom-color: var(--warn-border);
-    }
-
     .day-chip-body {
       padding: 10px 8px 11px;
     }
@@ -1014,6 +1014,17 @@
       line-height: 1.05;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
+    }
+
+    .schedule > .day-block .day-num {
+      color: var(--accent);
+    }
+
+    .schedule > .day-block .day-chip-head,
+    .schedule > .day-block .day-chip-foot {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgb(var(--accent-rgb) / 0.16);
     }
 
     .day-wd {
@@ -1032,12 +1043,6 @@
       white-space: nowrap;
     }
 
-    .day-chip.is-peak .day-chip-foot {
-      background: var(--warn-bg);
-      color: var(--warn-text);
-      border-top-color: var(--warn-border);
-    }
-
     .day-content {
       display: flex;
       flex-direction: column;
@@ -1046,8 +1051,8 @@
     }
 
     .tag {
-      font-size: 0.71rem;
-      font-weight: 650;
+      font-size: 14px;
+      font-weight: 400;
       padding: 2px 9px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1116,14 +1121,12 @@
       display: inline-flex;
       align-items: center;
       justify-self: start;
-      padding: 4px 10px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-body-secondary);
-      opacity: 0.85;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 400;
+      opacity: 1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1142,8 +1145,8 @@
       border: 1px solid rgba(15, 23, 42, 0.08);
       color: var(--text-body-secondary);
       opacity: 0.85;
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       line-height: 1.35;
       white-space: nowrap;
       max-inline-size: 100%;
@@ -1162,15 +1165,26 @@
     .exam-chip.is-room {
       grid-column: 2;
       font-variant-numeric: tabular-nums;
-      background: transparent;
-      color: var(--accent);
-      border-color: rgb(var(--accent-rgb) / 0.28);
-      font-weight: 700;
+    }
+
+    .exam-chip.course-teachers {
+      padding: 3px 10px;
+      border-radius: 9999px;
+      border: 0;
+      font-size: 14px;
+      font-weight: 400;
       opacity: 1;
     }
 
-    .exam-row .exam-chip.is-room svg {
-      color: var(--accent);
+    .row-morning .exam-course,
+    .row-morning .exam-chip.course-teachers { background: var(--morning-bg); color: var(--morning); }
+    .row-afternoon .exam-course,
+    .row-afternoon .exam-chip.course-teachers { background: var(--afternoon-bg); color: var(--afternoon); }
+    .row-evening .exam-course,
+    .row-evening .exam-chip.course-teachers { background: var(--evening-bg); color: var(--evening); }
+
+    .exam-row .exam-chip.course-teachers svg {
+      color: currentColor;
     }
 
     /* Collapsible Expired Schedule */
@@ -1200,8 +1214,8 @@
       cursor: pointer;
       user-select: none;
       color: var(--text-body-secondary);
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       transition: background var(--transition-fast), color var(--transition-fast);
     }
 
@@ -1241,8 +1255,8 @@
     }
 
     .past-hint {
-      font-size: 0.76rem;
-      font-weight: 500;
+      font-size: 14px;
+      font-weight: 400;
       color: var(--muted);
       white-space: nowrap;
     }
@@ -1290,8 +1304,8 @@
       padding: 8px 16px;
       background: var(--surface-subtle);
       color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       cursor: pointer;
       user-select: none;
       transition: background var(--transition-fast), color var(--transition-fast);
@@ -1335,8 +1349,8 @@
       border-radius: 9999px;
       border: 0;
       opacity: 1;
-      font-size: 0.78rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       line-height: 1.35;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -1357,7 +1371,7 @@
       margin-inline-start: 1px;
       padding-inline-start: 6px;
       border-inline-start: 1px solid rgba(15, 23, 42, 0.14);
-      font-weight: 600;
+      font-weight: 400;
       font-variant-numeric: tabular-nums;
     }
 
@@ -1378,8 +1392,8 @@
     }
 
     .room-badge {
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 400;
       padding: 4px 10px;
       border-radius: 7px;
       background: rgba(255, 255, 255, 0.85);
@@ -2348,12 +2362,13 @@
       if (next) {
         spotlight.hidden = false;
         const weekPart = next.week ? `第 ${next.week} 周 ` : "";
+        const nextSlot = getSlot(next.start);
         const cdPct = calcSpotlightProgress(exams, next, now);
         spotlight.innerHTML = `
           <div class="spotlight-left">
             <div class="spotlight-kicker">
               <span class="spotlight-tag"><span class="pulse-dot" aria-hidden="true"></span>下一场监考</span>
-              ${weekPart || next.day ? `<span class="spotlight-tag">${esc(weekPart)}${esc(next.day || "")}</span>` : ""}
+              <span class="stat-pill is-${nextSlot.key}">${esc(weekPart)}${esc(next.day || "")}${weekPart || next.day ? " " : ""}${nextSlot.label}</span>
             </div>
             <div class="spotlight-meta">
               <span class="spotlight-chip is-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>${esc(next.date)} ${esc(next.start)}${next.end ? "–" + esc(next.end) : ""}</span>
