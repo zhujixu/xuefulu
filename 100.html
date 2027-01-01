@@ -1256,9 +1256,11 @@
       align-items: center;
       row-gap: 0.45rem;
       width: 100%;
-      padding: 0.95rem 1.5rem 0.6rem;
+      margin: 0;
+      padding: 0.85rem 1.5rem 0.55rem;
       background: transparent;
-      border: 0;
+      border: 2px dashed rgb(var(--brand-rgb) / 0.4);
+      border-radius: 0;
       cursor: pointer;
       transition: background-color var(--transition-fast);
     }
@@ -1593,6 +1595,7 @@
       .carousel-slides {
         grid-area: slides;
         padding: 0.85rem 1rem 0.95rem;
+        border-radius: 0 0 1rem 1rem;
       }
     }
 
@@ -1833,7 +1836,7 @@
               <span class="carousel-watermark-hand">
                 <svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74a4.5 4.5 0 1 0-9 0c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6a1.5 1.5 0 0 0-3 0v10.74l-3.43-.72a1.48 1.48 0 0 0-1.36.41l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>
               </span>
-              <span>点击开启语音提醒</span>
+              <span>点击虚线区域，唤醒语音提醒吧</span>
             </span>
           </div>
           <div class="carousel-controls">
@@ -2711,7 +2714,7 @@
             carouselEl.classList.toggle('is-audio-disabled', Boolean(isPlaying && disabled));
           }
           if (watermarkText) {
-            watermarkText.textContent = state === 'playing' ? '点击关闭语音提醒' : '点击开启语音提醒';
+            watermarkText.textContent = state === 'playing' ? '点击虚线区域，关闭语音提醒吧' : '点击虚线区域，唤醒语音提醒吧';
           }
         };
 
@@ -3260,11 +3263,9 @@
         const carouselAside = document.querySelector('#disciplineCarousel .carousel-aside');
         const carouselSlides = document.getElementById('carouselSlides');
         if (carouselAside) {
-          carouselAside.title = '点击开启或关闭语音提醒';
           carouselAside.addEventListener('click', carouselToggleClick);
         }
         if (carouselSlides) {
-          carouselSlides.title = '点击开启或关闭语音提醒';
           carouselSlides.addEventListener('click', carouselToggleClick);
         }
         DOM.disciplineAudio.addEventListener('ended', function () {
